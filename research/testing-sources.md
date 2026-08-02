@@ -112,7 +112,25 @@
 
 ## Chapter 22: Measuring Time and Space
 
-Research pending.
+- Tomas Kalibera and Richard Jones, “Rigorous Benchmarking in Reasonable Time”
+  (ISMM 2013): hierarchical sources of variation, pilot measurements,
+  repetitions allocated at the right levels, and effect-size confidence
+  intervals rather than unqualified means.
+  <https://kar.kent.ac.uk/33611/>
+- Todd Mytkowicz, Amer Diwan, Matthias Hauswirth, and Peter Sweeney, “Producing
+  Wrong Data Without Doing Anything Obviously Wrong!” (ASPLOS 2009): showed
+  contradictory performance conclusions caused by environment size, link
+  order, and memory layout; recommends randomization and causal analysis.
+  <https://doi.org/10.1145/1508244.1508275>
+- Jeffrey Dean and Luiz André Barroso, “The Tail at Scale” (CACM, 2013): fanout
+  makes rare component latency common at user level; motivates percentile
+  distributions and tail-tolerant design rather than average-only reporting.
+  <https://research.google/pubs/the-tail-at-scale/>
+- Gang Ren et al., “Google-Wide Profiling: A Continuous Profiling
+  Infrastructure for Data Centers” (IEEE Micro, 2010): low-overhead sampled
+  profiling across production applications and machines, aggregated for stable
+  fleet-scale evidence.
+  <https://research.google/pubs/google-wide-profiling-a-continuous-profiling-infrastructure-for-data-centers/>
 
 ## Chapter 23: Agents That Test
 
