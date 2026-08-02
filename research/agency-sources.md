@@ -89,7 +89,14 @@ Working source map for
 
 ## Chapter 30: Recognizing What You Built
 
-Research pending.
+| Source | Contribution to Chapter 30 |
+|---|---|
+| David Bau, [“The Art of Wanting”](https://davidbau.com/archives/2026/01/14/the_art_of_wanting.html), 2026 | Understand implications, specify the choice, recognize the result, and repeat; recognition and responsibility become more important as automated production outruns up-front comprehension |
+| Michael Jackson, [“The World and the Machine”](https://doi.org/10.1145/225014.225041), 1995, and Pamela Zave and Michael Jackson, [“Four Dark Corners of Requirements Engineering”](https://doi.org/10.1145/237432.237434), 1997 | Requirements concern desired relationships in the environment; machine specifications concern behavior at the shared interface. A machine can conform internally while failing its worldly purpose. |
+| Horst Rittel and Melvin Webber, [“Dilemmas in a General Theory of Planning”](https://doi.org/10.1007/BF01405730), 1973 | For social-policy “wicked problems,” formulating the problem and proposing action are entangled, outcomes are judged rather than simply true or false, and there is no definitive stopping rule. Used with a warning not to call every software task wicked. |
+| Donald Schön, [*The Reflective Practitioner*](https://www.socialworkerskills.eu/uploads/1/4/4/7/144711219/sch%C3%B6n_d._a.__1983_._the_reflective_practitioner.pdf), 1983 | Design as a reflective conversation in which a move changes the situation, the situation “talks back,” and the practitioner reframes the problem; intellectual basis for treating surprise as information rather than embarrassment |
+| Nancy Leveson and Clark Turner, [“An Investigation of the Therac-25 Accidents”](https://www.cs.columbia.edu/~junfeng/08fa-e6998/sched/readings/therac25.pdf), 1993 | Six overdose accidents; cryptic and frequent malfunction displays, operator reports, disabled print records, inability to reproduce, organizational disbelief, and eventual reproduction with an experienced operator show catastrophic failure of recognition as well as design |
+| Vicent Martí, [“Move Fast and Fix Things”](https://github.blog/engineering/move-fast/), 2016 | GitHub Scientist shadowed old and new Git implementations on production inputs, returned the control result, and compared outcome and performance over tens of millions of cases before cutover; positive case of engineering a recognition loop |
 
 ## Chapter 31: Responsibility
 
