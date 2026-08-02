@@ -47,6 +47,11 @@ Public Department of Justice exhibits also contain 1997 email sent to an
 - [Microsoft email exhibit concerning IE 4.0](https://www.justice.gov/sites/default/files/atr/legacy/2006/03/03/722.pdf),
   January 1997.
 
+Raymond Chen's account is also useful for the operational detail that war
+meetings could increase from weekly to daily or several times per day as a
+release approached, and that an engineer could be called in to explain a new
+bug personally.
+
 ## Identity of the meeting chair
 
 Not resolved. Searches did not produce a reliable source identifying a woman
@@ -69,3 +74,16 @@ The introduction uses personal recollections for the size and timing of the IE
 team, the sixty-second bug-fix presentations, the physical test lab and commit
 queue, and the Google search review process. Those details should be checked
 against David's own records or colleagues before copy editing for publication.
+
+## Working-engineer perspective
+
+The introduction now states explicitly that the book covers a technical slice
+of software engineering rather than the entire job. Gregor Hohpe's
+[*37 Things One Architect Knows About IT Transformation*](https://architectelevator.com/book/37things/)
+is a model for the desired altitude: move between technical mechanism,
+organizational structure, communication, authority, and change without
+turning the book into a survey of management topics. Hohpe's “Architect
+Elevator” describes the translation needed between the technical engine room
+and the places where strategy and authority reside. This book should maintain
+that awareness while remaining focused on reproducibility, observation,
+specification, verification, testing, and controlled change.

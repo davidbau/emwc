@@ -110,6 +110,24 @@ candidate change, just as a good sixty-second presentation could improve the
 odds of getting a bug fix approved by the war team. The presentation did not
 make the change safe. The surrounding system did.
 
+This is only one slice of software engineering. Engineers spend their days
+clarifying needs that arrive disguised as solutions, fitting changes into old
+systems, explaining tradeoffs to people with different responsibilities,
+responding to failures, planning migrations, and finding out which decisions
+they are actually empowered to make. Technical and organizational structure
+cannot be pulled apart cleanly. An invariant without an owner will eventually
+be waived. A test nobody trusts will not settle an argument. A release gate
+that takes three days will be bypassed when the schedule tightens.
+
+The slice examined here is the construction of trustworthy technical evidence:
+how to make an execution repeat, expose the facts that matter, state decisions
+precisely, reject forbidden artifacts, search for counterexamples, and keep
+some judgment independent of the machine that produced the code. These
+methods do not replace communication, operations, product judgment, security,
+or organizational change. They give those activities something solid to work
+with. A disagreement is easier to resolve when the disputed claim has a name,
+an owner, and a reproducible experiment.
+
 The central requirement is reproducibility. A test result is useful only if
 the same test can be run again. A comparison is useful only if the two sides
 are exposed to the same conditions. A bug can be localized only if the path to
@@ -128,14 +146,14 @@ again. There is no stable ground under the comparison, no held-out evidence
 that the score will generalize, and no reason to believe the process is moving
 toward a system we can maintain.
 
-The rest of the engineering discipline follows from making the ground stable.
-We decide what facts about the system must be visible. We build checks that a
-machine can run for us. We reserve tests and reviewers that are not allowed to
-help create the answer. We keep each change within the distance our checks can
-see. We structure the code so pieces can be evaluated separately. And we use
-human attention for the work that remains scarce: deciding what matters,
-choosing what to measure, and understanding failures well enough to improve
-the system around the next change.
+The technical discipline developed in this book follows from making the ground
+stable. We decide what facts about the system must be visible. We build checks
+that a machine can run for us. We reserve tests and reviewers that are not
+allowed to help create the answer. We keep each change within the distance our
+checks can see. We structure the code so pieces can be evaluated separately.
+And we use human attention for the work that remains scarce: deciding what
+matters, choosing what to measure, and understanding failures well enough to
+improve the system around the next change.
 
 In the Internet Explorer lab, I sat beside the queue because one change could
 occupy a roomful of machines before it was permitted to join the product.
