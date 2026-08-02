@@ -134,4 +134,27 @@
 
 ## Chapter 23: Agents That Test
 
-Research pending.
+- Mark Utting, Alexander Pretschner, and Bruno Legeard, “A Taxonomy of
+  Model-Based Testing Approaches” (STVR, 2012; technical report 2006):
+  distinguishes models of system and environment, offline and online test
+  generation, selection criteria, execution, and conformance relations.
+  <https://hdl.handle.net/10289/81>
+- Ke Mao, Mark Harman, and Yue Jia, “Sapienz: Multi-objective Automated Testing
+  for Android Applications” (ISSTA 2016): search over action sequences to
+  maximize coverage and fault revelation while minimizing sequence length;
+  reported 558 previously unknown crashes across 1,000 popular apps.
+  <https://discovery.ucl.ac.uk/id/eprint/1508043/>
+- Meta, “Sapienz: Intelligent Automated Software Testing at Scale” (2018):
+  production deployment on the Facebook Android app, designing and executing
+  tens of thousands of test cases daily, with reusable motif actions and tests.
+  <https://engineering.fb.com/2018/05/02/developer-tools/sapienz-intelligent-automated-software-testing-at-scale/>
+- Heinrich Küttler et al., “The NetHack Learning Environment” (NeurIPS 2020):
+  establishes NetHack as a fast but complex environment for long-horizon
+  exploration, planning, skill acquisition, and generalization.
+  <https://proceedings.neurips.cc/paper/2020/hash/569ff987c643b4bedf504efda8f786c2-Abstract.html>
+- David Bau, Mazes of Menace self-play design and implementation (local repo
+  inspected at commit `de4b679`): screen-only perception, persistent map and
+  status memory, priority-based decisions, deterministic agent RNG, separate C
+  and JS adapters, trace capture and stress-testing roles. The exploration notes
+  document metric and target-selection failures as well as successful cases.
+  <https://github.com/davidbau/mazesofmenace/blob/main/selfplay/SELFPLAY_DESIGN.md>
