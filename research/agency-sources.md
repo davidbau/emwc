@@ -30,6 +30,16 @@ Working source map for
 | IETF, [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html), 2022 | Mature protocol specified through connection states, state transitions, sequence and acknowledgment variables, retransmission, half-open and half-closed cases, simultaneous close, and normative requirements |
 | Chris Newcombe et al., [“Use of Formal Methods at Amazon Web Services”](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf), 2014 | Precise few-hundred-line TLA+/PlusCal models of large concurrent fault-tolerant systems; TLC exploration found serious design errors missed by reviews and testing, including a 35-step failure trace |
 
+## Chapter 12: specifications that run
+
+| Source | Contribution to Chapter 12 |
+|---|---|
+| TC39, [ECMAScript specification](https://tc39.es/ecma262/) and [Test262](https://github.com/tc39/test262) | Algorithmic specification plus a separately maintained cross-engine conformance suite; tests aim at observable specified behavior, remain explicitly incomplete, and are required for mature new proposals |
+| WHATWG, [HTML Living Standard](https://html.spec.whatwg.org/), and [Web Platform Tests](https://web-platform-tests.org/) | Living prose/algorithm standard connected to a shared suite run across independent browsers; specification, tests, and implementations expose and correct disagreements over time |
+| RISC-V International, [Sail RISC-V model](https://github.com/riscv/sail-riscv) | Adopted formal ISA specification describing encodings and instruction semantics; one typed source supports executable emulators, documentation, coverage, test generation, relaxed-memory tooling, and theorem-prover definitions |
+| Gerwin Klein et al., [“seL4: Formal Verification of an Operating-System Kernel”](https://trustworthy.systems/publications/nictaabstracts/Klein_AEHCDEEKNSTW_10.abstract), 2010 | Machine-checked refinement from abstract kernel specification to an 8,700-line C implementation, with compiler, assembly, hardware, and boot-code assumptions stated |
+| Thomas Sewell, Magnus Myreen, and Gerwin Klein, [“Translation Validation for a Verified OS Kernel”](https://trustworthy.systems/publications/nictaabstracts/Sewell_MK_13.abstract), 2013 | Extends the seL4 connection from C to compiled binary for covered functions and specified compiler settings, while continuing to state exclusions such as assembly and volatile hardware access |
+
 ## Human understanding and responsibility
 
 | Source | Contribution to the chapter |
