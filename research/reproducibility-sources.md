@@ -41,6 +41,13 @@ narrative.
 | FoundationDB, [“Client Testing”](https://apple.github.io/foundationdb/client-testing.html) | Seeded simulation, Buggify, and the limitation that the single-threaded simulator does not test actual multithreaded behavior |
 | Zhou et al., [FoundationDB SIGMOD paper](https://www.foundationdb.org/files/fdb-paper.pdf) | Architecture and limits of the simulation boundary, including third-party dependencies and performance behavior |
 
+## Running LLM-era case
+
+| Source | Contribution to Chapter 2 |
+|---|---|
+| David Bau, [“The Teleport Contest”](https://mazesofmenace.ai/announcement/) | Exact C-to-JavaScript replay by seed and keystroke; comparison of RNG consumption and terminal screens; the `async`/`await` failure and the agent-created “sparse boundary frame” explanation |
+| [Teleport Coding Challenge](https://mazesofmenace.ai/) | Current contest definition, public and held-out session structure, per-step screen and PRNG parity, and the maintainability pressure introduced by a later target |
+
 ## Builds, numerical execution, and ML systems
 
 | Source | Contribution to the chapter |
