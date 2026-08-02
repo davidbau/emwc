@@ -100,4 +100,11 @@ Working source map for
 
 ## Chapter 31: Responsibility
 
-Research pending.
+| Source | Contribution to Chapter 31 |
+|---|---|
+| ACM/IEEE-CS, [Software Engineering Code of Ethics and Professional Practice](https://www.computer.org/education/code-of-ethics) | Places public interest first and treats product quality, independent judgment, management practice, review, testing, disclosure, and realistic estimates as professional obligations distributed across engineers and leaders |
+| ACM, [Code of Ethics and Professional Conduct](https://www.acm.org/code-of-ethics) (2018) | Requires thorough and objective evaluation of systems and impacts, including possible risks; major risks must be reported, and systems with unpredictable future risks require repeated reassessment or should not be deployed |
+| John Rushby, [*Understanding and Evaluating Assurance Cases*](https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20160000772.pdf), NASA CR-2015-218802 | An assurance case connects an explicit claim to evidence through an argument, while exposing assumptions, defeaters, and limits; it supports warranted judgment rather than furnishing automatic proof |
+| David L. Parnas, [“Software Aspects of Strategic Defense Systems”](https://web.stanford.edu/class/cs99r/readings/parnas1.pdf), 1985 | Case in which the responsible technical conclusion was that the required first-use trustworthiness could not be established; distinguishes research progress and program construction from evidence adequate to the system claim |
+| Madeleine Clare Elish, [“Moral Crumple Zones”](https://doi.org/10.17351/ests2019.260), 2019 | Shows how blame can be concentrated on the nearest human actor even when meaningful control and system agency are distributed across designers, managers, organizations, and time |
+| NTSB, [*Collision Between Vehicle Controlled by Developmental Automated Driving System and Pedestrian*](https://www.ntsb.gov/investigations/AccidentReports/Reports/HAR1903.pdf), HAR-19/03, 2019 | The Tempe Uber crash combined an inattentive operator with inadequate company risk assessment, operator oversight, automation-complacency countermeasures, state oversight, and safety culture; demonstrates why naming a human fallback does not create an adequate control system |
