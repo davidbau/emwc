@@ -52,4 +52,35 @@
 
 ## Chapter 28: Changing the Theory
 
-Research pending.
+- Meir M. Lehman, “Programs, Life Cycles, and Laws of Software Evolution”
+  (Proceedings of the IEEE, 1980): distinguishes programs embedded in and
+  judged by a real-world activity from closed formal programs; describes
+  continuing change, complexity growth unless actively reduced, and feedback
+  in long-lived software evolution. Claims are empirical and scoped rather
+  than universal laws of source code.
+  <https://gwern.net/doc/cs/1980-lehman.pdf>
+- Peter Naur, “Programming as Theory Building” (1985): the primary product of
+  programming is a theory held by programmers that explains how the problem
+  maps to execution and supports intelligent modification; text and
+  documentation alone do not transfer it.
+  <https://gwern.net/doc/cs/algorithm/1985-naur.pdf>
+- Martin Fowler, “Original Strangler Fig Application” (2004): gradual legacy
+  displacement can deliver value and gather evidence before final removal,
+  reducing the cutover risk of a wholesale rewrite.
+  <https://martinfowler.com/bliki/OriginalStranglerFigApplication.html>
+- Celal Ziftci et al., “Migrating Code At Scale With LLMs At Google” (FSE
+  2025): location discovery, categorized references, cheap-to-expensive
+  validation, human investigation, code-owner acceptance, and slow rollout for
+  large migrations. Reports 39 identifier migrations, 595 changes, 306
+  reviewers, and explicit limitations of the case study.
+  <https://arxiv.org/abs/2504.09691>
+- Jingyu Zhou et al., “FoundationDB” (SIGMOD 2021): deterministic simulation
+  enabled ambitious ground-up rewrites of major subsystems while retaining an
+  executable contract and failure environment.
+  <https://doi.org/10.1145/3448016.3457559>
+- David Bau, “The Teleport Contest,” especially “Why I Restarted the Project”:
+  after workaround concepts contaminated over 200,000 lines, the restart
+  discarded implementation only after distilling debugging discoveries,
+  architectural decisions, conventions, tests, and the central game-loop
+  ordering lesson.
+  <https://mazesofmenace.ai/announcement/>
