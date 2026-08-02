@@ -21,6 +21,15 @@ Working source map for
 | HL7, [FHIR R5 `StructureDefinition`](https://hl7.org/fhir/R5/structuredefinition.html) | Ambitious machine-readable domain modeling: resources and data types, extensions, constraints, profiles, version and publishing metadata, validation, and code-generation affordances |
 | Cedar, [language reference](https://docs.cedarpolicy.com/) | Narrow human-readable authorization language separating policy from application implementation; principals, actions, resources, context, schema validation, and analyzability |
 
+## Chapter 11: state machines and protocols
+
+| Source | Contribution to Chapter 11 |
+|---|---|
+| David Harel, [“Statecharts: A Visual Formalism for Complex Systems”](https://www.state-machine.com/doc/Harel87.pdf), 1987 | Hierarchy, concurrency, and communication as extensions that make state-machine descriptions of complex reactive systems more compact and compositional |
+| Bowen Alpern and Fred B. Schneider, [“Defining Liveness”](https://ecommons.cornell.edu/items/2ed32f4f-cc5c-413b-ba16-5498641f1939), 1985 | Formal distinction between safety properties, refutable by a finite bad prefix, and liveness properties, which require that something good eventually happen; every trace property decomposes into the two |
+| IETF, [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html), 2022 | Mature protocol specified through connection states, state transitions, sequence and acknowledgment variables, retransmission, half-open and half-closed cases, simultaneous close, and normative requirements |
+| Chris Newcombe et al., [“Use of Formal Methods at Amazon Web Services”](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf), 2014 | Precise few-hundred-line TLA+/PlusCal models of large concurrent fault-tolerant systems; TLC exploration found serious design errors missed by reviews and testing, including a 35-step failure trace |
+
 ## Human understanding and responsibility
 
 | Source | Contribution to the chapter |
