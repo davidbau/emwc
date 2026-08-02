@@ -11,27 +11,27 @@ application, start a development server, inspect the result in a browser, fix
 an error, and report that the work is done. This looks like one continuous act
 of programming.
 
-It is not. The request passes through a small cycle made from a language model
-and a surprising amount of ordinary software. The language model cannot see
+It is not. The request passes through a small cycle made from an LLM
+and a surprising amount of ordinary software. The LLM cannot see
 the repository, run a command, remember a previous session, or modify a file.
 On each step it receives a constructed request and returns a constructed
 response. The program around it supplies everything else.
 
-An LLM agent is a model placed inside a software loop.
+An LLM agent is a software loop built around an LLM.
 
 ## The request enters a program
 
 The sentence about Gandalf first reaches the agent application, not the
-language model. The application already has state. It knows which directory it
+LLM. The application already has state. It knows which directory it
 was started in, whether that directory is a Git repository, which permission
 mode is active, which tools have been installed, which conversation is open,
-and which model the user selected. It may know that an editor has a particular
+and which LLM the user selected. It may know that an editor has a particular
 file selected or that a browser is displaying a local development server.
 
-The application records the user's text in a session and begins a *model
+The application records the user's text in a session and begins a *LLM
 step*. To prepare that step, it assembles a request from several sources:
 
-1. **Product instructions** tell the model that it is operating as a coding
+1. **Product instructions** tell the LLM that it is operating as a coding
    agent and describe general rules for using tools and reporting results.
 2. **User, organization, and project instructions** describe local
    conventions: build commands, repository layout, prohibited actions, or the
@@ -44,7 +44,7 @@ step*. To prepare that step, it assembles a request from several sources:
 5. **Tool descriptions** give each available action a name, an explanation,
    and a schema for its arguments.
 
-The exact wire format differs across products and model providers, but the
+The exact wire format differs across products and LLM providers, but the
 constructed request is logically something like this:
 
 ```text
@@ -77,57 +77,174 @@ This is an illustration, not a recovered Claude Code prompt. In a real API
 request, instructions, messages, cached material, images, and tool schemas may
 occupy separate typed fields. Claude Code even supplies its `CLAUDE.md`
 contents as a user message rather than literally concatenating them into its
-system prompt.[^claude-memory] The engineering fact is the same: some program
-chooses a finite representation of the situation and sends it to the model.
+system prompt.[^claude-memory] In either format, the application selects a
+finite view of the situation, and the LLM can condition only on that view.
 
-The repository itself is not in that request. A few automatically loaded
-instructions may be present, but source files enter only when the application
-or the model reads them. Ten thousand files can sit under the working
-directory without consuming the model's context and without being known to the
-model. A workspace is a field of possible observations, not an observation.
+Before an LLM can respond, it must read the request. Its most precious
+resource is the *context window*: the total sequence of tokens it can keep in
+view while choosing what comes next. A current frontier LLM may accept one
+million tokens—on the order of a million words, although tokens and words are
+not identical and source code often consumes tokens quickly.[^context-window]
+A large repository can exceed that limit by itself, leaving no room for the
+instructions, conversation, tool definitions, and output that must share the
+same window.
 
-## One model step
+The LLM therefore sees the repository incrementally through tools. Files that
+the harness loads automatically enter the initial request. Other files enter
+only when the LLM searches for or reads them, usually over several rounds. The
+context window explains why an agent begins by listing a directory instead of
+swallowing the whole repository.
 
-The model reads the constructed request and predicts a response. A chat model
-can ordinarily return text. A tool-using model can also return typed requests
-that the agent application recognizes. The first response to the Gandalf task
-might contain no user-facing prose at all. It might ask to list the directory:
+## One LLM step
+
+The LLM reads the constructed request and generates either text or a typed
+tool request. The following example uses the real content-block format of the
+Anthropic Messages API, with illustrative IDs and results.[^tool-format]
+Suppose the harness has advertised a client tool with this schema:
 
 ```json
 {
   "name": "list_files",
-  "arguments": { "path": "." }
+  "description": "List files immediately under a workspace path.",
+  "input_schema": { "type": "object",
+    "properties": { "path": { "type": "string" } },
+    "required": ["path"] }
 }
 ```
 
-This object does not list anything. It is a proposal to the agent harness.
-The harness checks that `list_files` exists and that its arguments match the
-schema. It applies permission and sandbox rules, runs the implementation of
-the tool, captures the result, and appends an observation to the session:
+The LLM can answer with a `tool_use` content block:
 
-```text
-TOOL RESULT: list_files
-.git/
-CLAUDE.md
-package.json
-src/
+```json
+{
+  "role": "assistant",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "toolu_01ListWorkspace",
+      "name": "list_files",
+      "input": { "path": "." }
+    }
+  ],
+  "stop_reason": "tool_use"
+}
 ```
 
-The harness then assembles another request. It includes enough history for the
-model to see its call and the returned listing. The model may ask to read
-`package.json` and `CLAUDE.md`. Those results produce another model step. The
-cycle continues.
+This response has no filesystem effect. The harness matches the name and
+arguments to the schema, applies its permission and sandbox rules, executes
+the tool, and obtains a result. It then makes another API request containing
+the LLM's previous `tool_use` block followed immediately by a matching
+`tool_result` block:
 
-The model does not remain running between these steps, watching the tools as
-they work. It is invoked again with a larger account of what happened. Apparent
-continuity comes from the session transcript and the state of the workspace,
-both maintained outside the model.
+```json
+{
+  "role": "user",
+  "content": [
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01ListWorkspace",
+      "content": ".git/\nCLAUDE.md\npackage.json\nsrc/"
+    }
+  ]
+}
+```
 
-Observation-action loops are much older than language models. A controller
-observes a state, chooses an action, observes the new state, and repeats. Work
-such as ReAct made the alternation explicit for language models.[^react] A
-coding agent adds tool execution, valuable persistent artifacts, permissions,
-context management, and a human interface to this old pattern.
+The `user` role looks odd because no human typed this message. In this API, it
+means that the client application is returning information to the LLM. The
+next LLM invocation processes the result together with the conversation that
+preceded it. It might answer:
+
+```json
+{
+  "role": "assistant",
+  "content": [
+    {
+      "type": "text",
+      "text": "This is an existing TypeScript project. I will read its package and project instructions before editing."
+    },
+    {
+      "type": "tool_use",
+      "id": "toolu_02ReadPackage",
+      "name": "read_file",
+      "input": { "path": "package.json" }
+    }
+  ],
+  "stop_reason": "tool_use"
+}
+```
+
+That final block is the LLM's processing of the directory listing: it has
+inferred a fact about the workspace and selected the next observation it
+needs. The harness executes `read_file`, appends another result, and invokes
+the LLM again.
+
+The LLM does not remain running between these calls, watching the tools as
+they work. Apparent continuity comes from the growing session transcript and
+the persistent workspace, both maintained by ordinary software.
+
+## What the LLM does with the growing transcript
+
+An LLM is an autoregressive next-token predictor. Given tokens
+\(t_1,\ldots,t_n\), it computes a probability distribution for the next token:
+
+\[
+p(t_{n+1}\mid t_1,\ldots,t_n).
+\]
+
+It selects a token, appends it to the sequence, and predicts again. Repeating
+this operation produces a sentence, a program, or the JSON content block that
+requests a tool. Tool use does not require a different kind of intelligence;
+the LLM has been trained to emit particular token sequences when a tool call
+is the useful continuation.
+
+Before compaction begins, each API round logically presents the whole visible
+conversation again: system instructions, environment and project context,
+tool schemas, the human request, prior LLM output, and returned tool results.
+The unchanged prefix is followed by a little more text on every round.
+
+```mermaid
+flowchart TB
+  Z[Growing LLM context]
+  A[Call 1: system · environment · tools · human request]
+  B[LLM generates: tool_use list_files]
+  C[Harness appends: tool_result directory listing]
+  D[Call 2: same prefix · tool_use · tool_result]
+  E[LLM generates: interpretation · next tool_use]
+  A --> B --> C --> D --> E
+```
+
+*Figure 1. The LLM generates only the gold blocks. The harness supplies the
+initial blue context and appends the green tool result. On the second call,
+the LLM can condition its next token on the entire visible sequence.*
+
+This sounds computationally ruinous, and the naive algorithm is. Dense
+self-attention over an uncached prefix of \(n\) tokens takes work proportional
+to \(n^2\) in each Transformer layer. If the implementation recomputed that
+whole prefix while generating another \(n\) tokens one at a time, the repeated
+work could grow as \(n^3\).
+
+Production inference avoids most of that repetition. A *KV cache* retains the
+attention keys and values already computed for earlier tokens, so generating
+one new token does not recompute their internal representations. Attention for
+the new token still reads earlier cached state, making dense attention linear
+in the prefix length for that token and quadratic over a continuation as long
+as the prefix itself. Sparse, sliding-window, and chunked attention reduce the
+amount of earlier state each token must consult.[^transformer-cache]
+
+Tool calls create separate API requests, so providers also cache unchanged
+prompt prefixes across requests. Anthropic currently offers five-minute and
+one-hour prompt-cache lifetimes. If a conversation pauses past its cache
+lifetime, or the provider evicts its cached state, the prefix must be
+processed again.[^prompt-cache] During a quick agentic loop, however, the
+inference system can reuse per-token KV state within a response and the common
+prompt prefix across calls. The conversation behaves much closer to incremental
+processing than the naive cubic algorithm suggests, at the cost of a large
+and steadily growing memory allocation.
+
+Observation-action loops are much older than LLMs. A controller observes a
+state, chooses an action, observes the new state, and repeats. Work such as
+ReAct made the alternation explicit for LLMs.[^react] A coding agent adds tool
+execution, persistent artifacts, permissions, context management, and a human
+interface to this old pattern.
 
 ## The long trace behind one reply
 
@@ -137,34 +254,34 @@ Inside that turn, a plausible trace might look like this:
 ```text
 human: build the Gandalf to-do application
 
-model step 1: list the workspace
+LLM step 1: list the workspace
 tool: return file names
 
-model step 2: read package.json and project instructions
+LLM step 2: read package.json and project instructions
 tools: return both files
 
-model step 3: propose a short implementation plan
+LLM step 3: propose a short implementation plan
 session: record the plan
 
-model step 4: create the application files
+LLM step 4: create the application files
 tools: apply edits and return changed-file summaries
 
-model step 5: run the unit tests and production build
+LLM step 5: run the unit tests and production build
 tool: tests pass; build fails with a missing image import
 
-model step 6: inspect the failing source and available assets
+LLM step 6: inspect the failing source and available assets
 tools: return the source and asset names
 
-model step 7: replace the import and run the build again
+LLM step 7: replace the import and run the build again
 tools: apply the edit; build passes
 
-model step 8: start the application and inspect it in a browser
+LLM step 8: start the application and inspect it in a browser
 tools: return a screenshot and browser-console output
 
-model step 9: fix an unreadable label and rerun the relevant checks
+LLM step 9: fix an unreadable label and rerun the relevant checks
 tools: apply the edit; return passing checks and a new screenshot
 
-model step 10: summarize the files changed, behavior built, and checks run
+LLM step 10: summarize the files changed, behavior built, and checks run
 human: receives control again
 ```
 
@@ -173,38 +290,38 @@ Three units are easy to confuse:
 - A **session** is a stored conversation that may be resumed tomorrow.
 - A **human turn** begins with a user request and ends when the application
   returns control to the user.
-- A **model step** is one request to the language model and its response.
+- A **LLM step** is one request to the LLM and its response.
 
-One human turn may contain dozens of model steps. Between them, deterministic
+One human turn may contain dozens of LLM steps. Between them, deterministic
 software changes the world and reports what happened. The distinction explains
-many failures attributed too quickly to the model. A good model can act on a
+many failures attributed too quickly to the LLM. A good LLM can act on a
 truncated compiler error. It can request the correct test in the wrong working
 directory. It can resume a session with a misleading compaction summary. These
-are failures of the agent system even when the model behaved reasonably on the
+are failures of the agent system even when the LLM behaved reasonably on the
 input it was given.
 
 Tool calls also need not run one at a time. Independent reads may run in
-parallel. A long command may continue in the background while another model
+parallel. A long command may continue in the background while another LLM
 step proceeds. A subagent may conduct a search in a separate context. The
 transcript converts these concurrent activities into observations that later
-model steps can consume. Concurrency makes the implementation more involved;
+LLM steps can consume. Concurrency makes the implementation more involved;
 it does not alter the basic cycle.
 
 ## Returning control to the user
 
-The simple rule is to stop when the model emits no tool calls and supplies a
+The simple rule is to stop when the LLM emits no tool calls and supplies a
 final response. A production agent has more exits:
 
 - the user interrupts or steers the work;
 - a required action is denied;
 - a tool fails in a way the controller treats as terminal;
 - a time, token, cost, turn, or tool-call budget runs out;
-- the model service refuses, rate-limits, or produces a malformed response;
+- the LLM service refuses, rate-limits, or produces a malformed response;
 - a loop detector notices repeated actions;
 - a hook or external controller requires another iteration;
 - context can no longer be compacted enough to continue.
 
-The final response is just another model output. It may accurately summarize
+The final response is just another LLM output. It may accurately summarize
 the transcript, or it may claim more than the observations warrant. A polished
 sentence saying that the build passes is not evidence. The build result in the
 record is evidence, and an independently required build after the agent stops
@@ -212,7 +329,7 @@ is stronger evidence.
 
 ## The architecture behind the request
 
-The full path can now be drawn without making the language model look like the
+The full path can now be drawn without making the LLM look like the
 whole system.
 
 ```mermaid
@@ -228,7 +345,7 @@ flowchart LR
     B[Budget manager<br/>prune, mask, compact]
     S[Subagent<br/>another bounded loop]
 
-    C -->|start model step| A
+    C -->|start LLM step| A
     T -->|selected history| A
     P -->|append text, calls, status| T
     P -->|tool request| G
@@ -251,8 +368,8 @@ flowchart LR
   V -->|evidence| H
 ```
 
-*Figure 1. A coding agent has two chokepoints. Everything the model can know is
-put into a model request. Everything it can change is mediated by a tool. The
+*Figure 2. A coding agent has two chokepoints. Everything the LLM can know is
+put into an LLM request. Everything it can change is mediated by a tool. The
 acceptance gate is outside the work loop because asking the builder to check
 its work is not the same as requiring the artifact to pass an independent
 gate.*
@@ -270,7 +387,7 @@ repeat:
         available_tool_descriptions
     )
 
-    response = ask_model(visible_context)
+    response = ask_llm(visible_context)
     append response to the session
 
     if response contains no tool requests:
@@ -285,260 +402,376 @@ repeat:
 ```
 
 The LLM call in the middle is not intrinsically agentic. Given an input, the
-model produces an output. Agency comes from placing that call in a feedback
+LLM produces an output. Agency comes from placing that call in a feedback
 loop whose output can cause actions and whose actions become the next input.
 
 The architecture has two especially important chokepoints. The **context
 assembler** controls effective knowledge. If a fact is absent from the
-constructed request, the model cannot use it. The **tool gateway** controls
-effective action. If an effect cannot pass the gateway, the model cannot cause
+constructed request, the LLM cannot use it. The **tool gateway** controls
+effective action. If an effect cannot pass the gateway, the LLM cannot cause
 it. Most of the engineering opportunities in this book lie at or beyond these
 boundaries: expose a better fact, narrow an action, record an input, or make a
 claim mechanically checkable.
 
-## Context is a budget, not a notebook
+## One real request leaves a lot of state
 
-Every instruction, message, source excerpt, command result, image, and tool
-schema occupies a finite context window. An agent doing real work fills that
-window quickly. Build logs can be enormous. A repository search can return
-thousands of matches. Ten rounds of unsuccessful debugging preserve ten
-theories that are no longer useful.
+I ran the Gandalf request through Codex 0.146.0 in a disposable Git repository
+containing only `.gitkeep`. I disabled user configuration, allowed writes only
+inside the workspace, and did not tell the agent which web framework to use.
+This was one run on August 2, 2026, not a benchmark.[^gandalf-run]
 
-Agents therefore curate history. They truncate tool output, clear obsolete
-results, preserve recent messages, summarize older work, or begin a new model
-context from a compact state. Claude Code automatically clears older tool
-output and compacts a long conversation; Codex, Gemini CLI, and OpenCode have
-their own versions of the same machinery.[^agent-guides]
+The first action did not create an application. Codex had seen the name and
+description of an installed image-generation skill in its startup context. It
+decided that the request called for illustration, opened the skill's
+`SKILL.md`, and listed the empty repository. It then inspected the directory a
+second time, generated a four-character sprite sheet outside the repository,
+copied the image into `assets/`, and invoked the skill's background-removal
+script. The command used `python`, which did not exist. The returned exit code
+became the next observation. Codex retried with `python3`, and that command
+succeeded.
 
-Compaction is lossy. A summary may retain a decision and lose the observation
-that justified it. A correction spoken early in the session can vanish from
-active context even while remaining in the stored transcript. The next model
-step then behaves consistently with the summary and inconsistently with the
-forgotten requirement.
+Only then did it write `index.html`, `styles.css`, and `app.js`. A final shell
+tool ran `node --check app.js`, displayed `git status`, and listed artifact
+sizes. The agent reported that syntax and image transparency had been checked,
+but browser behavior had not: its attempt to obtain browser evidence was
+blocked by the sandbox. That qualification mattered. The artifact had not
+been tested as an application.
 
-A conversation is a poor home for a fact that must remain true. Put durable
-instructions in a versioned project file. Put important decisions in ordinary
-design artifacts. Put invariants in checks. The model may forget all three;
-the harness can present the files again, and the build can enforce the checks
-without asking the model to remember.
+The three source files contained about 17 kilobytes. The turn consumed 46,859
+tokens and left a 5.9-megabyte JSONL rollout with 72 records: instructions,
+messages, reasoning items, tool calls, tool results, token counts, and the
+final answer. It also left a working tree with source and image files. The
+screen showed one answer; the agent had manufactured several different kinds
+of state.
 
-## How agents manufacture familiar effects
+## Where an agent keeps what it knows
 
-Products such as Claude Code and Codex can feel mysterious because their user
-interfaces name high-level effects: memory, plan mode, checkpoint, goal mode,
-subagent. Underneath, these effects are made from files, transcripts,
-permissions, tools, and control loops.
+The word *memory* is too imprecise for these objects. A source file and a
+sentence in the current prompt may both influence the next action, but only
+one is already visible to the LLM. A plan and a Git commit may both survive a
+session, but they have different owners and different update rules.
 
-### A workspace is an authority boundary, not model memory
+```mermaid
+flowchart LR
+  Z[LLM-visible memory resources]
+  subgraph DIRECT[Inserted into this LLM request]
+    I[product and project instructions]
+    U[current user request]
+    E[environment and permission facts]
+    H[active transcript or compaction]
+    C[tool schemas and skill catalog]
+    M[loaded memory text]
+  end
+  A[Context assembler]
+  L[LLM]
+  G[Tool gateway]
+  subgraph OUTSIDE[Persistent state outside the context window]
+    W[workspace, Git, processes]
+    F[source, logs, detailed memory and skills]
+    P[plan, goal and session records]
+    X[MCP servers and resources]
+    S[subagent threads]
+  end
+  DIRECT --> A --> L --> G --> OUTSIDE
+  OUTSIDE -->|selected observations| A
+```
 
-A terminal agent normally attaches a session to the directory in which it was
-started. The directory establishes a default place for file tools and shell
-commands. Trust decisions, permission rules, and sandbox policy determine how
-far outside it tools may reach. The model still sees only the files that are
-read into context.
+*Figure 3. The LLM can condition only on the upper-left collection assembled
+for this step. Everything below the tool boundary remains outside until the
+harness selects it or a tool returns it as an observation.*
 
-Parallel agents should not edit the same checkout. Git worktrees provide a
-simple isolation mechanism: each session receives its own directory and branch
-while sharing repository history. Claude Code's current `--worktree name`
-option creates a checkout under `.claude/worktrees/name` by default; its
-desktop application creates a worktree for each new session. Codex likewise
-uses worktrees to isolate concurrent chats.[^worktrees] A worktree prevents two
-agents from overwriting the same working files. It does not prevent both from
-making logically incompatible changes that later conflict at integration.
+Current agents use all of the following substrates:
 
-### “Remember my old work” names three different operations
+| Substrate | Gandalf example | How it reaches the LLM |
+|---|---|---|
+| Product instructions | Inspect before editing; report tests honestly | Inserted by the application on every LLM step |
+| Environment snapshot | Working directory, Linux, workspace-write sandbox, no approvals | Rendered by the harness into startup or per-turn context |
+| User and project instructions | The Gandalf request; an `AGENTS.md` rule to avoid frameworks | Inserted as messages after discovery |
+| Active conversation | Earlier tool calls, the failed `python` result, later corrections | Replayed directly until pruned or replaced by compaction |
+| Tool and skill catalog | `exec`, file editing, image-generation skill name and description | Names and schemas are advertised; large bodies may remain deferred |
+| Workspace | `app.js`, the PNG, Git index, running processes | Invisible until a read, search, command, screenshot, or diff returns data |
+| Detailed memory and skills | `MEMORY.md`, `debugging.md`, `SKILL.md` | An index or description may load at startup; details are read on demand |
+| Controller records | Checklist plan, active goal, transcript, permissions | The controller injects selected state or exposes a tool that retrieves it |
+| External services | Browser, Figma, GitHub, Sentry, documentation | A built-in or MCP tool returns selected results |
+| Subagent thread | An accessibility review of the finished page | A separate agent receives its own request and returns a summary |
 
-Claude Code records each message, tool call, and result in a local JSONL
-transcript under `~/.claude/projects/`. That record permits a user to resume,
-fork, and rewind a conversation. Resuming reconstructs model input from stored
-data; it does not reactivate a model that was waiting in memory.[^sessions]
+This distinction is observable in Claude Code. At startup it loads
+`CLAUDE.md`, the first 200 lines or 25 KB of auto-memory `MEMORY.md`, MCP tool
+names, and skill descriptions. A topic file such as `debugging.md` is not
+loaded. A skill body is not loaded. A source file is not loaded. Each enters
+only when a tool or trigger asks for it.[^claude-context]
 
-Before its file-editing tools change a file, Claude Code also saves a
-checkpoint. The rewind interface can restore conversation state, edited files,
-or both. Checkpoints are local undo, with important limits: changes made by
-shell commands, external programs, or remote APIs are not necessarily
-captured.[^checkpoints]
+Codex constructs a similar instruction chain from `AGENTS.md` and
+`AGENTS.override.md`: one personal file, then at most one file per directory
+from the project root to the working directory, capped at 32 KiB by default.
+The exact filenames matter because discovery is ordinary deterministic code.
+A document called `HOW_WE_WORK.md` is not an instruction source unless the
+configuration names it as a fallback.[^agents-md]
 
-Git supplies the third history. Commits and branches are explicit,
-collaborative, long-lived records of repository states. Agent checkpoints do
-not replace them. For an ambitious task, these three histories answer three
-different questions:
+Codex's optional local memory store is separate from `AGENTS.md`. A background
+process waits until an eligible chat has been idle, extracts useful facts,
+redacts secret fields, and writes generated summaries, durable entries, recent
+inputs, and supporting evidence under `~/.codex/memories/`. Later sessions may
+inject selected memories; `/memories` controls whether the current chat may use
+old entries or contribute new ones. The feature is currently off by default.
+These are generated recollections, not project policy.[^codex-memory]
 
-- **Transcript:** What did the human, model, and tools say happened?
-- **Checkpoint:** Can I quickly undo edits made during this session?
-- **Version control:** Which artifact did the project deliberately preserve,
-  review, share, and integrate?
+The workspace is the largest memory and the least directly visible one. A
+terminal agent attaches the session to a directory, but attachment supplies a
+default path and an authority boundary, not file contents. In the Gandalf run,
+the generated PNG remained available after every LLM invocation even though
+its two million pixels never occupied the text context. The LLM could ask a
+tool to inspect the image again.
 
-Confusing them is dangerous. A transcript can claim that a file was restored
-when a shell command left it changed. A checkpoint can recover files without
-recovering a database migration. A Git commit can faithfully preserve a bad
-artifact.
+Three other records should not be confused with the workspace. A transcript
+records messages, tool calls, and results so a conversation can resume. An
+agent checkpoint may restore edits made through the agent's file tools, but
+not necessarily a database mutation or a shell command's side effect. Git
+records the project states people chose to commit and share.[^sessions]
+Resuming a transcript reconstructs another LLM request. Rewinding a checkpoint
+restores selected local edits. Checking out a commit changes the versioned
+artifact. None of these operations implies either of the others.
 
-### Memory is text retrieved into a later request
+Parallel agents should normally receive separate Git worktrees. A worktree
+gives each session a directory and branch while sharing repository history.
+It prevents two processes from overwriting the same working files; it does not
+prevent the branches from expressing incompatible designs.[^worktrees]
 
-Every new Claude Code session begins with a fresh model context. Persistent
-instructions live in ordinary Markdown files. Organization policy may supply a
-managed `CLAUDE.md`; a user can keep personal instructions in
-`~/.claude/CLAUDE.md`; a repository can version `CLAUDE.md` or
-`.claude/CLAUDE.md`; and `CLAUDE.local.md` can hold unshared project-specific
-preferences. The harness discovers applicable files and injects their contents
-into the conversation.[^claude-memory]
+## Compaction replaces the active transcript
 
-Codex builds a similar instruction chain from `AGENTS.md` and
-`AGENTS.override.md` files, starting with personal guidance and walking from
-the project root toward the current directory.[^agents-md] The filenames and
-precedence rules differ; the mechanism is still discovery followed by context
-injection.
+Compaction is not the LLM quietly forgetting low-attention words. It is a
+separate operation performed by the harness and, usually, another LLM
+request. The operation constructs a shorter history and installs it in place
+of the active one.
 
-Claude Code also has *auto memory*: notes that the agent writes for later
-sessions. As of August 2026, those files live under
-`~/.claude/projects/<project>/memory/`. A short `MEMORY.md` index is loaded at
-startup, while topic files can be read on demand. They are plain Markdown that
-the user can inspect, edit, or delete.
+Current Codex has two implementations. When the provider supports server-side
+compaction, the client copies the active history, shortens oversized function
+outputs if necessary, and sends a request to `/responses/compact`. The body
+contains the selected LLM name, the input history, base instructions, visible
+tool definitions, the parallel-tool flag, and reasoning settings. The endpoint
+returns a new array of response items. Codex removes stale developer and
+startup wrappers from that result, re-injects current canonical startup
+context where required, replaces its in-memory history, and writes a
+`Compacted` checkpoint containing the exact replacement history to the
+rollout.[^codex-compaction]
 
-The implementation removes some romance from the word *memory*. It is a
-retrieval policy over external text. Its contents may be stale, mistaken,
-conflicting, or crowded out of context. `CLAUDE.md` influences model behavior;
-it does not enforce a security policy. A rule that must hold belongs in the
-permission system, a hook, a type checker, or another deterministic gate.
+I forced the completed Gandalf session to compact by resuming it with a
+10,000-token threshold. The persisted replacement had exactly two items: the
+original human request and an opaque encrypted `compaction` item returned by
+the service. The next ordinary LLM call received fresh developer and
+environment messages in addition to those two items. Asked what remained
+unverified, it correctly recalled browser rendering, interactions,
+`localStorage`, fonts, and cross-browser behavior without replaying the 72
+original records.
 
-### Permission is separate from ability
+Codex also contains a local fallback. The harness appends a synthetic request
+asking for a handoff summary and runs an ordinary LLM step over the available
+history. It takes the last assistant message as the summary. The replacement
+history keeps the newest real user messages, up to 20,000 estimated tokens,
+and appends the summary as a specially prefixed user message. Tool calls,
+their raw outputs, and ordinary assistant messages disappear from the active
+history. The rollout retains a compaction checkpoint, and the files retain
+their current contents, but the next LLM cannot recover a discarded detail
+unless one of those external substrates supplies it again.
 
-The model may know how to request `rm`, `git push`, or a production deployment.
-That does not give it authority to do so. A mature tool gateway distinguishes
-three questions:
+Claude Code uses a related but product-specific policy. It first clears older
+tool results, then summarizes conversation history. Afterward it reconstructs
+some startup context from disk:[^claude-context]
 
-1. Is this a valid request for a known tool?
-2. Is this user or project willing to authorize it?
-3. In what sandbox can it execute even if the model or the authorization is
-   mistaken?
+| Claude Code input | After compaction |
+|---|---|
+| System prompt and output style | Remain outside message history and stay present |
+| Project-root `CLAUDE.md` and unscoped rules | Re-read and re-injected |
+| Auto-memory index | Re-read and re-injected |
+| Nested `CLAUDE.md` and path-scoped rules | Absent until a matching file is read again |
+| Invoked skill bodies | Re-injected, currently capped per skill and in total |
+| Old tool results and conversation detail | Cleared or represented only by the summary |
 
-Claude Code currently offers modes including `default`, `acceptEdits`,
-`plan`, `auto`, `dontAsk`, and `bypassPermissions`. The modes set different
-baselines for reading, editing, executing, asking, and denying. More specific
-allow, ask, and deny rules can govern individual tools and arguments. Hooks can
-inspect calls at lifecycle boundaries. A sandbox separately restricts
-filesystem and network access.[^permissions]
+The practical question after compaction is not “does the agent remember?” It
+is “which exact object will supply this fact to the next request?” Put a build
+command in project instructions if it must be rediscovered. Put a design
+decision in a versioned document. Put current work in the workspace. Put a
+property that must hold in an executable check. A handoff summary is useful;
+it is not a durable source of truth.
 
-The deliberately alarming Claude Code flag
-`--dangerously-skip-permissions` selects `bypassPermissions`. Codex's
-corresponding full-access flag is
-`--dangerously-bypass-approvals-and-sandbox`, with `--yolo` as an actual
-alias in its current CLI.[^codex-permissions] These modes do not make the agent
-smarter or more autonomous in any interesting sense. They remove enforcement.
-They are appropriate only when some stronger external boundary—an expendable
-container or virtual machine, for example—already limits the damage.
+## Plans and goals are controller records
 
-Clicking “always allow” deserves the same engineering attention as adding a
-capability to any other program. The permission is part of the system's attack
-surface. Source files, websites, issue text, and tool output can all contain
-instructions the model mistakes for authority. A prompt saying “do not leak
-credentials” cannot substitute for a process that cannot read the credentials.
+Codex's checklist tool, plan mode, and goal mode are three separate
+mechanisms.
 
-### Plan, goal, and loop control different boundaries
+The `update_plan` tool accepts a complete replacement checklist. A real call
+has this shape:
 
-The words are often used interchangeably, but the mechanisms differ.
+\Needspace{11\baselineskip}
 
-| Mechanism | Persistent object | Controller behavior | How it ends |
-|---|---|---|---|
-| Ordinary turn | User request and transcript | Repeat model and tool steps | Model returns control or a stop condition fires |
-| Plan mode | Proposed approach in the session | Permit investigation but withhold source edits | Human rejects, revises, or approves the plan |
-| Goal mode | Outcome and completion criteria attached to the chat | Continue work across normal turn boundaries while tracking the objective | Goal is completed, blocked, paused, edited, or cleared |
-| Ralph-style loop | Repeated prompt, iteration count, optional completion string | Intercept stopping and present the task again | Completion string, iteration limit, or external interruption |
+```json
+{
+  "explanation": "The workspace is empty; implement and then verify.",
+  "plan": [
+    { "step": "Create the application", "status": "in_progress" },
+    { "step": "Exercise every interaction", "status": "pending" },
+    { "step": "Inspect desktop and mobile rendering", "status": "pending" }
+  ]
+}
+```
 
-In Claude Code, plan mode is both a conversational convention and a permission
-mode. The agent may read and investigate, but it does not edit the source. It
-presents a plan for review; approval switches the session into a mode that can
-act. A plan is not the model's private chain of thought. It is a human-visible
-artifact plus a controller state. It can be edited, criticized, and rejected.
+The handler parses the JSON, emits a `PlanUpdate` event for the client UI, and
+returns the tool result `Plan updated`. The call and result also remain in the
+conversation record. The tool is explicitly a todo/checklist tool; Codex's
+source rejects it while the session is in plan mode. *Plan mode* is instead a
+collaboration and permission state in which the agent investigates and
+prepares a human-visible proposal without making the proposed source
+edits.[^plan-record]
 
-Codex's current `/goal` mode addresses longer work. The goal text becomes both
-the first prompt and the completion criterion for the task. The application
-keeps that goal attached to the chat, displays progress, and permits the user
-to pause, resume, edit, or clear it. A goal may run for hours or days, but it
-retains the chat's existing sandbox and approval policy and still pauses when
-it needs a decision.[^goal-mode]
+A goal has still more machinery. In current Codex, `/goal` causes the agent to
+call `create_goal` with an explicit objective:
 
-Goal mode belongs to the harness. The model does not acquire patience. The
-harness keeps arranging further opportunities to act, preserves task state,
-accounts for resources, and decides when to continue. A useful goal names an
-outcome, constraints, and evidence of completion. “Work on the Gandalf app” is
-an activity. “Implement the specified behavior, pass the test and production
-build, and provide browser evidence at mobile and desktop sizes” gives the
-controller and the model something to finish.
+```json
+{
+  "objective": "Finish the Gandalf task application, exercise every interaction, and provide browser evidence at desktop and mobile sizes."
+}
+```
 
-The Ralph Wiggum technique is a more primitive persistence mechanism. The
-official Claude Code plugin implements it with a stop hook. When Claude tries
-to exit, the hook presents the same task again, leaving the changed workspace
-and conversation as evidence of prior attempts. The command accepts a maximum
-iteration count and an optional exact completion string.[^ralph]
+The goal extension stores an active row for the thread in a separate SQLite
+goal database, accounts for tokens and elapsed time, and exposes `get_goal`,
+`create_goal`, and `update_goal` tools. When an ordinary turn ends with the
+goal still active, the controller starts another turn with a synthetic
+continuation prompt containing the objective, token use, remaining budget,
+and completion rules. The LLM has not learned to stay awake. The controller
+has written the objective down and keeps calling it back to work. Pause,
+resume, budget exhaustion, and usage limits are controller states; the LLM is
+allowed to mark only genuine completion or a strictly defined block.[^goal-mode]
 
-Ralph works best when the environment can state progress unambiguously: a
-finite migration, a passing conformance suite, or a list of mechanically
-checkable tasks. On an underspecified design problem, repetition can multiply
-code without improving the result. An iteration limit prevents infinite
-execution; it does not make the loop converge. Goal mode provides a richer
-lifecycle, but it cannot repair a goal whose definition of done is empty.
+The Ralph Wiggum loop is deliberately simpler. The official Claude Code
+plugin installs a stop hook. When the LLM tries to finish, ordinary hook code
+injects the task again unless an exact completion string or iteration limit
+has been reached.[^ralph] This works for a finite migration with an honest
+conformance test. It can also produce the same wrong design twenty times.
+Persistence is a scheduling policy, not evidence of progress.
 
-### MCP is a tool protocol, not another model
+## Permission is separate from ability
 
-The Model Context Protocol, or MCP, gives an agent a standard way to connect to
-external programs. An MCP server can advertise three especially important
-kinds of object:
+The LLM may know how to request `rm`, `git push`, or a deployment. Authority
+lives in the tool gateway. It checks whether the request matches a tool
+schema, whether policy allows or asks about the arguments, and which sandbox
+will execute an authorized call.
 
-- **tools**, which the model may ask the harness to call;
-- **resources**, which the user or agent can retrieve into context;
-- **prompts**, which provide reusable parameterized instructions.
+Claude Code currently names modes including `default`, `acceptEdits`, `plan`,
+`auto`, `dontAsk`, and `bypassPermissions`. Rules can allow, ask, or deny
+particular tools and arguments; hooks can inspect lifecycle events; the
+sandbox separately restricts filesystem and network effects.[^permissions]
+The flag `--dangerously-skip-permissions` selects the bypass mode. Codex's
+corresponding flag is `--dangerously-bypass-approvals-and-sandbox`, with
+`--yolo` as a current alias.[^codex-permissions]
 
-The server may be a local process connected over standard input and output or
-a remote service reached over HTTP. During connection, the harness discovers
-the server's capabilities. Tool names, descriptions, and argument schemas then
-join the model-visible tool surface, sometimes only when a tool-search
-mechanism decides they are relevant. Calls still pass through the agent's
-permission and result-handling machinery.[^mcp]
+Those flags do not increase intelligence. They delete checks. Use them only
+inside a stronger disposable boundary that already excludes credentials,
+production services, and valuable files. Text from source files, issues,
+websites, and tool results can all propose actions. A system prompt cannot
+make untrusted text safe to execute.
 
-An MCP server can make GitHub issues, database schemas, browser actions,
-observability systems, or an internal deployment service available through a
-common interface. It does not load those systems into the model. It creates a
-new observation and action boundary. The quality of the descriptions, the
-specificity of the schemas, the permission rules, the size of returned data,
-and the trustworthiness of the server all affect the resulting agent.
+## MCP adds a catalog and a transport
 
-The word *extension* can conceal two different things. An MCP server extends
-the live tool and data surface through a protocol. A Claude Code *plugin* is a
-distributable package that may bundle skills, subagents, hooks, MCP server
-configurations, language servers, and other components.[^plugins] A skill is
-mostly a reusable set of instructions and supporting artifacts. A hook is
-ordinary code invoked at a defined lifecycle event. A subagent is another
-bounded model-and-tool loop. A plugin packages these mechanisms; it is not one
-mechanism itself.
+The Model Context Protocol connects the agent harness to another program. The
+LLM itself does not open an MCP socket. The host application starts a local
+server over standard input and output or connects to a remote server over
+streamable HTTP, performs a JSON-RPC `initialize` handshake, and asks what the
+server provides.[^mcp-wire]
 
-The MCP specification also gives *extension* a formal meaning: an optional,
-negotiated capability beyond the core protocol. Current examples cover
-interactive applications, additional authorization methods, and asynchronous
-tasks. Clients and servers advertise which extensions they support, and an
-implementation that lacks one must fall back or reject an operation whose
-semantics require it.[^mcp-extensions] This is different from the colloquial
-practice of calling every installed MCP server an “extension.”
+Suppose an illustration service advertises a tool for the running example.
+The host sends:
 
-### A subagent is another bounded loop
+```json
+{"jsonrpc":"2.0","id":7,"method":"tools/list","params":{}}
+```
 
-A parent agent can delegate repository exploration, review, planning, or
-implementation to a subagent. In most systems this means another instance of
-the same loop with a narrower task, a separate context, selected tools, a
-permission boundary, and sometimes a separate worktree. Its result returns to
-the parent as another observation.
+The server might return:
 
-Isolation is the point. A search subagent can consume fifty file reads and
-return a one-page finding instead of filling the parent's context with raw
-source. A review subagent can receive the diff without inheriting every
-rationalization produced while writing it. An implementation subagent can
-work on another branch without racing the parent for the same files.
+```json
+{
+  "jsonrpc": "2.0", "id": 7,
+  "result": { "tools": [{
+    "name": "render_task_companion",
+    "description": "Render one helper illustration into the project.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task": { "type": "string" },
+        "helper": { "enum": ["hobbit", "dwarf"] }
+      },
+      "required": ["task", "helper"]
+    }
+  }] }
+}
+```
 
-Delegation does not manufacture independence automatically. Five subagents
-given the same incomplete specification and the same misleading tests can
-produce five correlated mistakes. The parent must decide which context,
-authority, workspace, and acceptance evidence cross each boundary.
+The harness converts that definition into an LLM-visible tool schema. If the
+LLM selects it, the MCP client—not the LLM—sends the server another JSON-RPC
+request:
+
+```json
+{
+  "jsonrpc": "2.0", "id": 8, "method": "tools/call",
+  "params": {
+    "name": "render_task_companion",
+    "arguments": { "task": "Sweep Bag End", "helper": "hobbit" }
+  }
+}
+```
+
+The result may contain text, structured JSON, an image, or a link to an MCP
+resource. The harness validates and converts that result into the next LLM
+observation. A resource is passive addressed content: for example,
+`resources/read` with URI `figma://gandalf/tasks/card` might return the design
+specification only when requested. A prompt is a parameterized message
+template normally selected by a user or application. MCP therefore separates
+three control surfaces: LLM-selected tools, application-selected resources,
+and user-selected prompts.
+
+MCP standardizes discovery and transport. It does not decide whether a tool is
+trustworthy, whether its result should consume 50 or 50,000 tokens, or whether
+the user has authorized a write. Those remain harness responsibilities.
+
+An MCP server is also not synonymous with a plugin. A Claude Code plugin may
+package skills, subagents, hooks, MCP configuration, and language servers.
+The MCP specification uses *extension* in a narrower sense for an optional
+capability negotiated beyond the core protocol.[^plugins] The terms describe
+different layers.
+
+## A subagent receives a new prompt
+
+Delegation is another tool call. To keep an accessibility audit out of the
+main Gandalf context, a current Codex parent can emit:
+
+```json
+{
+  "task_name": "accessibility_review",
+  "fork_turns": "3",
+  "message": "Read the current Gandalf application without editing it. Exercise the task controls conceptually, inspect the HTML and CSS for keyboard and screen-reader failures, and return only concrete findings with file references."
+}
+```
+
+The harness allocates a child thread and submits that message as its first
+task. `fork_turns` controls inherited conversation: `none` starts without the
+parent's surrounding turns, `all` forks the full available history, and a
+positive integer selects that many recent turns. The child still receives its
+own product instructions, environment facts, advertised tools, permission
+policy, and context window. If it shares the same workspace, it can read the
+parent's files, but those files do not enter its context until it reads them.
+
+The parent receives an agent identifier and status immediately. The child then
+runs the same LLM/tool loop independently. When it finishes, the harness
+injects its final result into the parent as a new observation; the child's raw
+file reads, compiler logs, and abandoned theories remain in the child thread.
+Follow-up, interrupt, wait, and close operations address that stored thread,
+not a second LLM hiding inside the first one.[^subagents]
+
+The task message above names an output contract, prohibits edits, and tells the
+child which evidence to inspect. “Take a look at accessibility” would create a
+thread but not a useful boundary. Delegation saves parent context only when the
+returned result is smaller and more discriminating than the work delegated.
+Two writing agents should also receive separate worktrees; a separate context
+does not prevent concurrent writes to the same file.
 
 ## The work loop and the acceptance loop
 
@@ -563,49 +796,38 @@ at its own screenshot and decide that the hobbits and dwarves appear to help.
 An acceptance test can verify that each new task receives the specified
 illustration and accessible label. A human art director can decide whether the
 result communicates the intended idea. These are three different claims and
-three different judges. The model's final paragraph proves none of them.
+three different judges. The LLM's final paragraph proves none of them.
 
-## Where the engineer has leverage
+## Inspect the mechanism
 
-The architecture identifies the controls available to an engineer.
+When an agent behaves inexplicably, inspect the boundary that supplied its
+knowledge or authority. Claude Code's `/context` command reports how much of
+the current window belongs to the system prompt, memory files, skills, MCP
+tools, and conversation. `/memory`, `/skills`, `/mcp`, `/agents`, and
+`/permissions` show the corresponding discovered files, catalogs, servers,
+subagents, and policy. These views answer a better question than “why didn't
+Claude remember?”: was the missing fact in this request at all?[^inspection]
 
-**Choose an observable goal.** State the behavior that should change, the
-constraints that must not change, and the evidence that will count as
-completion. A prompt is the first input to a longer system, not the system's
-specification.
+Inspect persistent state separately. `git status` and `git diff` show the
+working tree, not the story told in chat. The plan panel shows the latest
+checklist event. The goal row shows whether the controller will continue and
+what it currently calls complete. The session JSONL shows which tool was
+requested, which directory it ran in, its exit code, and the output returned
+to the next LLM step. A process list, browser console, database query, or
+deployment log may reveal effects that neither Git nor the transcript owns.
 
-**Improve observations.** Give the agent commands that reveal useful facts.
-Improve error messages. Record seeds. Expose hidden state. Stop a comparison at
-the first divergence. A precise observation can replace pages of exhortation.
-
-**Shape the action space.** Use types, schemas, narrow tools, sandboxed
-worktrees, and explicit permissions. Make dangerous and irrelevant actions
-unavailable instead of asking a stochastic component to refrain from them.
-
-**Put durable facts in durable substrates.** Move recurring corrections from
-chat into versioned instructions. Move consequential decisions into schemas,
-state machines, and interfaces. Move invariants from prose into executable
-checks.
-
-**Control step size with feedback.** Ask for changes small enough that the
-available observations can localize a mistake. The largest safe step is the
-largest change the system can check cheaply and unambiguously, not the largest
-change the model can produce.
-
-**Keep acceptance independent.** Let the agent run tests as it works. Then run
-the required gate outside its discretion. Keep some evaluations out of the
-optimization loop when overfitting is a risk.
-
-**Start fresh when context decays.** A session full of abandoned theories and
-compensating edits is a bad input to the next model step. Preserve the facts
-that survived testing, put them in the repository, and begin a clean session.
+In the Gandalf run, the final response was appropriately cautious, but caution
+was not the evidence. The `node --check` result supported the syntax claim.
+The successful image-processing result supported the PNG claim. No browser
+observation supported the interaction or rendering claims. Reading the record
+turns an impression of agent competence into a list of inspectable facts.
 
 Tool names, permission modes, context limits, and command-line flags will
 change. The underlying sequence is more durable:
 
 ```text
 assemble context
-    → ask a model
+    → ask an LLM
         → interpret its response
             → mediate requested actions
                 → record observations
@@ -613,8 +835,8 @@ assemble context
 ```
 
 Around that sequence sit persistence, compaction, authority, observability,
-and acceptance. Engineering machine-written code does not require the model to
-become predictable. It requires a predictable system around what the model
+and acceptance. Engineering machine-written code does not require the LLM to
+become predictable. It requires a predictable system around what the LLM
 produces.
 
 ## Source note
@@ -630,21 +852,64 @@ Codex guides retrieved August 2, 2026. Exact source paths, control-flow
 anchors, and documentation links are recorded in
 [`research/SOURCES.md`](../../research/SOURCES.md).
 
+[^context-window]: Anthropic, [“Models
+    overview”](https://platform.claude.com/docs/en/about-claude/models/overview)
+    and [“Context
+    windows”](https://platform.claude.com/docs/en/build-with-claude/context-windows).
+
+[^tool-format]: Anthropic, [“How tool use
+    works”](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works)
+    and [“Handle tool
+    calls”](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
+    The field names and message ordering in the example are real; the tool,
+    identifiers, and returned directory are illustrative.
+
+[^transformer-cache]: Hugging Face, [“Caching”](https://huggingface.co/docs/transformers/cache_explanation),
+    explains the computation and memory cost of a Transformer KV cache.
+
+[^prompt-cache]: Anthropic, [“Prompt
+    caching”](https://platform.claude.com/docs/en/build-with-claude/prompt-caching),
+    describes cacheable prompt prefixes, KV representations, and current
+    five-minute and one-hour lifetimes.
+
+[^gandalf-run]: The command, environment, action sequence, artifact sizes,
+    rollout counts, and forced-compaction follow-up are recorded in
+    [`research/gandalf-agent-run.md`](../../research/gandalf-agent-run.md).
+
+[^claude-context]: Anthropic, [“Explore the context
+    window”](https://code.claude.com/docs/en/context-window), [“How Claude Code
+    works”](https://code.claude.com/docs/en/how-claude-code-works), and [“How
+    Claude remembers your project”](https://code.claude.com/docs/en/memory).
+
+[^codex-compaction]: OpenAI Codex source:
+    [`compact_remote_request.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/compact_remote_request.rs),
+    [`compact_remote.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/compact_remote.rs),
+    [`compact.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/compact.rs),
+    and [`session/mod.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/session/mod.rs).
+
+[^mcp-wire]: Model Context Protocol, [2025-11-25
+    specification](https://modelcontextprotocol.io/specification/2025-11-25),
+    [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools),
+    and [resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources).
+
+[^subagents]: OpenAI, [“Subagents”](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+    Anthropic, [“Create custom
+    subagents”](https://code.claude.com/docs/en/sub-agents).
+
+[^inspection]: Anthropic, [“Debug your
+    configuration”](https://code.claude.com/docs/en/debug-your-config).
+
+[^plan-record]: OpenAI Codex source,
+    [`plan.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/tools/handlers/plan.rs)
+    and [`plan_tool.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/protocol/src/plan_tool.rs).
+
 [^react]: Shunyu Yao et al., [“ReAct: Synergizing Reasoning and Acting in
     Language Models”](https://arxiv.org/abs/2210.03629), ICLR 2023. Timo Schick
     et al., [“Toolformer: Language Models Can Teach Themselves to Use
-    Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023, studies model
-    selection and use of external APIs. These papers concern the model/tool
+    Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023, studies LLM
+    selection and use of external APIs. These papers concern the LLM/tool
     alternation; a production coding agent adds persistence, permissions,
     execution, context management, and acceptance.
-
-[^agent-guides]: Anthropic, [“How Claude Code
-    works”](https://code.claude.com/docs/en/how-claude-code-works), [“Best
-    practices for Claude
-    Code”](https://code.claude.com/docs/en/best-practices), and [“Common
-    workflows”](https://code.claude.com/docs/en/common-workflows). OpenAI,
-    [“Prompting”](https://learn.chatgpt.com/docs/prompting) and [“Long-running
-    work”](https://learn.chatgpt.com/docs/long-running-work).
 
 [^worktrees]: Anthropic, [“Run parallel sessions with
     worktrees”](https://code.claude.com/docs/en/worktrees). OpenAI, [“Git
@@ -652,16 +917,16 @@ anchors, and documentation links are recorded in
 
 [^sessions]: Anthropic, [“How Claude Code
     works”](https://code.claude.com/docs/en/how-claude-code-works) and [“Manage
-    sessions”](https://code.claude.com/docs/en/sessions).
-
-[^checkpoints]: Anthropic,
-    [“Checkpointing”](https://code.claude.com/docs/en/checkpointing).
+    sessions”](https://code.claude.com/docs/en/sessions), including the limits
+    of [checkpointing](https://code.claude.com/docs/en/checkpointing).
 
 [^claude-memory]: Anthropic, [“How Claude remembers your
     project”](https://code.claude.com/docs/en/memory).
 
 [^agents-md]: OpenAI, [“Custom instructions with
     AGENTS.md”](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
+
+[^codex-memory]: OpenAI, [“Memories”](https://learn.chatgpt.com/docs/customization/memories).
 
 [^permissions]: Anthropic, [“Configure
     permissions”](https://code.claude.com/docs/en/permissions) and [“Choose a
@@ -674,19 +939,16 @@ anchors, and documentation links are recorded in
 
 [^goal-mode]: OpenAI, [“Long-running
     work”](https://learn.chatgpt.com/docs/long-running-work) and [“Slash
-    commands in Codex
-    CLI”](https://learn.chatgpt.com/docs/reference/slash-commands).
+    commands in Codex CLI”](https://learn.chatgpt.com/docs/reference/slash-commands).
+    The implementation details are visible in the Codex
+    [`goal` extension](https://github.com/openai/codex/tree/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/ext/goal),
+    [goal prompt templates](https://github.com/openai/codex/tree/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/prompts/templates/goals),
+    and [state database setup](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/state/src/sqlite.rs).
 
 [^ralph]: Anthropic, [Ralph Wiggum plugin
     documentation](https://github.com/anthropics/claude-code/blob/main/plugins/ralph-wiggum/README.md).
 
-[^mcp]: Anthropic, [“Connect Claude Code to tools via
-    MCP”](https://code.claude.com/docs/en/mcp). Model Context Protocol,
-    [specification](https://modelcontextprotocol.io/specification).
-
-[^mcp-extensions]: Model Context Protocol, [“Extensions
-    Overview”](https://modelcontextprotocol.io/extensions/overview).
-
 [^plugins]: Anthropic, [“Extend Claude
     Code”](https://code.claude.com/docs/en/features-overview) and [“Create
-    plugins”](https://code.claude.com/docs/en/plugins).
+    plugins”](https://code.claude.com/docs/en/plugins). Model Context Protocol,
+    [“Extensions Overview”](https://modelcontextprotocol.io/extensions/overview).

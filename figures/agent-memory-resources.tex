@@ -1,0 +1,42 @@
+\begin{tikzpicture}[
+  >=Latex,
+  every node/.style={font=\sffamily\small,align=left},
+  box/.style={draw=agentline,rounded corners=3pt,inner sep=6pt},
+  flow/.style={->,draw=agentline,semithick},
+]
+  \node[box,fill=agentblue,minimum width=58mm,minimum height=48mm] (direct) at (0,0) {};
+  \node[font=\sffamily\bfseries,anchor=north west] at ([xshift=3mm,yshift=-3mm]direct.north west)
+    {Inserted into this LLM request};
+  \node[anchor=north west,font=\sffamily\footnotesize,text width=50mm] at ([xshift=4mm,yshift=-11mm]direct.north west) {
+    product instructions\\
+    current user request\\
+    environment and permission facts\\
+    project instructions and loaded memory\\
+    active transcript or compaction\\
+    visible tool schemas and skill catalog
+  };
+
+  \node[box,fill=agentgold,minimum width=27mm,minimum height=13mm,right=9mm of direct] (assembler)
+    {context\\assembler};
+  \node[box,fill=agentgold,minimum width=20mm,minimum height=13mm,right=7mm of assembler] (llm)
+    {LLM};
+
+  \node[box,fill=agentgreen,minimum width=83mm,minimum height=47mm,below=17mm of direct] (outside) {};
+  \node[font=\sffamily\bfseries,anchor=north west] at ([xshift=3mm,yshift=-3mm]outside.north west)
+    {Persistent state outside the context window};
+  \node[anchor=north west,font=\sffamily\footnotesize,text width=75mm] at ([xshift=4mm,yshift=-11mm]outside.north west) {
+    workspace, Git objects, processes and services\\
+    source, logs, detailed memory files and skill bodies\\
+    full transcript, checkpoints, plan and goal records\\
+    MCP servers, resources and remote systems\\
+    separate subagent threads and worktrees
+  };
+  \node[box,fill=agentgold,minimum width=27mm,minimum height=13mm,right=9mm of outside] (gateway)
+    {tool\\gateway};
+
+  \draw[flow] (direct) -- node[above,font=\sffamily\scriptsize] {supplied text} (assembler);
+  \draw[flow] (assembler) -- (llm);
+  \draw[flow] (llm.south) |- node[right,pos=.25,font=\sffamily\scriptsize] {requested call} (gateway.north);
+  \draw[flow] (gateway) -- node[above,font=\sffamily\scriptsize] {authorized action} (outside);
+  \draw[flow] (outside.north east) |- node[right,pos=.35,font=\sffamily\scriptsize] {selected observation} (assembler.south);
+\end{tikzpicture}

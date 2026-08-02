@@ -1,0 +1,8 @@
+flowchart TB
+  Z[Growing LLM context]
+  A[Call 1: system · environment · tools · human request]
+  B[LLM generates: tool_use list_files]
+  C[Harness appends: tool_result directory listing]
+  D[Call 2: same prefix · tool_use · tool_result]
+  E[LLM generates: interpretation · next tool_use]
+  A --> B --> C --> D --> E

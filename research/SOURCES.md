@@ -44,7 +44,33 @@ the chapter. They are deliberately separate from the pinned source evidence:
 commands, paths, modes, and limits are current behavior and will change faster
 than the model/tool architecture.
 
+The local [Gandalf request trace](gandalf-agent-run.md) records one disposable
+Codex run and a forced server-side compaction, including the resulting rollout
+shape and the distinction between active replacement history and persistent
+workspace state.
+
 ### Claude Code
+
+- Anthropic API [model
+  overview](https://platform.claude.com/docs/en/about-claude/models/overview),
+  [context-window
+  guide](https://platform.claude.com/docs/en/build-with-claude/context-windows),
+  and [prompt-caching
+  guide](https://platform.claude.com/docs/en/build-with-claude/prompt-caching):
+  current context limits, the growing-conversation model, prompt-prefix cache
+  semantics, KV representations, and cache lifetimes.
+- Anthropic API [tool-use
+  overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works)
+  and [tool-call handling
+  guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls):
+  the concrete `tool_use` and `tool_result` content-block protocol shown in
+  the chapter.
+- Claude Code [context-window
+  walkthrough](https://code.claude.com/docs/en/context-window), [memory
+  guide](https://code.claude.com/docs/en/memory), and [configuration
+  debugger](https://code.claude.com/docs/en/debug-your-config): startup versus
+  on-demand context, exact post-compaction reload behavior, and user-visible
+  inspection commands.
 
 - [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works):
   agentic loop, tools, sessions, checkpoints, context, and compaction.
@@ -75,6 +101,9 @@ than the model/tool architecture.
 
 ### Codex
 
+- [Memories](https://learn.chatgpt.com/docs/customization/memories): local
+  background extraction, storage, per-chat controls, and the distinction
+  between generated memory and project instructions.
 - [Prompting](https://learn.chatgpt.com/docs/prompting) and [long-running
   work](https://learn.chatgpt.com/docs/long-running-work): the distinction
   among an ordinary prompt, plan mode, and a persistent goal with outcome,
@@ -99,6 +128,18 @@ terms as examples while teaching the more durable controller concepts.
 
 ### Codex
 
+- [`compact_remote_request.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/compact_remote_request.rs),
+  [`compact_remote.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/compact_remote.rs),
+  and [`compact.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/compact.rs)
+  show the server endpoint payload and install path, the local LLM-summary
+  fallback, retained user-message budget, canonical-context re-injection, and
+  replacement-history construction.
+- [`tools/handlers/plan.rs`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/tools/handlers/plan.rs)
+  shows that `update_plan` emits a UI event and returns `Plan updated`; the
+  separate [`goal` extension](https://github.com/openai/codex/tree/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/ext/goal)
+  persists an objective, accounts for use, and exposes goal tools, while the
+  [goal prompt templates](https://github.com/openai/codex/tree/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/prompts/templates/goals)
+  make automatic continuation explicit.
 - [`run_turn`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/session/turn.rs#L135)
   states the model/tool loop directly, captures a consistent `StepContext`,
   constructs the model-visible history, samples the model, records outputs,

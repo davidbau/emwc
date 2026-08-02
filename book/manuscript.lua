@@ -87,7 +87,11 @@ function CodeBlock(block)
   end
 
   local figure
-  if block.text:match("Deterministic agent harness") then
+  if block.text:match("Growing LLM context") then
+    figure = "figures/llm-context-timeline.tex"
+  elseif block.text:match("LLM%-visible memory resources") then
+    figure = "figures/agent-memory-resources.tex"
+  elseif block.text:match("Deterministic agent harness") then
     figure = "figures/coding-agent-architecture.tex"
   elseif block.text:match("Variable world") then
     figure = "figures/reproducibility-boundary.tex"

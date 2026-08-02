@@ -1,0 +1,22 @@
+flowchart LR
+  Z[LLM-visible memory resources]
+  subgraph DIRECT[Inserted into this LLM request]
+    I[product and project instructions]
+    U[current user request]
+    E[environment and permission facts]
+    H[active transcript or compaction]
+    C[tool schemas and skill catalog]
+    M[loaded memory text]
+  end
+  A[Context assembler]
+  L[LLM]
+  G[Tool gateway]
+  subgraph OUTSIDE[Persistent state outside the context window]
+    W[workspace, Git, processes]
+    F[source, logs, detailed memory and skills]
+    P[plan, goal and session records]
+    X[MCP servers and resources]
+    S[subagent threads]
+  end
+  DIRECT --> A --> L --> G --> OUTSIDE
+  OUTSIDE -->|selected observations| A

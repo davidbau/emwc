@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+  >=Latex,
+  every node/.style={font=\sffamily\small,align=center},
+  supplied/.style={draw=agentline,fill=agentblue,minimum height=10mm,
+    rounded corners=2pt,inner sep=4pt},
+  generated/.style={draw=agentline,fill=agentgold,minimum height=10mm,
+    rounded corners=2pt,inner sep=4pt},
+  result/.style={draw=agentline,fill=agentgreen,minimum height=10mm,
+    rounded corners=2pt,inner sep=4pt},
+  flow/.style={->,draw=agentline,semithick},
+]
+  \node[font=\sffamily\bfseries,anchor=east] (label1) at (0,0) {LLM call 1};
+  \node[supplied,minimum width=20mm,right=3mm of label1] (system1) {system\\instructions};
+  \node[supplied,minimum width=23mm,right=1mm of system1] (env1) {environment\\and project};
+  \node[supplied,minimum width=18mm,right=1mm of env1] (tools1) {tool\\schemas};
+  \node[supplied,minimum width=21mm,right=1mm of tools1] (human1) {human\\request};
+  \node[generated,minimum width=28mm,right=2mm of human1] (call1) {generated\\\texttt{tool\_use}};
+
+  \node[font=\sffamily\bfseries,anchor=east,below=22mm of label1] (label2) {LLM call 2};
+  \node[supplied,minimum width=38mm,right=3mm of label2] (prefix2) {same initial context};
+  \node[generated,minimum width=25mm,right=1mm of prefix2] (prior2) {prior\\\texttt{tool\_use}};
+  \node[result,minimum width=29mm,right=1mm of prior2] (result2) {appended\\\texttt{tool\_result}};
+  \node[generated,minimum width=30mm,right=2mm of result2] (next2) {generated\\next response};
+
+  \node[result,minimum width=36mm,above=5mm of result2] (harness) {Harness executes\\\texttt{list\_files}};
+  \draw[flow] (call1.south) -- (harness.north);
+  \draw[flow] (harness.south) -- (result2.north);
+  \draw[flow] (result2) -- (next2);
+
+  \node[supplied,minimum width=13mm,below=9mm of prefix2] (legend1) {};
+  \node[anchor=west,right=1mm of legend1] (legend1text) {supplied context};
+  \node[generated,minimum width=13mm,right=8mm of legend1text] (legend2) {};
+  \node[anchor=west,right=1mm of legend2] (legend2text) {LLM output};
+  \node[result,minimum width=13mm,right=8mm of legend2text] (legend3) {};
+  \node[anchor=west,right=1mm of legend3] {tool observation};
+\end{tikzpicture}
