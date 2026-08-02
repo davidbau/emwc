@@ -9,6 +9,8 @@ about building large, dependable systems with LLM coding agents.
 - [`figures/`](figures/) — editable diagram sources
 - [`notes/book-plan.md`](notes/book-plan.md) — thesis, structure, course plan,
   and editorial questions
+- [`notes/manuscript-plan.md`](notes/manuscript-plan.md) — complete first-draft
+  architecture and chapter production protocol
 - [`research/`](research/) — chapter source maps, fact checks, and comparative
   analysis
 
