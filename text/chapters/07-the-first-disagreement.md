@@ -1,4 +1,4 @@
-# The First Disagreement
+# Chapter 7: The First Disagreement
 
 A regression test says that two executions produced different final states.
 One execution contains 700,000 events. The other contains 703,000. Somewhere
@@ -225,7 +225,7 @@ creature, and increased the pony's maximum hit points from seven to eight. The
 other had a special continuation for a saddled pony. It consumed two random
 numbers without using their values, removed the zombie while it still had two
 hit points, and left the pony at seven of seven. The visible aftermath
-matched.[^zombies]
+matched.[^ch07-zombies]
 
 Owen Lockwood changed the objective seen by his coding agent. He instrumented
 the C reference to dump hidden state at every input boundary and made the
@@ -315,6 +315,6 @@ to know what the measurement itself did.
 
 [^mckeeman]: William M. McKeeman, [“Differential Testing for Software”](https://www.cs.swarthmore.edu/~bylvisa1/cs97/f13/Papers/DifferentialTestingForSoftware.pdf), *Digital Technical Journal* 10, no. 1 (1998), 100–107.
 
-[^zombies]: David Bau, [“Hunting Zombies”](https://davidbau.com/archives/2026/07/16/hunting_zombies.html), 2026. The article includes the two implementations, hidden state at step 42, the public oracle specification, and held-out behavior.
+[^ch07-zombies]: David Bau, [“Hunting Zombies”](https://davidbau.com/archives/2026/07/16/hunting_zombies.html), 2026. The article includes the two implementations, hidden state at step 42, the public oracle specification, and held-out behavior.
 
 [^daikon]: Michael D. Ernst et al., [“The Daikon System for Dynamic Detection of Likely Invariants”](https://plse.cs.washington.edu/daikon/pubs/daikon-tool-scp2007.pdf), *Science of Computer Programming* 69 (2007), 35–45; [*The Daikon Invariant Detector User Manual*](https://plse.cs.washington.edu/daikon/download/doc/daikon.html).

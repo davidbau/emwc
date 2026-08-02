@@ -1,4 +1,4 @@
-# The Screen Is Not the State
+# Chapter 4: The Screen Is Not the State
 
 A pony bites a zombie. The zombie disappears. The pony moves into its square.
 

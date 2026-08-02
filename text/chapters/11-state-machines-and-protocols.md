@@ -1,4 +1,4 @@
-# State Machines and Protocols
+# Chapter 11: State Machines and Protocols
 
 A payment request reaches its deadline without receiving a reply. The service
 sets the payment state to `Failed` and retries. The first request had already

@@ -1,4 +1,4 @@
-# Programming as Theory Building
+# Chapter 9: Programming as Theory Building
 
 An LLM agent can build a program before its owner understands what the program
 does.

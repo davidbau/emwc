@@ -1,6 +1,7 @@
 # Sources for the specification and agency parts
 
-Working source map for
+Source map for Chapters 9–12 and 29–31. The earlier combined working text is
+preserved in
 [`text/drafts/agency-combined.md`](../text/drafts/agency-combined.md).
 
 ## Chapter 9: programming as theory building
@@ -66,7 +67,7 @@ Working source map for
 | FHIR | HL7 [`StructureDefinition`](https://hl7.org/fhir/R4/structuredefinition.html) | A machine-readable domain ontology with resources, constraints, profiles, extensions, and generation uses |
 | Cedar | [Language site](https://cedarpolicy.com/) and [reference guide](https://docs.cedarpolicy.com/) | Human-readable and analyzable authorization policy separated from application implementation |
 | seL4 | Klein et al., [kernel verification](https://trustworthy.systems/publications/nictaabstracts/Klein_AEHCDEEKNSTW_10.abstract), Sewell et al., [binary verification](https://trustworthy.systems/publications/nictaabstracts/Sewell_MK_13.abstract) | Layered abstract and executable specifications, refinement proofs, security properties, binary connection, and explicit assumptions |
-| Teleport/NetHack | Project-local artifacts and contest material, to be cited when stabilized | Executable reference behavior, deterministic replay, differential observation, and iterative recovery of a specification from a legacy implementation |
+| Teleport/NetHack | [Teleport Contest announcement](https://mazesofmenace.ai/announcement/) and project-local artifacts | Executable reference behavior, deterministic replay, differential observation, and iterative recovery of a specification from a legacy implementation |
 
 ## Additional cases for sidebars
 

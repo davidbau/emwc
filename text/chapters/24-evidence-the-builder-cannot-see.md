@@ -44,7 +44,7 @@ independently developed versions could mask software faults by voting. Knight
 and Leveson ran an experiment that challenged the crucial assumption of
 independent failure. Separately built versions made correlated mistakes,
 because difficult parts of the common problem and specification led developers
-in similar directions.[^knight]
+in similar directions.[^ch24-knight]
 
 An LLM intensifies this correlation. Separate agents may share a model,
 training data, prompt, examples, and conventional implementation pattern. A
@@ -90,7 +90,7 @@ maintainers or receive broad review.
 The Teleport contest gives participants recorded NetHack sessions whose seeds,
 keystrokes, PRNG events, and screens can be examined. Official scoring also
 uses an equal-sized set of held-out sessions. A later phase reveals a changed
-target and penalizes the amount of code churn required to adapt.[^teleport]
+target and penalizes the amount of code churn required to adapt.[^ch24-teleport]
 
 The public sessions make an exacting port feasible. They expose first
 divergences and support rapid correction. The held-out sessions discourage a
@@ -184,10 +184,10 @@ intend. Chapter 25 examines that pressure.
 
 [^ivv]: NASA, “IV&V Overview,” <https://www.nasa.gov/ivv-overview/>.
 
-[^knight]: John C. Knight and Nancy G. Leveson, “An Experimental Evaluation of
+[^ch24-knight]: John C. Knight and Nancy G. Leveson, “An Experimental Evaluation of
     the Assumption of Independence in Multiversion Programming,” *IEEE
     Transactions on Software Engineering* SE-12, no. 1 (1986), pp. 96–109,
     <https://doi.org/10.1109/TSE.1986.6312924>.
 
-[^teleport]: *The Teleport Coding Challenge*,
+[^ch24-teleport]: *The Teleport Coding Challenge*,
     <https://mazesofmenace.ai/>.

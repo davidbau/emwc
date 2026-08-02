@@ -22,7 +22,7 @@ successful system cannot be frozen.
 Peter Naur argued that programming builds a theory in the minds of the
 programmers: an account of how the problem maps into execution, why this
 mapping was chosen, and how to answer new questions about it. Program text and
-documentation are products of that theory, not complete containers for it.[^naur]
+documentation are products of that theory, not complete containers for it.[^ch28-naur]
 
 When maintenance is easy, the requested change fits the existing theory. Add a
 new payment method behind the payment interface. Add another token to the
@@ -95,7 +95,7 @@ engineers through 595 code changes, involving 306 reviewers in 149 teams across
 12 time zones. Static infrastructure located and categorized references; an
 LLM generated many edits; validations ran from cheap checks to regression
 tests; developers investigated the results; code owners accepted them. The two
-largest migrations received slower production rollouts.[^google]
+largest migrations received slower production rollouts.[^ch28-google]
 
 The reported automation is substantial, but the organizational structure is
 the case study. The LLM did not make ownership, validation, or rollout vanish.
@@ -164,7 +164,7 @@ is wrong, every change pays pervasive translation cost, safe seams cannot be
 created, and strong evidence exists outside the code.
 
 FoundationDB's team reports that deterministic simulation gave it confidence
-to perform ambitious ground-up rewrites of major subsystems.[^fdb] The
+to perform ambitious ground-up rewrites of major subsystems.[^ch28-fdb] The
 simulator did not prove the new design equivalent in every respect. It preserved
 a severe environment, randomized histories, assertions, recovery conditions,
 and reproducible failures while implementation changed. That is a very
@@ -181,7 +181,7 @@ In the first large NetHack JavaScript port, a false explanation of asynchronous
 ordering spread into the game loop, helpers, arguments, comments, and variable
 names. Removing the central workaround did not remove the idea. Agents learned
 it again from the remaining code. After more than 200,000 lines had
-accumulated, I restarted.[^teleport]
+accumulated, I restarted.[^ch28-teleport]
 
 The useful operation was not deletion. Before restarting, I spent days
 extracting debugging discoveries, sound architectural decisions, coding
@@ -220,19 +220,19 @@ returns to the human work at that boundary.
     Evolution,” *Proceedings of the IEEE* 68, no. 9 (1980), pp. 1060–1076,
     <https://gwern.net/doc/cs/1980-lehman.pdf>.
 
-[^naur]: Peter Naur, “Programming as Theory Building,” *Microprocessing and
+[^ch28-naur]: Peter Naur, “Programming as Theory Building,” *Microprocessing and
     Microprogramming* 15 (1985), pp. 253–261,
     <https://gwern.net/doc/cs/algorithm/1985-naur.pdf>.
 
-[^google]: Celal Ziftci et al., “Migrating Code At Scale With LLMs At Google,”
+[^ch28-google]: Celal Ziftci et al., “Migrating Code At Scale With LLMs At Google,”
     *FSE 2025*, <https://arxiv.org/abs/2504.09691>.
 
 [^strangler]: Martin Fowler, “Original Strangler Fig Application” (2004),
     <https://martinfowler.com/bliki/OriginalStranglerFigApplication.html>.
 
-[^fdb]: Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled
+[^ch28-fdb]: Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled
     Transactional Key Value Store,” *SIGMOD 2021*,
     <https://doi.org/10.1145/3448016.3457559>.
 
-[^teleport]: David Bau, “The Teleport Contest,” especially “Why I Restarted the
+[^ch28-teleport]: David Bau, “The Teleport Contest,” especially “Why I Restarted the
     Project,” <https://mazesofmenace.ai/announcement/>.

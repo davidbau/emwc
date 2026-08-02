@@ -21,7 +21,7 @@ they exchange seeds and counterexamples.
 
 QuickCheck made a simple arrangement influential: the programmer writes a
 property as an executable Boolean claim, and the tool supplies many generated
-arguments.[^quickcheck]
+arguments.[^ch19-quickcheck]
 
 ```text
 property reverse_twice(xs):
@@ -191,7 +191,7 @@ controllable world.
 
 ## Notes
 
-[^quickcheck]: Koen Claessen and John Hughes, “QuickCheck: A Lightweight Tool
+[^ch19-quickcheck]: Koen Claessen and John Hughes, “QuickCheck: A Lightweight Tool
     for Random Testing of Haskell Programs,” *ICFP 2000*, pp. 268–279,
     <https://doi.org/10.1145/351240.351266>.
 

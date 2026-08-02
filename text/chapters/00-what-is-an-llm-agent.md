@@ -1,4 +1,4 @@
-# What Is an LLM Agent?
+# Chapter 0: What Is an LLM Agent?
 
 An LLM agent is not a model that has learned how to use a computer. It is a
 model placed inside a software loop.

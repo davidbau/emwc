@@ -163,7 +163,7 @@ was worthless. It was that the proposed strategic-defense system had
 properties that prevented adequate assurance: unprecedented size, changing and
 partly unknown components, hard real-time demands, an intelligent adversary,
 and no realistic opportunity to test the complete system under the conditions
-of its first use.[^parnas]
+of its first use.[^ch31-parnas]
 
 Parnas examined the promised remedies—better methods, artificial intelligence,
 automatic programming, and program verification—and argued that none closed
@@ -234,6 +234,6 @@ of the judgment the signature represents.
     Tempe, Arizona, March 18, 2018*, HAR-19/03 (2019),
     <https://www.ntsb.gov/investigations/AccidentReports/Reports/HAR1903.pdf>.
 
-[^parnas]: David L. Parnas, “Software Aspects of Strategic Defense Systems,”
+[^ch31-parnas]: David L. Parnas, “Software Aspects of Strategic Defense Systems,”
     *Communications of the ACM* 28, no. 12 (1985), pp. 1326–1335,
     <https://web.stanford.edu/class/cs99r/readings/parnas1.pdf>.

@@ -12,7 +12,7 @@ data model erased, an interaction no example captured, or a perfectly faithful
 implementation of a bad idea. The result talks back.
 
 I have called this the work of wanting: understand the implications of a
-choice, specify it, recognize the choice in what comes out, and then repeat.[^wanting]
+choice, specify it, recognize the choice in what comes out, and then repeat.[^ch30-wanting]
 Recognition is not a soft activity after engineering. It is the feedback step
 that keeps engineering connected to its purpose.
 
@@ -123,7 +123,7 @@ consequence.
 Between 1985 and 1987, six known Therac-25 radiation-therapy accidents delivered
 massive overdoses, causing deaths and serious injuries. Leveson and Turner's
 investigation shows interacting technical, human, and organizational causes,
-not one notorious race condition.[^therac]
+not one notorious race condition.[^ch30-therac]
 
 The operator interface frequently displayed cryptic numbered malfunctions that
 manuals did not explain. Many ordinary pauses had no harmful consequence, and
@@ -163,7 +163,7 @@ During GitHub's migration of critical Git operations to `libgit2`, its
 Scientist framework ran control and candidate implementations on production
 inputs, returned the control result, and compared outcomes and performance.
 For one merge path, tens of millions of comparisons exposed defects in the old
-implementation and performance problems in the new before cutover.[^scientist]
+implementation and performance problems in the new before cutover.[^ch30-scientist]
 
 This technique is strongest for behavior intended to remain equal. For an
 intentional product change, disagreement is not itself failure. Still compare
@@ -213,7 +213,7 @@ you did not personally write.
 
 ## Notes
 
-[^wanting]: David Bau, “The Art of Wanting” (2026),
+[^ch30-wanting]: David Bau, “The Art of Wanting” (2026),
     <https://davidbau.com/archives/2026/01/14/the_art_of_wanting.html>.
 
 [^world]: Michael Jackson, “The World and the Machine,” *ICSE 1995*, pp.
@@ -227,9 +227,9 @@ you did not personally write.
 
 [^schon]: Donald A. Schön, *The Reflective Practitioner* (Basic Books, 1983).
 
-[^therac]: Nancy G. Leveson and Clark S. Turner, “An Investigation of the
+[^ch30-therac]: Nancy G. Leveson and Clark S. Turner, “An Investigation of the
     Therac-25 Accidents,” *IEEE Computer* 26, no. 7 (1993), pp. 18–41,
     <https://www.cs.columbia.edu/~junfeng/08fa-e6998/sched/readings/therac25.pdf>.
 
-[^scientist]: Vicent Martí, “Move Fast and Fix Things,” GitHub Engineering
+[^ch30-scientist]: Vicent Martí, “Move Fast and Fix Things,” GitHub Engineering
     (2016), <https://github.blog/engineering/move-fast/>.

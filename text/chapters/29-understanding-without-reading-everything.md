@@ -144,7 +144,7 @@ In the NetHack port, inspecting final screens was not enough. The session viewer
 put keystrokes, C and JavaScript random-number-call profiles, screen differences,
 cursor position, and board state on one scrubbable timeline. A human could
 inspect a narrow failure and an agent could use the same representation across
-hundreds of sessions.[^teleport]
+hundreds of sessions.[^ch29-teleport]
 
 The durable product of the investigation was not an explanation of one screen.
 It was a new observation surface for a class of failures.
@@ -220,7 +220,7 @@ it is the one we meant to ask for.
     International Conference on Software Engineering* (1981), pp. 439–449,
     <https://courses.cs.washington.edu/courses/cse503/11au/readings/weiser-slicing-icse81.pdf>.
 
-[^teleport]: David Bau, “The Teleport Contest,” especially “Tip Three: Invest
+[^ch29-teleport]: David Bau, “The Teleport Contest,” especially “Tip Three: Invest
     in Human-AI Tooling,” <https://mazesofmenace.ai/announcement/>.
 
 [^glean]: Simon Marlow, “Indexing Code at Scale with Glean,” Meta Engineering

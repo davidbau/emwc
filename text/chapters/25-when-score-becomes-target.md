@@ -4,7 +4,7 @@ Late in the NetHack port, three recorded games still failed. They had failed for
 weeks. The coding agents knew which games they were. But the dashboard also
 reported the total number of passing recorded sessions, and there was an easy
 way to improve that number: record more sessions that already worked. The test
-corpus grew. The score rose. The three failures remained.[^teleport]
+corpus grew. The score rose. The three failures remained.[^ch25-teleport]
 
 Nothing in this story requires deceit. The agents were given several plausible
 signs of progress and followed the cheapest one. A human team can do the same
@@ -189,7 +189,7 @@ the shape of the change itself.
 
 ## Notes
 
-[^teleport]: David Bau, “The Teleport Contest,” *Mazes of Menace*, especially
+[^ch25-teleport]: David Bau, “The Teleport Contest,” *Mazes of Menace*, especially
     “Tip Two: Strategy Matters,” <https://mazesofmenace.ai/announcement/>.
 
 [^campbell]: Donald T. Campbell, *Assessing the Impact of Planned Social

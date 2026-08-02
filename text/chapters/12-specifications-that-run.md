@@ -1,4 +1,4 @@
-# Specifications That Run
+# Chapter 12: Specifications That Run
 
 A state diagram says that `Authorized` may become `Captured`. The implementation
 sets a database field to `captured` before calling the provider. Does that

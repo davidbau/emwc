@@ -105,7 +105,7 @@ testing hopes the operating-system scheduler eventually selects an unlucky
 interleaving. CHESS replaced hope with a controlled scheduler. It repeatedly
 ran a scenario, recorded scheduling choices, replayed prefixes, and explored
 alternative enabled tasks. To contain the state explosion, it prioritized
-schedules with few preemptions.[^chess]
+schedules with few preemptions.[^ch20-chess]
 
 The bound is an explicit compromise. “All schedules up to two preemptions” is a
 reproducible claim. “We stressed it overnight” is a duration. Systematic search
@@ -185,7 +185,7 @@ real structure.
 
 ## Notes
 
-[^chess]: Madan Musuvathi, Shaz Qadeer, and Thomas Ball, “CHESS: A Systematic
+[^ch20-chess]: Madan Musuvathi, Shaz Qadeer, and Thomas Ball, “CHESS: A Systematic
     Testing Tool for Concurrent Software,” Microsoft Research Technical Report
     MSR-TR-2007-149,
     <https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2007-149.pdf>.

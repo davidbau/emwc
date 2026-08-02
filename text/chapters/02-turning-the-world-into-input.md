@@ -1,4 +1,4 @@
-# Turning the World into Input
+# Chapter 2: Turning the World into Input
 
 Suppose an agent changes an asynchronous service and a test fails once in fifty
 runs. On the failing run, a timeout fires just before a reply arrives. On the

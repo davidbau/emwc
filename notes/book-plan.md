@@ -1,7 +1,9 @@
 # Engineering Machine-Written Code
 
-Seed document for the book/course project. Everything settled so far, plus the open
-questions and the next pieces of work.
+Historical seed document for the book/course project. It preserves early
+alternatives, open questions, and the development of the argument. The completed
+first-draft architecture is in [`manuscript-plan.md`](manuscript-plan.md), and
+the current reading order is in [`../text/README.md`](../text/README.md).
 
 ---
 

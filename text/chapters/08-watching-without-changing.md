@@ -1,4 +1,4 @@
-# Watching Without Changing
+# Chapter 8: Watching Without Changing
 
 Add one log statement to a race and the race disappears.
 

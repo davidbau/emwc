@@ -1,4 +1,4 @@
-# Languages for What Matters
+# Chapter 10: Languages for What Matters
 
 Suppose the course-registration agent represents an enrollment with two
 Boolean fields:

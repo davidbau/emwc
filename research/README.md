@@ -10,10 +10,17 @@ so claims remain reproducible as those repositories change.
   production agents divide the same responsibilities.
 - [`introduction-fact-check.md`](introduction-fact-check.md) separates sourced
   history from personal recollections used in the introduction.
-- [`reproducibility-sources.md`](reproducibility-sources.md) maps the claims and
-  case studies used in the reproducibility chapter to primary sources.
-- [`agency-sources.md`](agency-sources.md) maps the sources and cases used in
-  the agency and specification chapter.
+- [`reproducibility-sources.md`](reproducibility-sources.md) covers Chapters
+  1–3.
+- [`observability-sources.md`](observability-sources.md) covers Chapters 4–8.
+- [`agency-sources.md`](agency-sources.md) covers specification and agency,
+  Chapters 9–12 and 29–31.
+- [`verification-sources.md`](verification-sources.md) covers Chapters 13–16.
+- [`testing-sources.md`](testing-sources.md) covers Chapters 17–23.
+- [`adversaries-sources.md`](adversaries-sources.md) covers Chapters 24–25.
+- [`change-sources.md`](change-sources.md) covers Chapters 26–28.
+- [`project-setup-sources.md`](project-setup-sources.md) covers the practical
+  appendix.
 
 The `vendor/` directory is local and excluded from this repository's history.
 Codex, Gemini CLI, and OpenCode are pinned source archives rather than live Git

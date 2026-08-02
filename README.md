@@ -5,7 +5,8 @@ about building large, dependable systems with LLM coding agents.
 
 ## Repository layout
 
-- [`text/`](text/) — the book manuscript
+- [`text/`](text/) — the book manuscript; see the
+  [reading-order table of contents](text/README.md)
 - [`figures/`](figures/) — editable diagram sources
 - [`notes/book-plan.md`](notes/book-plan.md) — thesis, structure, course plan,
   and editorial questions

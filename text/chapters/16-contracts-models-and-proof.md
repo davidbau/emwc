@@ -131,7 +131,7 @@ AWS provides the important industrial case. Beginning in 2011, engineers used
 TLA+ and its model checker to examine designs for critical distributed
 services. Their report describes subtle errors found in algorithms that testing
 and conventional review had not made convincing, along with a second benefit:
-writing the model made the design precise enough to communicate.[^aws] They did
+writing the model made the design precise enough to communicate.[^ch16-aws] They did
 not attempt to translate entire production implementations into TLA+. They
 modeled the difficult protocols, then carried the resulting design back into
 code and tests.
@@ -153,7 +153,7 @@ The seL4 microkernel shows how ambitious this can become. Its verification
 connects an abstract kernel specification through an executable design and the
 C implementation, with additional security theorems and, on supported
 configurations, a connection to generated machine code. The work is maintained
-as the kernel and its supported platforms evolve.[^sel4]
+as the kernel and its supported platforms evolve.[^ch16-sel4]
 
 The value of this case is not the incantation “seL4 is proved correct.” It is the
 published proof boundary. The project explains assumptions about hardware,
@@ -243,11 +243,11 @@ counterexamples.
     Experience with Refinement Types in the Real World,” *Haskell Symposium
     2014*, <https://doi.org/10.1145/2633357.2633366>.
 
-[^aws]: Chris Newcombe, Tim Rath, Fan Zhang, Bogdan Munteanu, Marc Brooker, and
+[^ch16-aws]: Chris Newcombe, Tim Rath, Fan Zhang, Bogdan Munteanu, Marc Brooker, and
     Michael Deardeuff, “Use of Formal Methods at Amazon Web Services,” 2014,
     <https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf>.
 
-[^sel4]: Gerwin Klein et al., “Comprehensive Formal Verification of an OS
+[^ch16-sel4]: Gerwin Klein et al., “Comprehensive Formal Verification of an OS
     Microkernel,” *ACM Transactions on Computer Systems* 32, no. 1 (2014),
     <https://trustworthy.systems/publications/nicta_full_text/7371.pdf>.
 

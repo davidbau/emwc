@@ -1,4 +1,4 @@
-# Freezing the Artifact
+# Chapter 3: Freezing the Artifact
 
 A test passes. Which program passed it?
 

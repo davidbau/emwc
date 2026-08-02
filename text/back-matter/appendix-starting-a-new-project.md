@@ -110,7 +110,7 @@ tests. Expensive or environment-specific suites can be selected by explicit
 flags, but the default should still say what it did not run.
 
 The one-command build and self-testing build are old continuous-integration
-advice, not accommodations for agents.[^ci] Agents make the interface more
+advice, not accommodations for agents.[^app-ci] Agents make the interface more
 valuable because every session can invoke the same contract without learning
 the incidental sequence behind it.
 
@@ -286,7 +286,7 @@ configuration.
 Record provenance: source revision, build instructions, builder identity,
 dependencies, and resulting digest. SLSA's build track describes increasing
 levels of confidence in exactly this connection between artifact, official
-source, build process, and provenance.[^slsa] Start by producing the record;
+source, build process, and provenance.[^app-slsa] Start by producing the record;
 strengthen isolation and tamper resistance as the consequence demands.
 
 Before the first production action, require:
@@ -340,7 +340,7 @@ With a coding agent, large is what happens next.
     Security-by-Design and Default* (2023),
     <https://www.cisa.gov/sites/default/files/2023-06/principles_approaches_for_security-by-design-default_508c.pdf>.
 
-[^ci]: Martin Fowler, “Continuous Integration” (2006),
+[^app-ci]: Martin Fowler, “Continuous Integration” (2006),
     <https://martinfowler.com/articles/continuousIntegration.html>.
 
 [^repro-build]: Reproducible Builds project, “Definitions,”
@@ -349,5 +349,5 @@ With a coding agent, large is what happens next.
 [^secrets]: OWASP, “Secrets Management Cheat Sheet,”
     <https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html>.
 
-[^slsa]: SLSA 1.2, “Build Track,”
+[^app-slsa]: SLSA 1.2, “Build Track,”
     <https://slsa.dev/spec/v1.2/build-track-basics>.

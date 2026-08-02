@@ -106,7 +106,7 @@ evaluation.
 The Teleport work records deterministic game sessions from C NetHack and replays
 the same seeds and keystrokes against a JavaScript port. At every step, the
 harness compares PRNG calls and an 80-by-24 terminal screen. A viewer makes the
-first divergence inspectable.[^teleport]
+first divergence inspectable.[^ch21-teleport]
 
 This captures far more than a list of isolated commands. A session carries the
 state created by earlier movement, inventory changes, monsters, prompts, saved
@@ -206,6 +206,6 @@ instrumentation costs, and failure modes. Chapter 22 addresses them directly.
     GitHub, “Scientist: Measure Twice, Cut Once,”
     <https://github.blog/developer-skills/application-development/scientist/>.
 
-[^teleport]: David Bau, “The Teleport Contest,” May 6, 2026,
+[^ch21-teleport]: David Bau, “The Teleport Contest,” May 6, 2026,
     <https://mazesofmenace.ai/announcement/>; *The Teleport Coding Challenge*,
     <https://mazesofmenace.ai/>.

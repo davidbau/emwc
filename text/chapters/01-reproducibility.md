@@ -1,4 +1,4 @@
-# Reproducibility: Making the Ground Stay Put
+# Chapter 1: Reproducibility
 
 An LLM agent can make a program large before lunch.
 

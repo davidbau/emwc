@@ -109,7 +109,7 @@ interface.
 
 SQLite's virtual file system is a concrete boundary around files, locking,
 time, randomness, and sleep. The database engine calls VFS operations; Unix,
-Windows, and specialized environments provide implementations.[^sqlite]
+Windows, and specialized environments provide implementations.[^ch27-sqlite]
 
 That boundary is also a testing instrument. One VFS shim traces every
 operation. Another verifies that database and rollback-journal writes and
@@ -130,7 +130,7 @@ built a deterministic simulation framework. Network, disk, time, and random
 number generation are abstracted. The real database code runs with randomized
 workloads and injected machine, rack, data-center, network, and storage faults
 inside a single discrete-event simulation. Assertions check local properties;
-workloads check transaction and recovery invariants.[^fdb]
+workloads check transaction and recovery invariants.[^ch27-fdb]
 
 This capability constrained the production architecture. Database code is
 deterministic, multithreaded concurrency is avoided inside a node, and system
@@ -206,9 +206,9 @@ learned.
 [^hexagonal]: Alistair Cockburn, “Hexagonal Architecture” (2005),
     <https://alistair.cockburn.us/hexagonal-architecture>.
 
-[^sqlite]: SQLite, “The SQLite OS Interface or VFS,”
+[^ch27-sqlite]: SQLite, “The SQLite OS Interface or VFS,”
     <https://www.sqlite.org/vfs.html>.
 
-[^fdb]: Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled
+[^ch27-fdb]: Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled
     Transactional Key Value Store,” *SIGMOD 2021*,
     <https://doi.org/10.1145/3448016.3457559>.

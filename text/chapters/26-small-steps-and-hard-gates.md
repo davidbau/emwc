@@ -143,7 +143,7 @@ technician. Before the market opened, an internal system generated 97 error
 emails, but they were not treated as operational alerts. Once trading began,
 the router sent more than four million orders while trying to fill 212 customer
 orders. In 45 minutes Knight accumulated unwanted positions and lost more than
-$460 million.[^knight]
+$460 million.[^ch26-knight]
 
 The SEC did not identify one clever algorithmic bug. Its order describes a
 broken chain: dormant code, manual inconsistent deployment, inadequate test
@@ -203,6 +203,6 @@ can coexist or be observed. Chapter 27 addresses that structural problem.
 [^canary]: Alec Warner et al., “Canarying Releases,” *The Site Reliability
     Workbook*, <https://sre.google/workbook/canarying-releases/>.
 
-[^knight]: U.S. Securities and Exchange Commission, *In the Matter of Knight
+[^ch26-knight]: U.S. Securities and Exchange Commission, *In the Matter of Knight
     Capital Americas LLC*, Exchange Act Release No. 70694 (October 16, 2013),
     <https://www.sec.gov/litigation/admin/2013/34-70694.pdf>.

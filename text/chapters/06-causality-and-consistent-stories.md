@@ -1,4 +1,4 @@
-# Causality and Consistent Stories
+# Chapter 6: Causality and Consistent Stories
 
 Suppose a customer clicks **Buy**, a front end sends a request to an order
 service, and the order service publishes a job for a payment worker. The three
@@ -33,7 +33,7 @@ was made. Causal structure tells us what could have led to what.
 ## A partial order is enough
 
 Leslie Lamport gave the basic relation a deliberately ordinary name: *happened
-before*.[^lamport] For events \(a\) and \(b\), write \(a \rightarrow b\) when:
+before*.[^ch06-lamport] For events \(a\) and \(b\), write \(a \rightarrow b\) when:
 
 1. both occur in one process and that process performs \(a\) before \(b\);
 2. \(a\) sends a message and \(b\) receives that message; or
@@ -318,7 +318,7 @@ That is the subject of the next chapter.
 
 ## Notes
 
-[^lamport]: Leslie Lamport, [“Time, Clocks, and the Ordering of Events in a Distributed System”](https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system/), *Communications of the ACM* 21, no. 7 (1978), 558–565. Lamport's retrospective note on that page is also unusually helpful about causality, total order, and the paper's state-machine argument.
+[^ch06-lamport]: Leslie Lamport, [“Time, Clocks, and the Ordering of Events in a Distributed System”](https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system/), *Communications of the ACM* 21, no. 7 (1978), 558–565. Lamport's retrospective note on that page is also unusually helpful about causality, total order, and the paper's state-machine argument.
 
 [^vector]: Colin J. Fidge, [“Timestamps in Message-Passing Systems That Preserve the Partial Ordering”](https://fileadmin.cs.lth.se/cs/Personal/Amr_Ergawy/dist-algos-papers/4.pdf), *Proceedings of the 11th Australian Computer Science Conference* (1988), 56–66. Friedemann Mattern developed the same central idea independently.
 

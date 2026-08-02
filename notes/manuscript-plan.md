@@ -1,7 +1,9 @@
 # Manuscript plan
 
-Working architecture for the complete first draft of *Engineering
-Machine-Written Code*.
+Architecture and production record for the complete first draft of *Engineering
+Machine-Written Code*. All planned chapters, conclusion, and appendix were
+drafted and committed by 2026-08-02; the reading order is in
+[`../text/README.md`](../text/README.md).
 
 ## Book argument
 
@@ -36,8 +38,8 @@ machine-written code than people can read.
 ### Chapter 0: What Is an LLM Agent?
 
 The model/tool loop, context assembly, memory, permissions, validation, and
-where the human can exert leverage. Existing draft; revise after the main
-manuscript so time-sensitive details do not control the book's structure.
+where the human can exert leverage. Grounded in pinned source snapshots of
+three open-source coding agents.
 
 ## Part I: Reproducibility — Making the Ground Stay Put
 
@@ -45,7 +47,7 @@ manuscript so time-sensitive details do not control the book's structure.
 
 Why ordinary software is built around exact claims; statistical behavior
 versus invariants; the execution as program, acknowledged input, hidden
-choices, environment, and observation. Existing draft.
+choices, environment, and observation.
 
 ### 2. Turning the World into Input
 

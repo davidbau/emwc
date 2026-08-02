@@ -1,7 +1,6 @@
 # Sources for the observability part
 
-Working source map for Chapters 4–8. Sources are grouped by the claim they
-support; later chapters should expand the map before drafting.
+Source map for Chapters 4–8. Sources are grouped by the claim they support.
 
 ## Foundations and terminology
 
