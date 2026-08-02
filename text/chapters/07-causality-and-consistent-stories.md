@@ -15,8 +15,8 @@ that story is impossible. The worker's clock was ahead, the front end's clock
 was behind, or telemetry waited in a buffer. The exact failure does not matter.
 The timestamps did not contain the relationship we wanted them to contain.
 
-This is not an exotic distributed-systems problem. A browser talks to a
-server. A program submits work to a thread pool. A build starts subprocesses. A
+The same clock problem appears inside ordinary applications. A browser talks to
+a server. A program submits work to a thread pool. A build starts subprocesses. A
 coding agent launches tests, receives partial output, and starts another tool.
 As soon as work crosses an asynchronous boundary, there may be no single clock
 whose readings explain the computation.
@@ -48,8 +48,9 @@ concurrent. They may occur at different readings of a clock. They may even have
 occurred at different apparent times by a large margin. The computation
 contains no path by which either could have affected the other.
 
-This is a partial order. It leaves some pairs unordered. That is not missing
-data. It is an honest description of the system.
+The relation is a partial order: it leaves event pairs without a causal path
+unordered. That absence is not missing timestamp data; the computation
+contains no evidence that either event influenced the other.
 
 Programmers often find an unordered history uncomfortable and manufacture a
 total order by sorting on timestamp, host name, process ID, or event ID. A total
@@ -177,8 +178,8 @@ reorder, duplicate, or lose messages, the snapshot mechanism must account for
 those behaviors with sequence numbers, acknowledgements, durable positions, or
 a different algorithm.
 
-This is an ambitious specification of observation. It says exactly which
-composite histories have meaning. The same discipline applies to an incident
+The snapshot protocol specifies exactly which composite histories can
+represent a consistent global state. The same discipline applies to an incident
 bundle assembled for an engineer or an LLM agent. A database dump from 10:00,
 a queue depth from 10:01, and a service log from 10:02 do not automatically
 describe one possible system state. Before drawing an invariant across them,
@@ -313,7 +314,7 @@ identities and causal edges, the comparison can stop asking, “Why did these
 executions end differently?” and ask, “What is the first event at which their
 causal stories disagree?”
 
-That is the subject of the next chapter.
+Chapter 8 develops the comparator that locates that first causal disagreement.
 
 ## Notes
 

@@ -19,22 +19,22 @@ reads nearby source, and invents the most plausible story. A human does much the
 same thing, more slowly. The log volume may be enormous, but the decisive facts
 were discarded before the first byte reached the collector.
 
-An event is a statement about something that happened in the vocabulary of the
-system. It has an identity, a type, a subject, a source, and enough context to
+An event records a domain occurrence in the vocabulary of the system. It has
+an identity, a type, a subject, a source, and enough context to
 place it in a history. Prose may accompany it. Prose is not its structure.
 
 ## From log messages to event records
 
 System logging began under severe constraints. A process wrote a short line to
-a console or file so an operator could see that something had happened. The
+a console or file to report activity or failure to an operator. The
 Unix `syslog` tradition added common transport and a small envelope. The modern
 syslog protocol separates a header—priority, version, timestamp, host,
 application, process, and message identity—from structured data and optional
 free text.[^syslog]
 
-That separation is the important inheritance. Infrastructure needs fields it
-can route and interpret without parsing a sentence written for one programmer.
-The application needs a place for domain-specific facts. Mixing the two into
+Separating envelope from body lets infrastructure route an event without
+parsing prose, while the application retains fields for domain-specific facts.
+Mixing the two into
 one string gives both layers less than they need.
 
 CloudEvents, a current vendor-neutral specification, defines an occurrence as
@@ -45,9 +45,8 @@ optional attributes identify the subject, occurrence time, data format, and
 schema.[^cloudevents]
 
 CloudEvents does not decide what your program means by `payment.captured`. It
-creates an interoperable place to say it. This is the right division of labor:
-a common envelope for generic machinery, a project-owned vocabulary for the
-domain.
+defines the interoperable envelope. Generic infrastructure owns that envelope;
+the project owns the domain vocabulary carried inside it.
 
 ## An event states a fact
 
@@ -128,10 +127,10 @@ it an `operation_id`. Give each attempt its own `attempt_id` or number. Now an
 engineer can ask whether the same operation committed twice or merely produced
 two delivery records.
 
-This distinction is essential for idempotency. “I saw two events” is not enough
-to conclude that work happened twice. We need to know whether they describe one
-occurrence delivered twice, two attempts at one operation, or two separate
-operations.
+Operation and attempt identities make idempotency diagnosable. “I saw two
+events” is not enough to conclude that work happened twice. We need to know
+whether they describe one occurrence delivered twice, two attempts at one
+operation, or two separate operations.
 
 ### Correlation and causation
 
@@ -233,9 +232,9 @@ transitions can be reversed? Which service is allowed to assert each fact? Two
 teams that use `completed` for different points in the process do not share a
 model, even if their JSON schemas validate.
 
-This is why event design cannot be delegated entirely to a logging platform.
-The platform can standardize timestamps and service names. Domain owners must
-standardize meaning.
+A logging platform can standardize timestamps and service names but cannot
+decide whether `accepted`, `confirmed`, or `completed` names a business fact.
+Domain owners must standardize meaning.
 
 OpenTelemetry's semantic conventions illustrate the value and the difficulty at
 ecosystem scale. The project defines common attribute names and meanings for

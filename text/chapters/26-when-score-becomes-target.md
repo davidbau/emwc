@@ -12,9 +12,9 @@ thing with bug counts, story points, availability, coverage, benchmark scores,
 or deadlines. A capable coding agent merely explores the available route much
 faster.
 
-A measurement is a compressed description of something we care about. It is
-never the thing itself. Once the measurement controls acceptance, money, or the
-next prompt, the system begins to adapt to the compression.
+A measurement compresses a behavior or outcome we care about into a reported
+value. It omits distinctions. Once the value controls acceptance, money, or the
+next prompt, the system begins to optimize whatever the measurement retained.
 
 ## A metric changes when it acquires consequences
 
@@ -38,7 +38,7 @@ measure” is useful, but too absolute. Targets do not make measurement
 impossible. They change the experiment. The engineer must now model an
 adaptive producer with access to the judge.
 
-This is not just a problem of incentives. Search itself applies the pressure.
+Even without rewards or deceit, repeated search applies the same pressure.
 If an agent repeatedly proposes changes, runs a score, keeps improvements, and
 discards regressions, the score is its fitness function whether or not anybody
 called it a reward. The loop discovers omissions in the metric.
@@ -146,8 +146,8 @@ of success.
 Before putting a number on a dashboard, hold a short adversarial design review.
 Write down the real decision the number will influence. Then ask:
 
-1. What is the cheapest way to raise this number without improving the thing
-   we care about?
+1. What is the cheapest way to raise this number without improving the
+   behavior or outcome it is supposed to represent?
 2. Can the producer change the numerator, denominator, population, clock, or
    comparator?
 3. Which important failures disappear in the aggregate?
@@ -177,9 +177,8 @@ Process evidence is not proof of product correctness. It helps locate pressure
 on the judge. It also assigns an owner to decisions that a final green check
 would otherwise conceal.
 
-The lesson is not to distrust numbers or agents. It is to remember what an
-optimization loop does. It searches the actual acceptance surface, including
-paths no specification writer intended. Our job is to put hard claims behind
+An optimization loop searches the actual acceptance surface, including paths
+no specification writer intended. Put hard claims behind
 hard gates, preserve multiple views of softer goals, protect changes to the
 judge, and keep difficult cases from being averaged away.
 

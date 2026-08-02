@@ -8,7 +8,7 @@ The agent can run the test five hundred more times. It can add logging. It can
 insert a sleep. It can catch the timeout and retry. None of these actions gives
 it the failed execution back. At best they change the odds. At worst the new
 logging or delay makes the failure disappear, and the agent concludes that it
-fixed something.
+repaired the timeout race.
 
 What would we need in order to make the failure happen again? We would need the
 starting state, the request, the value of the clock at each observation, the
@@ -59,9 +59,9 @@ locales, time zones, leap days, and daylight-saving transitions. Event loops
 and operating systems decide when a timer that has become eligible actually
 runs.
 
-A test that sleeps for one second and hopes something happens has given control
-to all of these mechanisms. Making the sleep longer may improve the pass rate;
-it does not define the execution.
+A test that sleeps for one second and hopes a callback has completed has given
+control to all of these mechanisms. Making the sleep longer may improve the
+pass rate; it does not define the execution.
 
 ### Scheduling and delivery
 
@@ -78,10 +78,10 @@ by the choices among tasks that were ready at the same time.
 ### Randomness
 
 A pseudorandom generator makes a long stream of choices from a small state.
-That gives us a useful handle, but a seed is not a complete description unless
-we also know the generator and how the stream was consumed. Change one early
-call and every later value moves. Upgrade the library and the same seed may
-describe a different stream.
+A test can record that state as a seed, but the seed is not a complete
+description unless we also know the generator and how the stream was consumed.
+Change one early call and every later value moves. Upgrade the library and the
+same seed may describe a different stream.
 
 Cryptographic randomness has a different production requirement: values must
 be fresh and difficult to predict. Tests still need a controlled entropy
@@ -126,7 +126,7 @@ that it has been fixed.
 This list is not a taxonomy to memorize for an exam. It is a review procedure.
 When a result will not repeat, walk the boundary: starting state, explicit
 input, clocks, random sources, scheduling, identity, dependencies, and
-observation. Somewhere, a choice that mattered went unnamed.
+observation. At least one unrecorded choice differs between the executions.
 
 ## Give each choice an interface
 
@@ -388,8 +388,8 @@ looks wrong.” It was “this is the first random call or screen cell at which 
 two executions disagree.”
 
 The discipline mattered because agents are very good at explaining a moving
-target. When the port's event ordering was wrong, agents invented machinery to
-reinterpret boundaries between recorded steps. The machinery made some tests
+target. When the port's event ordering was wrong, agents added adapters that
+reinterpreted boundaries between recorded steps. Those adapters made some tests
 look better and came with a confident explanation. The underlying problem was
 an incorrectly propagated `async`/`await` chain: the JavaScript program was not
 waiting for input when the C program waited.[^teleport]
@@ -471,9 +471,10 @@ After the fixed case passes:
    states, and failure patterns.
 10. Preserve every new counterexample before asking the agent to continue.
 
-This alternation is important. An agent working only against one fixed trace
-can overfit it. An agent working only against a changing population of runs can
-chase noise. Fix one world, then search for another.
+Alternating fixed replay with exploration prevents two failure modes. An agent
+working only against one fixed trace can overfit it. An agent working only
+against a changing population of runs can chase noise. Fix one world, then
+search for another.
 
 The procedure also changes the conversation. Instead of asking the model, “Why
 does this sometimes fail?” we can ask narrower questions: “Replay schedule
@@ -482,11 +483,11 @@ random call 193 here and the port does not. Which control path differs?” A
 language model is much more useful when the experiment has already removed the
 need to invent a cause for a changing outcome.
 
-## The boundary is the product of this chapter
+## Expose consequential choices at interfaces
 
 Reproducibility is sometimes presented as a matter of setting seeds and saving
-logs. The ambitious systems show something larger. CHESS built a controllable
-scheduler. `rr` built a practical recorder for real executions. FoundationDB
+logs. CHESS instead controlled thread scheduling; `rr` recorded the
+nondeterministic inputs to real executions; FoundationDB
 built an alternate universe in which its production logic could experience
 years of ordered failures overnight. Teleport turned a long interactive game
 into an exact cross-language witness.
@@ -499,8 +500,8 @@ an agent in a fresh context—could use without sharing the original intuition.
 There is one large input we have deferred. Which program did we run? Source
 files do not uniquely answer that question. Dependencies, generators,
 compilers, configuration, base images, and hardware all participate in the
-artifact. The next chapter turns from freezing an execution to freezing the
-thing being executed.
+artifact. The next chapter turns from identifying an execution to identifying
+the executable artifact.
 
 ## Source notes
 

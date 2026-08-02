@@ -118,11 +118,11 @@ generalizes beyond histories the agent can see. Neither corpus claims complete
 NetHack behavior. The benefit is a scalable behavioral ruler with exact
 provenance: reference binary, seed, actions, event stream, and screens.
 
-This case also shows why counts can mislead. An agent can record new sessions
-that already pass and increase the passing total while avoiding three old hard
-failures. Corpus growth is useful only when it expands states, features, or
-failure hypotheses. Weight novelty and unsolved distinctions, not the number of
-files.
+Counting passing sessions can reward the wrong corpus growth. An agent can
+record new sessions that already pass and increase the passing total while
+avoiding three old hard failures. Corpus growth is useful only when it expands
+states, features, or failure hypotheses. Weight novelty and unsolved
+distinctions, not the number of files.
 
 ## Expand a real trace
 

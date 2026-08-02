@@ -252,10 +252,11 @@ Authority, ownership, professional judgment, signing one's name to code one
 did not write, deciding which claims warrant stronger evidence, and the limits
 of delegation.
 
-## Conclusion: A Place to Stand
+## Conclusion: Engineering Evidence
 
 The agent may be unpredictable and the implementation too large to read. The
-engineer constructs stable ground: reproducible experiments, visible facts,
+engineer constructs an acceptance system from reproducible experiments,
+visible facts,
 precise languages, independent evidence, bounded changes, and accountable
 decisions.
 

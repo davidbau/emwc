@@ -33,8 +33,8 @@ We should give a capable agent room to exercise operational capacity. We should
 use it to extend our epistemic capacity. We should not hand it normative
 authority merely because nobody identified the decision.
 
-This chapter is about the middle term. The human need not know everything. The
-human must be able to find out enough to judge.
+Epistemic agency does not require a human to know everything. It requires the
+ability to obtain enough evidence to judge a particular claim.
 
 ## Begin with a question, not a summary
 
@@ -56,9 +56,9 @@ subgraphs. Sillito, Murphy, and De Volder cataloged 44 recurring question types,
 including where a behavior is implemented, what calls a method, how entities
 relate at runtime, and whether a change will completely solve the problem.[^questions]
 
-That pattern matters. Engineers do not read from the repository root until
-understanding occurs. They follow information scent from an observable fact to
-the portion of the program that can explain it.
+Engineers do not acquire understanding by reading from the repository root to
+the last file. They follow an observable fact through definitions, callers,
+state, and runtime evidence until a bounded part of the program explains it.
 
 Pirolli and Card describe sensemaking as two interacting loops. In the
 foraging loop, an analyst searches, filters, reads, and extracts material. In

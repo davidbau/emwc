@@ -1,4 +1,4 @@
-# Conclusion: A Place to Stand
+# Conclusion: Engineering Evidence
 
 In the opening of this book, I described the Internet Explorer test lab. A
 change moved through a queue of builds and physical machines while its engineer
@@ -13,18 +13,19 @@ another set of claims answerable. Is this bug serious enough to justify a late
 change? Who owns the risk? Is the evidence good enough to proceed?
 
 That is how software engineering scaled. Microsoft did not find six hundred
-people who could hold the whole browser in their heads. It constructed places
-where a large and partly understood system had to reveal something definite.
+people who could hold the whole browser in their heads. It built test labs and
+review gates that forced bounded questions about each candidate build to
+receive recorded answers.
 
 Coding agents create the same need on a different clock. A single engineer can
 now produce a repository's worth of code before lunch. The code may be quite
 good. That is exactly why the old informal methods fail so quickly. There is no
 longer enough time for familiarity to grow at the rate of implementation. The
 system becomes large before the team becomes large, before conventions settle,
-and before an organization has built the machinery that normally surrounds
-work at that scale.
+and before an organization has built the tests, ownership boundaries, build
+gates, and release controls normally required at that scale.
 
-The purpose of this book has been to build that machinery deliberately.
+The purpose of this book has been to install those controls deliberately.
 
 ## The unpredictable tool and the predictable artifact
 
@@ -33,8 +34,8 @@ interpret an unfamiliar request, combine ideas, and propose a path nobody
 encoded in advance. Trying to turn the model itself into a deterministic
 program would remove much of its value.
 
-But the variation must meet a boundary. A proposed implementation becomes
-software only when its behavior can support stable claims.
+Before a generated implementation is admitted, a separate acceptance process
+must decide whether its behavior supports the project's stated claims.
 
 We began by making executions repeat. Time, randomness, schedules, delivery
 order, dependencies, compilers, configuration, and hardware cannot all remain
@@ -42,9 +43,10 @@ unnamed ambient influences. We either control them, record them, or state that
 our claim must hold across them. Reproducibility does not mean pretending the
 world is deterministic. It means knowing which experiment we performed.
 
-Once the ground stays put, we decide what to see. Logs are not piles of prose;
-they are selected observations about identity, state, causality, and domain
-events. A good trace exposes the first disagreement instead of leaving an
+After controlling or recording the execution inputs, we decide what to
+observe. Logs are not piles of prose; they are selected observations about
+identity, state, causality, and domain events. A good trace exposes the first
+disagreement instead of leaving an
 engineer to compare two catastrophes at the end. Observation itself has cost
 and can alter the system, so the observation channel must be tested like any
 other mechanism.
@@ -137,8 +139,8 @@ for stopping a release does not own the decision.
 Human-readable code remains important in this picture, even when humans type
 very little of it. Code is one of our most exact media for thought. So are the
 schemas, policies, tests, models, traces, and assurance arguments around it.
-They are levers by which a person can make an intention durable and inspect
-what the machinery has made of it. We should choose representations for human
+They let a person make an intention durable and inspect what the agents and
+runtime have produced. We should choose representations for human
 comprehension as well as machine execution, because a system that can only be
 changed is not a system we control.
 
@@ -154,6 +156,6 @@ Code has become cheap. A stable fact about a large system has not. Neither has
 a good abstraction, an independent test, a safe migration, a useful
 explanation, or a responsible decision.
 
-Those are now the scarce materials of software engineering. We can use agents
-to make more of them, but we still have to arrange them into ground firm enough
-to stand on.
+Those are now the scarce products of software engineering. Agents can help
+produce them, but the responsible engineers must assemble them into an
+acceptance argument specific enough to justify a release.

@@ -94,9 +94,10 @@ target and penalizes the amount of code churn required to adapt.[^ch24-teleport]
 
 The public sessions make an exacting port feasible. They expose first
 divergences and support rapid correction. The held-out sessions discourage a
-table of patches for the visible histories. The later target tests something
-neither fixed corpus can measure directly: whether the implementation captured
-the program's structure well enough to change.
+table of patches for the visible histories. The later target tests whether the
+implementation captured enough of the program's structure to accommodate a
+changed requirement without widespread edits; neither fixed corpus can measure
+that property directly.
 
 No split proves full NetHack equivalence. Sessions are samples from an enormous
 state space, and a participant may infer likely hidden cases from the capture

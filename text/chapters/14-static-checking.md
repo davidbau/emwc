@@ -19,8 +19,8 @@ production, the process sometimes exits before the save completes.
 A reviewer might notice. A test might arrange the unlucky timing. A static
 checker can reject the change every time.
 
-That is the attraction of static checking. It turns a fact about a program into
-a gate on the program artifact. It does not need to reproduce the failing
+Static checking turns a fact about a program into a gate on the program
+artifact. It does not need to reproduce the failing
 execution because it does not run the program at all. It reads the source, or
 some representation derived from the source, and decides whether the artifact
 belongs to an allowed set.
@@ -125,8 +125,8 @@ a diagnostic easier to trust.
 
 Suppressions are part of the design, not an embarrassment added at the end.
 There will be compiler tests containing deliberately invalid forms, adapters
-around old interfaces, and exceptional code whose author knows something the
-checker does not. A suppression should name the rule, state the reason, have a
+around old interfaces, and exceptional code whose semantics fall outside the
+checker's analysis. A suppression should name the rule, state the reason, have a
 narrow scope, and be owned like other debt. A global “ignore warnings” switch
 does none of these things.
 
@@ -163,8 +163,8 @@ elsewhere. Error Prone used a complementary method: attach a suggested fix,
 apply it across the repository, and then enable the compiler error so the defect
 could not return.[^google-tools]
 
-This is verification work, but it is also rollout work. Someone must own the
-rule, answer disputes, update it when the language changes, and keep its runtime
+Installing a static rule is both verification and rollout work. Someone must
+own the rule, answer disputes, update it when the language changes, and keep its runtime
 inside the build budget. A ten-minute analyzer placed in the edit loop will be
 bypassed. A one-second rule with erratic output will be distrusted. Enforcement
 depends on operational fit.
@@ -184,12 +184,11 @@ In a human team, these warnings spread through review, oral tradition, and
 painful repetition. They decay when people leave.
 
 A checker stores the mechanically recognizable part of that memory beside the
-code and repeats it on every change. This is especially important for
-machine-written code. An agent can produce a hundred call sites before a human
-would have written five. It can also produce the same locally plausible error
-with perfect consistency. Telling the agent about a convention in a prompt is
-helpful for one session. Encoding the convention in a mandatory check changes
-what the repository will accept.
+code and repeats it on every change. An agent can produce a hundred call sites
+before a human would have written five. It can also produce the same locally
+plausible error with perfect consistency. Telling the agent about a convention
+in a prompt is helpful for one session. Encoding the convention in a mandatory
+check changes what the repository will accept.
 
 The agent can help build the checker. Give it examples of the forbidden and
 permitted forms; have it inspect the compiler's tree representation; ask it to

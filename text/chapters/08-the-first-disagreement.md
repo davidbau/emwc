@@ -1,10 +1,10 @@
 # Chapter 8: The First Disagreement
 
 A regression test says that two executions produced different final states.
-One execution contains 700,000 events. The other contains 703,000. Somewhere
-inside them, a counter was incremented too soon, an object received the wrong
-identity, or one extra random number was drawn. By the end, almost everything
-is different.
+One execution contains 700,000 events. The other contains 703,000. Their shared
+prefix ends when a counter is incremented too soon, an object receives the
+wrong identity, or one execution draws an extra random number. By the end,
+almost every later state differs.
 
 “Final states differ” is evidence of a bug. It is poor directions to the bug.
 
@@ -152,7 +152,7 @@ than transaction logic.
 Each field needs a comparison policy: exact equality, set equality, order-aware
 sequence equality, bounded numeric error, partial order, or an explicit
 projection that omits it. The report should name the policy. “Expected 0.3,
-actual 0.30000000000000004 under exact comparison” means something different
+actual 0.30000000000000004 under exact comparison” reports a different failure
 from “outside relative tolerance 1e-12.”
 
 Report enough provenance to act:
@@ -210,7 +210,7 @@ Sometimes there is no unique alignment. Say so. A comparator that reports an
 ambiguous match is more useful than one that quietly chooses the alignment
 with the fewest differences.
 
-## The hidden fight
+## Hidden game state exposes a false port
 
 The Teleport project supplies a compact example of the method at large scale.
 The task was to reproduce NetHack's C behavior in JavaScript. The public

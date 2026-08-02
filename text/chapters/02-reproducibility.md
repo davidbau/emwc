@@ -20,9 +20,9 @@ be reasonable. Together they create a system whose behavior cannot be
 explained by reading the prompt that produced it.
 
 One response is to treat the whole system statistically. Run it many times.
-Measure how often it works. Change something. Keep the version whose score is
-better. This can be a legitimate way to develop a statistical model. It is a
-poor foundation for ordinary software.
+Measure how often it works. Generate another implementation. Keep the version
+whose score is better. This can be a legitimate way to develop a statistical
+model. It is a poor foundation for ordinary software.
 
 Software engineering begins with *reproducibility*.
 
@@ -266,7 +266,7 @@ Recorded inputs, a declared environment, and a comparator turn the insight
 into an experiment. The prose explanation remains useful, but the experiment
 does not depend on a future reader finding and believing it.
 
-Reproducibility is also an organizational property. Somebody must own the
+Reproducibility is also an organizational property. A named team must own the
 replay system and keep it valid as the software changes. A team that treats
 flaky checks as background noise will not gain reproducibility from a testing
 library. A release process that permits reruns until green will convert a

@@ -209,9 +209,9 @@ location, ordered flow path, rule definition, and nearby code give the agent a
 bounded repair problem. Without that evidence, “make sure all inputs are safe”
 invites a repository-wide search followed by a confident guess.
 
-Agents can also write queries and framework summaries quickly. This makes a
-new failure mode likely: the project accumulates many plausible analyzers whose
-semantic assumptions nobody has reviewed. Treat an analysis contribution like
+Because agents can write queries and framework summaries quickly, a project can
+accumulate plausible analyzers whose semantic assumptions nobody has reviewed.
+Treat an analysis contribution like
 a new API. Require positive, negative, and adversarial cases. Review the source,
 sink, and sanitizer definitions. Ask which dynamic features it ignores. Run it
 against historical defects and a broad baseline. Assign an owner.

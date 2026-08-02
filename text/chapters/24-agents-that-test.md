@@ -50,13 +50,13 @@ protocol, it contains connection phase, negotiated options, outstanding
 messages, and peer beliefs. For a game, it includes map, inventory, health,
 threats, and unresolved prompts.
 
-This is a model, even when learned from observations rather than written in
-advance. Model-based testing has long treated a behavioral model of the system
-or environment as the source from which action sequences and expected
-relations can be derived.[^mbt] Online exploration updates the model after each
-observation; offline generation produces complete tests first. A practical
-agent often mixes them: plan from an abstract model, then replan when reality
-disagrees.
+That abstract belief is a model, even when learned from observations rather
+than written in advance. Model-based testing has long treated a behavioral
+model of the system or environment as the source from which action sequences
+and expected relations can be derived.[^mbt] Online exploration updates the
+model after each observation; offline generation produces complete tests
+first. A practical agent often mixes them: plan from an abstract model, then
+replan when reality disagrees.
 
 State abstraction controls scale. Raw screenshots, DOM trees, database rows,
 or packet bytes make almost every moment unique. Collapse observations that
@@ -148,9 +148,9 @@ a false conclusion that agents were stuck. Improvements came from better state
 and goals—reachable-candidate filtering, opportunistic searching, explicit
 progress tracking—not from asking the policy to “be smarter.”
 
-This is what an ambitious test agent looks like in practice. Much of the work
-is perception, state identity, adapters, instrumentation, and diagnosis of the
-agent itself. The decision rule is one component.
+In an ambitious test agent, the exploration policy is only one component.
+Perception, state identity, adapters, instrumentation, and diagnosis of the
+agent itself consume much of the engineering work.
 
 ## Preserve and minimize journeys
 

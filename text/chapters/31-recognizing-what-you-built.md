@@ -1,7 +1,7 @@
 # Chapter 31: Recognizing What You Built
 
 An engineer specifies a system, an agent builds it, and every acceptance test
-passes. Then somebody uses it and says, “This is not what I wanted.”
+passes. Then a user tries it and says, “This is not what I wanted.”
 
 The easy response is to point to the specification. The useful response is to
 look again.
@@ -26,12 +26,13 @@ two that should bring that condition about.[^world]
 Consider a requirement that no student lose a course place because two
 requests arrive concurrently. The machine specification may define transaction
 isolation, a uniqueness constraint, and a waiting-list transition. Passing a
-database test establishes something about those mechanisms. To recognize the
-requirement, we must also observe student identity, the meaning of a place,
+database test may establish that those mechanisms serialize requests and
+preserve row uniqueness. To recognize the requirement, we must also observe
+student identity, the meaning of a place,
 administrative overrides, cross-listed sections, and what people are told when
 the outcome is uncertain.
 
-This distinction prevents a common substitution:
+Separating world requirement from machine mechanism prevents this substitution:
 
 ```text
 desired world: eligible students receive one fair, explainable allocation
@@ -47,7 +48,7 @@ For every important requirement, write both sides:
 - the world phenomena and people whose condition matters;
 - the machine phenomena it can observe and control;
 - assumptions connecting the two; and
-- an observation by which somebody can recognize the intended result.
+- an observation by which an affected person can recognize the intended result.
 
 An assumption such as “one account represents one student” is neither a
 database invariant nor a fact of nature. It is a bridge between world and
@@ -68,14 +69,14 @@ understood.[^wicked]
 
 Software in these domains contains tame subproblems and hard invariants. It
 also makes choices that cannot be derived from code. “Optimize enrollment” is
-not a requirement until somebody decides which students, courses, delays,
-conflicts, and exceptions count.
+not a requirement until an authorized owner decides which students, courses,
+delays, conflicts, and exceptions count.
 
 Do enough investigation to make the next choice responsible, then build the
 smallest artifact that exposes its consequences. A prototype, schema, state
 machine, policy model, simulated workflow, or shadow implementation can reveal
-more than another page of adjectives. It creates something stakeholders can
-contradict.
+more than another page of adjectives. It produces states and outcomes that
+stakeholders can inspect and contradict.
 
 Donald Schön described professional design as a reflective conversation with
 the situation. A practitioner makes a move, attends to the situation's
@@ -165,10 +166,11 @@ inputs, returned the control result, and compared outcomes and performance.
 For one merge path, tens of millions of comparisons exposed defects in the old
 implementation and performance problems in the new before cutover.[^ch30-scientist]
 
-This technique is strongest for behavior intended to remain equal. For an
-intentional product change, disagreement is not itself failure. Still compare
-the properties meant to remain stable—authorization, durability, cost, or
-latency—and route the intended difference to people authorized to judge it.
+Parallel control-and-candidate execution works best for behavior intended to
+remain equal. For an intentional product change, disagreement is not itself
+failure. Still compare the properties meant to remain stable—authorization,
+durability, cost, or latency—and route the intended difference to people
+authorized to judge it.
 
 Build domain-level diff reports. “JSON differs” is an implementation fact.
 “Candidate promotes a lower-priority student,” “candidate sends two charges,”

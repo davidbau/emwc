@@ -18,15 +18,15 @@ grows.[^zombies]
 
 The screen does not reveal the difference. A later fight might.
 
-This is the central problem of observability. An execution contains far more
-facts than any test, log, trace, dashboard, or human can see. We choose a view.
-Everything outside that view can diverge without being noticed.
+Observability is a selection problem. An execution contains far more facts than
+any test, log, trace, dashboard, or human can see. We choose a view. State not
+represented in that view can diverge without being noticed.
 
 When programmers write a small system by hand, they often recover the missing
 facts by reading the code and inspecting it in a debugger. Machine-written code
 breaks that habit by volume. We may know that a screen is wrong without knowing
 which of a hundred thousand lines produced it. Worse, the screen may be right
-while the machinery behind it is already wrong.
+while the domain state and transitions that produced it are already wrong.
 
 The engineering task is not to see everything. It is to decide which hidden
 distinctions matter, give them a stable representation, and arrange for the
@@ -169,8 +169,8 @@ The procedure is:
 6. Decide who acts when it differs and whether the condition should eventually
    become an automatic check.
 
-This is sensor placement for software. We are not measuring everything. We are
-placing a measurement where two consequential states first become distinguishable.
+The procedure places a measurement where two consequential states first become
+distinguishable. It does not attempt to record the entire execution.
 
 The first attempt will be incomplete. An incident or code review reveals a new
 latent distinction; the observation model grows. Each lesson should become
@@ -311,8 +311,8 @@ distinguishes the states relevant to the claim.
 
 An LLM agent sees what its harness places in context. If a test reports only a
 wrong screen, the agent works on the screen. If it reports the first entity
-whose semantic state differs, the agent works on the causal mechanism. This is
-not a moral difference between agents. It is a difference in the experiment.
+whose semantic state differs, the agent works on the causal mechanism. The two
+experiments supply different evidence to the same agent.
 
 For each important subsystem, maintain a short observation contract:
 
@@ -365,8 +365,8 @@ and “killed” are different histories even when both leave an empty cell. Kni
 aggregate exposure deserved a name, a visible limit, an owner, and the power to
 stop new orders.
 
-That is the work of this part of the book. We will turn important internal
-distinctions into durable evidence. The first step is to stop writing logs as
+Part II turns important internal distinctions into durable evidence. The first
+step is to stop writing logs as
 sentences about what a programmer happened to notice. A large system needs
 events with identities and meanings that both humans and machines can use.
 

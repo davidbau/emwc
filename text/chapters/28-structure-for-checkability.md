@@ -36,8 +36,8 @@ decision has one owner and a narrow interface. Five services that all interpret
 the same status field independently are less modular than one process with a
 single status abstraction.
 
-The payoff is not just changeability. It is a smaller proof obligation. To
-establish that all stored lines obey an encoding invariant, inspect the module
+Information hiding reduces the proof obligation as well as the cost of change.
+To establish that all stored lines obey an encoding invariant, inspect the module
 that owns the representation and the operations that cross its boundary. If
 callers can reach the bytes directly, the claim expands to every caller.
 
@@ -111,8 +111,8 @@ SQLite's virtual file system is a concrete boundary around files, locking,
 time, randomness, and sleep. The database engine calls VFS operations; Unix,
 Windows, and specialized environments provide implementations.[^ch27-sqlite]
 
-That boundary is also a testing instrument. One VFS shim traces every
-operation. Another verifies that database and rollback-journal writes and
+The VFS boundary is also a testing instrument. One shim traces every operation.
+Another verifies that database and rollback-journal writes and
 synchronization occur in an order that preserves recovery after power loss. A
 test VFS simulates disk faults and exhaustion that would be awkward and unsafe
 to arrange on a real filesystem.

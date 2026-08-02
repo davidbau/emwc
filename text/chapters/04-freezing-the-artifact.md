@@ -20,8 +20,8 @@ The source is a description. The artifact is what we execute.
 
 If tests judge one artifact and users receive another, the evidence does not
 transfer. Reproducible execution therefore begins one step earlier than the
-last chapter: we must give the thing being executed a stable identity, and we
-must be able to explain how that thing came to exist.
+last chapter: we must identify the executable artifact and record how it was
+constructed.
 
 ## A build is a program
 
@@ -58,9 +58,9 @@ are programs in this sense. They compute the artifact. Reviewing the product
 source while treating the build as clerical machinery leaves a large part of
 the executed system unreviewed.
 
-This is an old lesson. Configuration management and release engineering grew
-around the need to know which versions went into a shipment and to recreate an
-old release after the development environment had moved on. Modern build
+Configuration management and release engineering grew around the need to know
+which versions went into a shipment and to recreate an old release after the
+development environment had moved on. Modern build
 systems make the lesson more formal: declare a graph of actions, isolate each
 action from undeclared state, and identify inputs and outputs by content.
 
@@ -243,10 +243,10 @@ dependent sorting, random identifiers, and toolchain behavior. Some fixes
 belonged in individual packages. Others, such as `SOURCE_DATE_EPOCH`, needed
 cooperation across distributions and upstream build tools.
 
-This is a model for large engineering. The distribution maintainers could not
-personally understand every build script. They built an experiment that
-detected undeclared influence and a diagnostic tool that localized the resulting
-difference. Then they pushed fixes toward the layer that owned the behavior.
+The distribution maintainers did not need to understand every build script.
+Repeated builds detected undeclared influences; `diffoscope` localized the
+resulting byte differences; maintainers then repaired the package or toolchain
+layer that introduced each difference.
 
 Reproducible builds also change the security relationship. A binary distributor
 need not be the only party capable of asserting what a package contains.
@@ -257,9 +257,9 @@ binary alteration much harder to hide.
 ## Nix: deployment as a pure function
 
 Traditional package installation mutates shared directories. Upgrading a
-library overwrites the old version. Removing a package may delete something
-another package used. The resulting machine reflects a history of commands,
-not one complete description.
+library overwrites the old version. Removing a package may delete a library or
+executable that another package still references. The resulting machine
+reflects a history of commands, not one complete description.
 
 Nix attacked the problem by applying ideas from functional programming to
 software deployment. A derivation describes a build action and its inputs.
@@ -268,7 +268,8 @@ information or content. Dependencies refer to their particular store paths,
 so different versions and variants can coexist. A deployment selects a closure
 of immutable objects rather than updating shared files in place.[^nix]
 
-This changes several operations at once. A build cannot silently find a
+Immutable, dependency-specific store paths change several operations at once.
+A build cannot silently find a
 different library in a conventional global location if the sandbox and
 derivation exclude it. A cache can reuse a known output. A machine can switch
 to a new configuration and retain the old one for rollback. Garbage collection
@@ -293,11 +294,12 @@ published SRE account emphasizes hermetic builds: the same revision on
 different machines should use known versions of compilers and libraries and
 should not depend on external services.[^google-release]
 
-This discipline serves reliability, but also speed. Google's Blaze build system,
-released externally as Bazel, decomposes a build into actions with declared
-inputs, output names, commands, and environment. If an action's identity fully
-captures what determines its output, the result can be cached and safely reused
-on another machine. The graph can be executed in parallel or remotely.[^bazel]
+Hermetic action graphs improve both reliability and build speed. Google's
+Blaze build system, released externally as Bazel, decomposes a build into
+actions with declared inputs, output names, commands, and environment. If an
+action's identity fully captures what determines its output, the result can be
+cached and safely reused on another machine. The graph can be executed in
+parallel or remotely.[^bazel]
 
 Remote caching turns hermeticity from a style preference into an operational
 contract. If a build action reads an undeclared host compiler, two machines can
@@ -317,8 +319,9 @@ Continuity is the release invariant: the artifact tested at a revision is the
 artifact packaged, identified, and offered to the deployment system. A green
 source tree is not permitted to stand in for a different release object.
 
-This infrastructure has owners. Release engineers define defaults and policy;
-product teams declare targets; SREs help decide rollout and rollback; access
+Shared build and release infrastructure requires explicit ownership. Release
+engineers define defaults and policy; product teams declare targets; SREs help
+decide rollout and rollback; access
 controls determine who may alter build configuration or approve a release.
 Hermeticity at this scale is partly a technical property and partly the ability
 to stop someone from bypassing it under deadline pressure.
@@ -361,7 +364,7 @@ to a replay.
 Agents are unusually effective at making a dirty workspace look healthy. They
 can install a missing package, generate a file, set an environment variable,
 and rerun a command without noticing that none of those repairs entered the
-project. Their success is attached to the session, not the repository.
+project. The command passes only while that unrecorded local state remains.
 
 A project intended for machine-written code should make the clean build the
 short path:
@@ -425,12 +428,12 @@ They should follow the risk. A classroom service and a pacemaker need different
 assurance. Both need an honest answer to the same basic question: what did we
 run?
 
-## The ground is now attached to something
+## Identify the artifact under test
 
-The first chapter of this part argued that software engineering needs stable
-experiments. The second turned clocks, schedules, failures, and other worldly
-choices into inputs that can be replayed and explored. This chapter has named
-the remaining subject of the experiment: the artifact.
+Chapter 2 required repeatable experiments. Chapter 3 turned clocks, schedules,
+failures, and other environmental choices into inputs that can be replayed and
+explored. This chapter identified the other side of the experiment: the exact
+artifact whose behavior is being measured.
 
 Together the pieces form a durable claim:
 
@@ -442,8 +445,8 @@ also useful six months later.
 
 The build graph cannot tell us whether the observation was the right one. A
 system can be perfectly reproducible while hiding its corruption in an
-unobserved field. Having made the ground stay put, we must decide where to look.
-That is the subject of the next part.
+unobserved field. Part II therefore defines which internal facts the system
+must expose and how tests and operators will observe them.
 
 ## Source notes
 

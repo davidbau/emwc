@@ -35,7 +35,7 @@ Do not fill the page with a product vision. Write discriminating statements.
 “Help instructors manage courses” says little. “An instructor can publish one
 of two prepared assignments to a test course; a student sees exactly the
 published version; every publication is attributable and reversible” gives
-the first implementation something to prove.
+the first implementation three concrete properties to prove.
 
 Name the system's first trust boundaries. Which callers are authenticated?
 Which data are private? Which external responses are untrusted? Which action is
@@ -245,9 +245,9 @@ Containment:
   How is the change limited, monitored, and reversed?
 ```
 
-This is the small release warrant from Chapter 32. For a local refactor, each
-answer may be one line. Consequential changes require stronger evidence, not
-more adjectives.
+Chapter 32 calls this record a small release warrant. For a local refactor,
+each answer may be one line. Consequential changes require stronger evidence,
+not more adjectives.
 
 ## Capture a run, not a screenshot
 
@@ -312,7 +312,8 @@ Choose one change path with recurring pain. Wrap its existing build in a
 single command. Capture one troublesome execution. Add one semantic event.
 Protect one important claim with a check. Put one independent acceptance gate
 in front of its release. Then require every future change along that path to
-leave the machinery better than it found it.
+improve at least one of the build, replay, observation, or acceptance
+mechanisms without weakening the others.
 
 Measure the cost. A new gate may need caching or narrower scope. A replay may
 expose personal data that requires access control and expiration. Pinning a

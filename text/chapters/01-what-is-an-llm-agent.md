@@ -44,8 +44,8 @@ step*. To prepare that step, it assembles a request from several sources:
 5. **Tool descriptions** give each available action a name, an explanation,
    and a schema for its arguments.
 
-The exact wire format differs across products and LLM providers, but the
-constructed request is logically something like this:
+The exact wire format differs across products and LLM providers, but every
+request must represent the following fields:
 
 ```text
 SYSTEM
@@ -623,8 +623,8 @@ collaboration and permission state in which the agent investigates and
 prepares a human-visible proposal without making the proposed source
 edits.[^plan-record]
 
-A goal has still more machinery. In current Codex, `/goal` causes the agent to
-call `create_goal` with an explicit objective:
+A goal adds persistent controller state and automatic continuation. In current
+Codex, `/goal` causes the agent to call `create_goal` with an explicit objective:
 
 ```json
 {

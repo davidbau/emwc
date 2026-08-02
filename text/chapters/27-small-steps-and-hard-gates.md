@@ -34,12 +34,12 @@ Each step has a check and a state that can live in the repository. A halfway
 converted call chain that neither builds nor runs is not a smaller step. It is
 a fragment of a large step hidden in several commits.
 
-This discipline predates LLMs. Continuous integration joined frequent mainline
-integration to an automated build so that integration errors appeared near the
-work that caused them.[^ci] Version control made every accepted state a named
-point. `git bisect` can locate the revision that changed any reproducible
-property by binary search—but only if intermediate revisions build and the
-property can be tested.[^bisect]
+Frequent valid commits and automated gates predate LLMs. Continuous integration
+joined frequent mainline integration to an automated build so that integration
+errors appeared near the work that caused them.[^ci] Version control made every
+accepted state a named point. `git bisect` can locate the revision that changed
+any reproducible property by binary search—but only if intermediate revisions
+build and the property can be tested.[^bisect]
 
 A commit should therefore be an experiment another engineer can rerun. It has
 one principal claim, the implementation needed for that claim, and its
@@ -156,8 +156,8 @@ change in running fleet state, and no hard gate established that all eight
 servers had the intended artifact before the flag acquired meaning. Nor did a
 runtime gate bound the damage once order flow departed from customer intent.
 
-This is why release engineering belongs inside software engineering. The unit
-of change extends from source through artifact, configuration, fleet, data, and
+Release engineering belongs inside software engineering because the unit of
+change extends from source through artifact, configuration, fleet, data, and
 external effect.
 
 ## A working protocol for coding agents

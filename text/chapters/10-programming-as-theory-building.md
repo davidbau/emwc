@@ -71,8 +71,9 @@ They did not yet recognize when those facts applied.
 
 Years later, without continued contact with the original group, the compiler's
 powerful structure remained visible but had been buried under additions that
-made it ineffective. This is a familiar form of architectural decay. Each patch
-works locally. The system loses the economy that made the parts one design.
+made it ineffective. Each patch worked locally while bypassing facilities that
+could have served several cases. The system lost the economy that made the
+parts one design.
 
 Naur's second case was a real-time system for monitoring industrial production,
 about 200,000 lines at each installation. The programmers who had designed and
@@ -188,7 +189,7 @@ A generated architecture overview may begin this exchange. It cannot complete
 it. The test is whether people can answer new questions and notice when they
 cannot.
 
-## Precise artifacts as handholds
+## Precise artifacts preserve decisions
 
 A schema, state machine, invariant, or domain-specific language is not the
 theory in a person's mind. It can still serve four important purposes:
@@ -212,9 +213,9 @@ permits gaps and charitable interpretation. Low-level code can be exact while
 drowning the decision in machinery. Schemas, types, tables, contracts, state
 machines, policies, and small programs occupy the useful space between them.
 
-The next chapters examine those handholds. We will not search for one universal
-notation. We will choose languages fitted to the claim: static relationships,
-temporal behavior, or executable conformance.
+The next chapters examine those representations. We will not search for one
+universal notation. We will choose languages fitted to the claim: static
+relationships, temporal behavior, or executable conformance.
 
 ## Theory has an owner
 
@@ -239,13 +240,11 @@ want.
 Iteration is not the repair of an embarrassing first draft. It is how the
 theory stays connected to a changing world.
 
-An LLM gives us extraordinary operational capacity. It can also help us find
-out: search a repository, construct traces, compare alternatives, and propose
-experiments. Neither capacity decides which consequence is acceptable or who
-must live with it. The responsible engineers and institutions still need a
-place to understand and choose.
-
-That place begins with language.
+An LLM gives us extraordinary operational capacity. It can also search a
+repository, construct traces, compare alternatives, and propose experiments.
+Neither capacity decides which consequence is acceptable or who must live with
+it. Chapter 11 turns those human decisions into shared languages that people
+can inspect and machines can enforce.
 
 ## Notes
 

@@ -29,8 +29,8 @@ well as a position? Can `Withdrawn` return to `Pending`? The representation has
 not answered every question. It has made the questions precise enough to
 answer.
 
-This is the function of an engineering language. It gives names and composition
-rules to the distinctions a system must preserve. The language may be a set of
+An engineering language gives names and composition rules to the distinctions
+a system must preserve. It may be a set of
 types, a database schema, a table, a diagram, a policy notation, or a few lines
 of purpose-built syntax. Its value comes from what it refuses to leave vague.
 
@@ -109,7 +109,8 @@ E. F. Codd's relational model was ambitious precisely because it separated a
 logical language of relations from machine storage.[^codd] Users and programs
 could reason about data without following tree and pointer layouts. Internal
 representation could change while logical queries and constraints remained.
-That is the sort of separation we need from generated implementation code.
+Generated implementation code needs the same separation between stable
+domain relations and changeable storage or control mechanisms.
 
 Types provide the same leverage inside a program. A sum type can exclude
 contradictory combinations. A distinct `StudentId` prevents an arbitrary

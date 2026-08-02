@@ -152,8 +152,8 @@ deleting the defensive code to improve the number. The project describes full
 coverage as laborious and argues that its cost is justified for a tiny,
 extremely widely deployed database library that remembers past mistakes.
 
-This is the right way to read 100 percent. It is one maintained claim inside an
-assurance system, not a certificate. SQLite narrows the core and configuration
+SQLite's 100 percent is one maintained claim inside an assurance system, not a
+certificate. The project narrows the core and configuration
 to which the number applies, preserves defensive behavior, and uses other
 techniques for faults structural coverage cannot see.
 

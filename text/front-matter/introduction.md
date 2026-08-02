@@ -72,11 +72,9 @@ the change would be bounced and the queue would move on without it.
 
 At first I thought this proved Brooks wrong. Of course it did not. Brooks had
 also asked how hundreds of people could be organized to build one system.
-Microsoft had not made the communication problem disappear. It had built
-machinery around it.
-
-The six hundred people were not one six-hundred-person conversation. The work
-was divided into components with owners. A small group made release decisions.
+Microsoft had not made the communication problem disappear. The six hundred
+people were not one six-hundred-person conversation. The work was divided into
+components with owners. A small group made release decisions.
 Changes moved through a controlled queue. Test results settled arguments that
 could not be settled by confidence or seniority. A failed change could be
 removed without stopping everybody else.
@@ -120,21 +118,22 @@ and executives who could accept or reject a risk. A programmer working with
 coding agents can acquire the code-production capacity of such an organization
 without acquiring any of its surrounding structure.
 
-That is the second scaling problem. The first was how to coordinate hundreds
-of human programmers. The new one is how to control an amount of
-machine-produced code that no group of humans can read.
+Coding agents create a second scaling problem. The first was coordinating
+hundreds of human programmers. The new problem is controlling more
+machine-produced code than the responsible engineers can read.
 
-This book is therefore about something new and something old. The new practice
-is directing LLM agents: giving them authority to work, supplying useful
-context, interpreting what they do, and deciding when to intervene. The old
-practice is large-scale software engineering: constructing a system that can
+This book joins the new practice of directing LLM agents with the established
+practice of large-scale software engineering. Directing agents means granting
+authority, supplying context, interpreting their actions, and deciding when
+to intervene. Large-scale engineering means constructing a system that can
 be understood, tested, released, diagnosed, and changed even though no one
 person knows all of its code.
 
 It is not enough to have agents review one another. More production creates
 more work to integrate and more places for errors to hide. Nor can the human
-stand behind the agents and read every line. The old engineering machinery
-existed precisely because nobody could read every line then either.
+stand behind the agents and read every line. Build gates, release procedures,
+ownership boundaries, and independent tests existed precisely because nobody
+could read every line then either.
 
 Producing code is not the same thing as producing software. A large program
 must keep working after the conversation that created it is forgotten. It must
@@ -146,7 +145,8 @@ This book is about the engineering practice that must surround machine-written
 code. It is not a collection of prompting tricks. A good prompt can improve a
 candidate change, just as a good sixty-second presentation could improve the
 odds of getting a bug fix approved by the war team. The presentation did not
-make the change safe. The surrounding system did.
+make the change safe. Independent builds, tests, and review gates supplied the
+evidence for accepting it.
 
 This is only one slice of software engineering. Engineers spend their days
 clarifying needs that arrive disguised as solutions, fitting changes into old
@@ -162,9 +162,9 @@ how to make an execution repeat, expose the facts that matter, state decisions
 precisely, reject forbidden artifacts, search for counterexamples, and keep
 some judgment independent of the machine that produced the code. These methods
 do not replace communication, operations, product judgment, security, or
-organizational change. They give those activities something solid to work
-with. A disagreement is easier to resolve when the disputed claim has a name,
-an owner, and a reproducible experiment.
+organizational change. They make disputed technical claims explicit and
+testable. A disagreement is easier to resolve when the claim has a name, an
+owner, and a reproducible experiment.
 
 The central requirement is reproducibility. A test result is useful only if
 the same test can be run again. A comparison is useful only if the two sides
@@ -180,13 +180,14 @@ must end at the artifact. The tool is unpredictable. The artifact must not be.
 
 Without that boundary, machine-written development becomes machine learning by
 hand. Generate a candidate, run a score, keep whatever looks better, and try
-again. There is no stable ground under the comparison, no held-out evidence
-that the score will generalize, and no reason to believe the process is moving
-toward a system we can maintain.
+again. If the execution inputs and artifact identity change between trials,
+the scores do not compare the same experiment. If no evidence is reserved from
+the producer, a higher score need not predict behavior on the next case.
 
-The technical discipline developed in this book follows from making the ground
-stable. We decide what facts about the system must be visible. We build checks
-that a machine can run for us. We reserve tests and reviewers that are not
+The technical discipline developed in this book begins by identifying the
+artifact under test and controlling or recording the inputs to its execution.
+We decide what facts about the system must be visible. We build checks that a
+machine can run for us. We reserve tests and reviewers that are not
 allowed to help create the answer. We keep each change within the distance our
 checks can see. We structure the code so pieces can be evaluated separately.
 And we use human attention for the work that remains scarce: deciding what

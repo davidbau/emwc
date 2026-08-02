@@ -1,8 +1,8 @@
 # Chapter 18: The Oracle
 
-A test does two jobs. It causes the system to do something, and it decides
-whether what happened was acceptable. The first job gets most of the machinery.
-The second job determines whether the test knows anything.
+A test supplies a stimulus and applies an oracle to the resulting observation.
+Test harnesses often devote most of their code to constructing the execution.
+The oracle determines which incorrect behaviors the test can reject.
 
 Consider a program that translates a million-line codebase from C to
 JavaScript. It finishes without crashing and emits a million lines. Is that a
@@ -65,8 +65,8 @@ mistake. The discipline is to ask which incorrect implementations would still
 pass.
 
 Contracts, types, and assertions from Part IV become test oracles when checked
-on an execution. This is a recurring pattern in engineering: the same
-specification can reject source statically, guide input generation, and judge
+on an execution. The same specification can reject source statically, guide
+input generation, and judge
 runtime behavior. Reuse increases leverage, but shared mistakes remain shared.
 
 ## Compare with another implementation

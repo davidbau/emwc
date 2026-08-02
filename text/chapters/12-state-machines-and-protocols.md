@@ -80,9 +80,11 @@ an invariant, an explanation, or an obligation.
 
 ## Safety and liveness
 
-Temporal requirements divide usefully into safety and liveness. Informally, a
-safety property says that a bad thing never happens. A liveness property says
-that a good thing eventually happens. Alpern and Schneider made the distinction
+Temporal requirements divide usefully into safety and liveness. A safety
+property forbids a finite sequence of states: no duplicate payment posts, and
+no unauthenticated read returns protected data. A liveness property requires
+continued execution eventually to reach a named condition: every accepted job
+eventually completes or fails. Alpern and Schneider made the distinction
 precise over sequences of states.[^liveness]
 
 A safety violation has a finite witness. Once two different payments have
@@ -205,10 +207,10 @@ found errors in intended designs before those designs were spread across much
 larger code. They also served as short, explorable accounts through which teams
 could acquire a shared mental model.
 
-This is particularly important with LLM implementation. An agent can faithfully
-multiply a bad protocol through clients, services, recovery jobs, and tests. A
-model checker searches the design's state space without being impressed by how
-consistently the code embodies it.
+An LLM agent can faithfully multiply a bad protocol through clients, services,
+recovery jobs, and tests. A model checker instead searches the design's state
+space and can reject the protocol before that consistent implementation
+spreads.
 
 ## A protocol workflow for coding agents
 

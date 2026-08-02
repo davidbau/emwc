@@ -93,11 +93,12 @@ approach on properties of real libraries, using refinement types and SMT
 solving to verify relationships ordinary Haskell types could not conveniently
 express.[^liquid]
 
-Refinements occupy an attractive middle ground. They preserve a programming
-language's functions and modules while admitting arithmetic relationships,
-lengths, ordering, and domain predicates. Automation is high when the property
-fits the solver's logic. It drops sharply when reasoning requires arbitrary
-induction, complex heaps, floating-point behavior, or opaque libraries.
+Refinements sit between ordinary types and full program proofs. They preserve
+a programming language's functions and modules while admitting arithmetic
+relationships, lengths, ordering, and domain predicates. Automation is high
+when the property fits the solver's logic. It drops sharply when reasoning
+requires arbitrary induction, complex heaps, floating-point behavior, or
+opaque libraries.
 
 The solver result inherits a trusted base: translation from source to logical
 constraints, the logic and its theories, any declared axioms, and the solver or
@@ -108,7 +109,7 @@ adding trust, not by adding evidence. Count such assumptions.
 
 Testing chooses executions of an implementation. Model checking explores the
 reachable states of an abstract system, usually exhaustively within the model.
-This is especially useful for concurrent protocols, where a few operations and
+Concurrent protocols are a natural target because a few operations and
 failures produce many orderings.
 
 The workflow is concrete:
@@ -158,8 +159,8 @@ as the kernel and its supported platforms evolve.[^ch16-sel4]
 The value of this case is not the incantation “seL4 is proved correct.” It is the
 published proof boundary. The project explains assumptions about hardware,
 boot code, direct memory access, assembly, the specification, and physical
-faults.[^sel4-assumptions] This is what a serious assurance claim looks like:
-strong theorem, named artifact, explicit chain, visible exclusions.
+faults.[^sel4-assumptions] The resulting assurance claim names a theorem, an
+artifact, the refinement chain, and the excluded mechanisms.
 
 Proof cost shapes architecture. seL4 was designed for verification. Interfaces,
 implementation language, kernel size, abstraction layers, and change process

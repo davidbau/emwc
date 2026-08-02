@@ -7,7 +7,7 @@ What did that click mean?
 It cannot mean that the reviewer wrote the code. It probably cannot mean that
 the reviewer read all of it. With a sufficiently large generated change, even
 the author of the prompt may not understand every mechanism in the resulting
-system. Yet somebody is about to expose users, money, data, or physical
+system. Yet the approver is about to expose users, money, data, or physical
 equipment to its behavior.
 
 Responsibility is not a claim of complete knowledge. It is the duty to decide
@@ -110,11 +110,11 @@ power does not exceed the evidence available to judge its work.
 The agent can propose the relevant claims, generate an assurance argument, run
 checks, identify missing evidence, and challenge a release. It cannot decide
 whose interests count, conceal an unresolved risk on our behalf, or accept a
-consequence for somebody who never gave it that authority. Those are normative
+consequence for a person who never gave it that authority. Those are normative
 decisions, even when the supporting investigation is technical.
 
-This is why a generic “human in the loop” is a poor control. The human needs
-information in a form that can be understood, enough time and competence to
+A generic “human in the loop” is a poor control unless that person receives
+information in a form they can understand, enough time and competence to
 judge it, authority over the decision, and an effective action to take. A
 reviewer given five minutes for a hundred-thousand-line diff has a button, not
 control. An operator expected to rescue an automated process from a condition

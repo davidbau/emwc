@@ -55,8 +55,9 @@ runtime can execute the state-machine definition. The distance between
 specification and behavior is small: the interpreter's semantics are the main
 connection.
 
-This is attractive when the language is narrow and runtime cost is acceptable.
-It creates a critical trusted component. The interpreter, parser, evaluator,
+Direct interpretation keeps specification and execution close when the
+language is narrow and runtime cost is acceptable. It also creates a critical
+trusted component. The interpreter, parser, evaluator,
 version selection, and input mapping must be tested and, for consequential
 decisions, independently analyzed. If application code performs half the
 authorization before calling the policy engine, the apparent single source is
@@ -135,9 +136,9 @@ results.[^wpt] A test accepted by several engines may reveal established web
 behavior; a specification clause may show that all of them are wrong; a new
 edge case may require both prose and tests to change.
 
-This is a living specification system, not a one-way document handoff. Prose,
-algorithmic notation, tests, implementations, issue discussion, and governance
-correct one another. Compatibility is maintained by the whole institution.
+Web compatibility is maintained by an institution, not by a one-way document
+handoff. Prose, algorithmic notation, tests, implementations, issue discussion,
+and governance correct one another.
 
 The LLM-era lesson is direct. Cheap implementations increase the value of a
 common contract. An agent can write another parser or browser subsystem. It
@@ -159,8 +160,8 @@ emulators, documentation fragments, specification-coverage information,
 instruction-sequence tests, models for relaxed-memory tools, and definitions
 for theorem provers.
 
-This is specification reuse at a high level. The emulator and proof definitions
-need not be independently reinterpreted from prose. A changed instruction
+The emulator and proof definitions are both generated from the Sail semantics
+rather than independently reinterpreted from prose. A changed instruction
 semantics can flow into several products. Disagreement among those products can
 also expose a generator, translation, or environmental error.
 
@@ -184,8 +185,7 @@ from covered C functions to their compiled binary, including compilation and
 linking for stated GCC versions and optimization settings.[^sel4-binary] It
 continued to exclude assembly routines and volatile hardware accesses.
 
-This is the right way to read a large verification claim. Do not ask whether
-the system is simply “proved correct.” Ask:
+Do not summarize a large verification claim as “proved correct.” Ask:
 
 ```text
 which abstract property

@@ -167,8 +167,9 @@ FoundationDB's team reports that deterministic simulation gave it confidence
 to perform ambitious ground-up rewrites of major subsystems.[^ch28-fdb] The
 simulator did not prove the new design equivalent in every respect. It preserved
 a severe environment, randomized histories, assertions, recovery conditions,
-and reproducible failures while implementation changed. That is a very
-different proposition from starting with a blank editor and a feature list.
+and reproducible failures while implementation changed. The rewrite therefore
+retained an executable failure environment instead of relying only on a blank
+editor and a feature list.
 
 The cost calculation should include parallel operation, data movement, hidden
 compatibility, retraining, operational procedures, incident risk, and the time
@@ -209,10 +210,10 @@ quickly. They also make it newly dangerous because the same prompt and examples
 can regenerate the same misconception at greater scale. Change the information
 diet, executable evidence, and architecture before asking for new code.
 
-This completes the book's technical machinery for controlled change. Yet none
-of it answers who can tell that the theory is wrong, decide what ought to
-replace it, or remain responsible when the machinery says green. Part VIII
-returns to the human work at that boundary.
+Replays, gates, compatibility layers, and migration records make a large change
+inspectable. They do not decide who may reject the old theory, what ought to
+replace it, or who remains responsible after every automated check passes.
+Part VIII returns to those human decisions.
 
 ## Notes
 

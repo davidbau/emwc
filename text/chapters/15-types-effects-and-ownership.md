@@ -2,10 +2,11 @@
 
 The easiest bad value to debug is the one that cannot be constructed.
 
-This is the practical promise of a type system. A parser can return either a
-validated configuration or a structured error, instead of returning a
-configuration-shaped object with half its fields missing. A database identifier
-can be a distinct type rather than an integer that might belong to any table. A
+A type system can exclude malformed values before the program runs. A parser
+can return either a validated configuration or a structured error, instead of
+returning a configuration-shaped object with half its fields missing. A
+database identifier can be a distinct type rather than an integer that might
+belong to any table. A
 file handle can become unusable after it is closed. The program's vocabulary
 rules out some mistakes before any test is run.
 
@@ -155,7 +156,7 @@ it normally makes the old binding unusable; references borrow without taking
 ownership; and the borrow checker prevents a referenced value from being
 destroyed while the reference remains usable.[^rust-ownership] When an owned
 value goes out of scope, its `Drop` implementation runs. The resource may be
-memory, a file descriptor, a socket, or something defined by the application.[^drop]
+memory, a file descriptor, a socket, or an application-defined resource.[^drop]
 
 This does not make Rust programs bug-free, and `unsafe` code deliberately opens
 a boundary where the compiler relies on programmer-established invariants. It
@@ -164,7 +165,8 @@ out of the set of ordinary accepted programs. Google's Android security team
 reported that the share of memory-safety vulnerabilities in Android fell from
 76 percent to 24 percent over six years while new development shifted toward
 memory-safe languages.[^android] This is an observational industrial result,
-not a controlled experiment; many things changed over those years. It still
+not a controlled experiment; toolchains, coding practices, and the codebase
+changed over those years. It still
 shows the ambition of changing the admitted language rather than finding each
 memory defect after it ships.
 
@@ -174,7 +176,7 @@ capability can make the authority to write production data an explicit value
 that must be passed to the code that uses it. The type describes both what a
 value is and what remains to be done with it.
 
-## The borders of the typed country
+## Validate every untyped boundary
 
 No substantial system is typed all the way to reality. Bytes arrive from a
 network. Database rows outlive the version of code that wrote them. Reflection,

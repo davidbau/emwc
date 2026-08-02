@@ -14,9 +14,10 @@ scheduling, failure, and recovery. Production code runs inside that world. A
 seed selects choices; a trace records them; the same world can be reconstructed
 after a failure.
 
-This is one of the highest-leverage investments available to a large system.
-It is also a second implementation of reality, with all the risk that phrase
-implies.
+A deterministic simulator can turn a rare production failure into a replayable
+test and exercise years of scheduled faults in hours. It is also a second
+implementation of the environment and may omit behavior on which production
+code depends.
 
 ## The virtual clock
 
