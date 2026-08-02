@@ -1,0 +1,42 @@
+from: markdown+raw_tex+tex_math_dollars+tex_math_single_backslash
+standalone: true
+pdf-engine: xelatex
+top-level-division: chapter
+number-sections: true
+table-of-contents: true
+toc-depth: 2
+highlight-style: tango
+resource-path:
+  - .
+filters:
+  - book/manuscript.lua
+include-in-header:
+  - book/preamble.tex
+metadata:
+  title: Engineering Machine-Written Code
+  subtitle: Building Predictable Software with Unpredictable Tools
+  author: David Bau
+  date: Draft — August 2026
+  lang: en-US
+  documentclass: book
+  fontsize: 10pt
+  mainfont: Linux Libertine O
+  sansfont: Noto Sans
+  monofont: DejaVu Sans Mono
+  colorlinks: true
+  linkcolor: chaptercolor
+  urlcolor: linkcolor
+  citecolor: chaptercolor
+  geometry:
+    - paperwidth=6in
+    - paperheight=9in
+    - inner=0.78in
+    - outer=0.64in
+    - top=0.70in
+    - bottom=0.72in
+    - headheight=14pt
+    - headsep=18pt
+  classoption:
+    - twoside
+    - openright
+  indent: true

@@ -1,0 +1,29 @@
+\begin{tikzpicture}[
+  >=Latex,
+  every node/.style={font=\sffamily\small,align=center},
+  box/.style={draw=agentline,rounded corners=2pt,fill=agentblue,
+    minimum height=10mm,minimum width=24mm,inner sep=4pt},
+  boundary/.style={box,fill=agentgreen,thick},
+  branch/.style={box,fill=agentgold},
+  flow/.style={->,draw=agentline,semithick},
+]
+  \node[box,fill=white] (world) {Variable world\\time · schedules · randomness\\failures · tools};
+  \node[boundary,right=8mm of world] (capture) {Capture\\and control};
+  \node[box,right=8mm of capture] (inputs) {Declared inputs\\$x \cdot n \cdot e$};
+  \node[box,right=8mm of inputs] (program) {Program\\artifact $P$};
+  \node[box,right=8mm of program] (trace) {Execution\\trace $\tau$};
+  \node[boundary,right=8mm of trace] (view) {Observable\\view $\pi(\tau)$};
+  \node[box,fill=white,right=8mm of view] (evidence) {Comparable\\evidence};
+
+  \node[branch,below=17mm of inputs,xshift=-17mm] (replay) {Replay one world\\diagnose a counterexample};
+  \node[branch,below=17mm of inputs,xshift=30mm] (explore) {Explore many worlds\\check an invariant};
+
+  \draw[flow] (world) -- (capture);
+  \draw[flow] (capture) -- (inputs);
+  \draw[flow] (inputs) -- (program);
+  \draw[flow] (program) -- (trace);
+  \draw[flow] (trace) -- (view);
+  \draw[flow] (view) -- (evidence);
+  \draw[flow] (inputs) -- node[left,font=\sffamily\scriptsize] {hold choices fixed} (replay);
+  \draw[flow] (inputs) -- node[right,font=\sffamily\scriptsize] {vary deliberately} (explore);
+\end{tikzpicture}

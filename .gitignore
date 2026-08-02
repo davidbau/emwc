@@ -4,3 +4,7 @@ research/vendor/*/
 # Local editor and operating-system files.
 .DS_Store
 *~
+
+# Generated book artifacts.
+build/
+book.pdf

@@ -1,0 +1,64 @@
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{fvextra}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,fit,positioning,shapes.geometric}
+\usepackage{adjustbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\usepackage{enumitem}
+
+\definecolor{chaptercolor}{HTML}{173B57}
+\definecolor{linkcolor}{HTML}{1D5D82}
+\definecolor{agentblue}{HTML}{E8F2F8}
+\definecolor{agentgreen}{HTML}{E7F3E8}
+\definecolor{agentgold}{HTML}{FFF1CC}
+\definecolor{agentline}{HTML}{496A7B}
+
+\urlstyle{same}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{0pt}
+\setlist{nosep,topsep=0.45em}
+\fvset{breaklines=true,breakanywhere=true,fontsize=\small}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\color{chaptercolor}}
+  {\filleft\small\MakeUppercase{\chaptertitlename}\enspace\LARGE\thechapter}
+  {1.1ex}
+  {\titlerule\vspace{1.2ex}\Huge}
+\titlespacing*{\chapter}{0pt}{-22pt}{34pt}
+
+\titleformat{\section}
+  {\Large\sffamily\bfseries\color{chaptercolor}}
+  {\thesection}{0.65em}{}
+\titleformat{\subsection}
+  {\large\sffamily\bfseries\color{chaptercolor}}
+  {\thesubsection}{0.65em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\thepage\quad\itshape\nouppercase{\leftmark}}
+\fancyhead[RO]{\small\itshape\nouppercase{\rightmark}\quad\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\renewcommand{\partname}{Part}
+\renewcommand{\contentsname}{Contents}
+
+\AtBeginDocument{
+  \hypersetup{
+    pdftitle={Engineering Machine-Written Code},
+    pdfauthor={David Bau},
+    pdfsubject={Software engineering with LLM coding agents},
+    pdfdisplaydoctitle=true
+  }
+}

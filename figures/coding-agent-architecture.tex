@@ -1,0 +1,52 @@
+\begin{tikzpicture}[
+  >=Latex,
+  every node/.style={font=\sffamily\small,align=center},
+  box/.style={draw=agentline,rounded corners=2pt,fill=agentblue,
+    minimum height=9mm,minimum width=28mm,inner sep=4pt},
+  gate/.style={box,fill=agentgreen,thick},
+  model/.style={box,fill=agentgold,thick},
+  outside/.style={box,fill=white},
+  flow/.style={->,draw=agentline,semithick},
+  delegate/.style={->,draw=agentline,dashed},
+]
+  \node[outside] (human) {Human};
+  \node[box,right=14mm of human] (controller) {Session\\controller};
+  \node[box,right=12mm of controller] (context) {Context\\assembler};
+  \node[model,right=14mm of context] (model) {LLM\\service};
+
+  \node[box,below=14mm of controller] (subagent) {Subagent\\bounded agent loop};
+  \node[box,below=14mm of context] (transcript) {Transcript and\\session state};
+  \node[box,below=14mm of model] (stream) {Stream\\processor};
+
+  \node[box,below=14mm of transcript] (budget) {Budget manager\\prune · mask · compact};
+  \node[gate,below=14mm of stream] (gateway) {Tool gateway\\schema · policy · approval\\sandbox · execution};
+
+  \node[outside,below=15mm of gateway] (world) {Working world\\files · processes · services};
+  \node[gate,left=16mm of world] (accept) {Independent acceptance gate\\build · tests · types · policy · review};
+  \node[outside,above=14mm of context] (instructions) {Instructions · tool schemas\\workspace · environment facts};
+
+  \begin{scope}[on background layer]
+    \node[draw=agentline,dashed,rounded corners=5pt,fill=agentblue!25,
+      fit=(controller)(context)(subagent)(transcript)(stream)(budget)(gateway),
+      inner xsep=7mm,inner ysep=8mm,
+      label={[font=\sffamily\bfseries]above:Deterministic agent harness}] (harness) {};
+  \end{scope}
+
+  \draw[flow] (human) -- node[above,font=\sffamily\scriptsize] {goal · correction · approval} (controller);
+  \draw[flow] (controller) -- (context);
+  \draw[flow] (instructions) -- (context);
+  \draw[flow] (context) -- node[above,font=\sffamily\scriptsize] {constructed request} (model);
+  \draw[flow] (model) -- node[right,font=\sffamily\scriptsize] {stream} (stream);
+  \draw[flow] (stream) -- (transcript);
+  \draw[flow] (stream) -- (gateway);
+  \draw[flow] (transcript) -- (controller);
+  \draw[flow,<->] (budget) -- (transcript);
+  \draw[delegate] (controller) -- (subagent);
+  \draw[delegate] (subagent) -- (transcript);
+  \draw[flow] (gateway) -- (world);
+  \draw[flow] (world) -- (gateway);
+  \draw[flow] (gateway) -- (transcript);
+  \draw[flow] (world) -- (accept);
+  \draw[flow] (accept.west) -| ([xshift=-5mm]human.south) -- (human.south);
+  \draw[flow] (controller.north west) to[bend right=22] (human.north east);
+\end{tikzpicture}
