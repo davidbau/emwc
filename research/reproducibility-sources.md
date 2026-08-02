@@ -1,7 +1,11 @@
-# Sources for the reproducibility chapter
+# Sources for the reproducibility part
 
-Working source map for
+Working source map for Chapters 1–3, beginning with
 [`text/chapters/01-reproducibility.md`](../text/chapters/01-reproducibility.md).
+
+The original combined draft was split so the foundational claim, control and
+replay mechanisms, and artifact/build identity can each carry a coherent
+narrative.
 
 ## Conceptual foundations
 
@@ -11,6 +15,13 @@ Working source map for
 | C. A. R. Hoare, [“An Axiomatic Basis for Computer Programming”](https://doi.org/10.1145/363235.363259) | Program properties expressed using preconditions, postconditions, and invariants |
 | Fred B. Schneider, [“Implementing Fault-Tolerant Services Using the State Machine Approach”](https://www.cs.cornell.edu/fbs/publications/SMSurvey.pdf) | Deterministic state machines as the basis of replicated fault-tolerant services |
 | Leslie Lamport, [“Time, Clocks, and the Ordering of Events in a Distributed System”](https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system/) | Observable causal order rather than assumed global physical time |
+| National Academies, [*Reproducibility and Replicability in Science*](https://doi.org/10.17226/25303) | Computational reproducibility terminology; artifacts, inputs, methods, and environments; reproducibility does not imply correctness |
+
+## Foundational case study
+
+| Source | Contribution to Chapter 1 |
+|---|---|
+| Nancy Leveson and Clark Turner, [“An Investigation of the Therac-25 Accidents”](https://escholarship.org/content/qt5dr206s3/qt5dr206s3_noSplash_4453efa62859a16d187fa5e66d414ac2.pdf) | Inability to reproduce accident reports was mistaken for evidence of impossibility; a timing-sensitive input sequence eventually made one failure repeatable; also establishes the limits of reproducibility without observability, independent interlocks, incident communication, and system safety work |
 
 ## Debugging, replay, and exploration
 
@@ -56,13 +67,8 @@ The literature does not use *repeatability*, *replicability*, and
 - The chapter declares its own software-specific definition rather than
   attempting to settle the cross-disciplinary terminology.
 
-## Candidate sidebars not used in the main draft
+## Candidate sidebars not yet used
 
-- Nancy Leveson and Clark Turner,
-  [“An Investigation of the Therac-25 Accidents”](https://escholarship.org/uc/item/5dr206s3):
-  timing-dependent failures, weak diagnostic records, removal of independent
-  hardware interlocks, and the danger of treating inability to reproduce a
-  report as evidence that the report is false.
 - The SEC's
   [Knight Capital order](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf):
   inconsistent deployment, dormant code, missing automated risk limits, and
