@@ -1,7 +1,7 @@
 # Sources for the reproducibility part
 
-Working source map for Chapters 1–3, beginning with
-[`text/chapters/01-reproducibility.md`](../text/chapters/01-reproducibility.md).
+Working source map for Chapters 2–4, beginning with
+[`text/chapters/02-reproducibility.md`](../text/chapters/02-reproducibility.md).
 
 The original combined draft was split so the foundational claim, control and
 replay mechanisms, and artifact/build identity can each carry a coherent
@@ -19,7 +19,7 @@ narrative.
 
 ## Foundational case study
 
-| Source | Contribution to Chapter 1 |
+| Source | Contribution to Chapter 2 |
 |---|---|
 | Nancy Leveson and Clark Turner, [“An Investigation of the Therac-25 Accidents”](https://escholarship.org/content/qt5dr206s3/qt5dr206s3_noSplash_4453efa62859a16d187fa5e66d414ac2.pdf) | Inability to reproduce accident reports was mistaken for evidence of impossibility; a timing-sensitive input sequence eventually made one failure repeatable; also establishes the limits of reproducibility without observability, independent interlocks, incident communication, and system safety work |
 
@@ -43,7 +43,7 @@ narrative.
 
 ## Running LLM-era case
 
-| Source | Contribution to Chapter 2 |
+| Source | Contribution to Chapter 3 |
 |---|---|
 | David Bau, [“The Teleport Contest”](https://mazesofmenace.ai/announcement/) | Exact C-to-JavaScript replay by seed and keystroke; comparison of RNG consumption and terminal screens; the `async`/`await` failure and the agent-created “sparse boundary frame” explanation |
 | [Teleport Coding Challenge](https://mazesofmenace.ai/) | Current contest definition, public and held-out session structure, per-step screen and PRNG parity, and the maintainability pressure introduced by a later target |

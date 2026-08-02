@@ -1,6 +1,6 @@
 # Sources for the observability part
 
-Source map for Chapters 4–8. Sources are grouped by the claim they support.
+Source map for Chapters 5–9. Sources are grouped by the claim they support.
 
 ## Foundations and terminology
 
@@ -10,9 +10,9 @@ Source map for Chapters 4–8. Sources are grouped by the claim they support.
 | David Bau, [“Hunting Zombies”](https://davidbau.com/archives/2026/07/16/hunting_zombies.html) | Two NetHack ports with matching screens but different hidden combat state; instrumentation of the C reference and JavaScript port; first-field divergence; held-out consequences |
 | Rob Ewaschuk, Google SRE, [“Monitoring Distributed Systems”](https://sre.google/sre-book/monitoring-distributed-systems/) | Black-box versus white-box monitoring, symptom versus cause, the four golden signals, signal-to-noise, resolution and aggregation, and the organizational cost of monitoring |
 
-## Chapter 4 case studies
+## Chapter 5 case studies
 
-| Source | Contribution to Chapter 4 |
+| Source | Contribution to Chapter 5 |
 |---|---|
 | Teleport session 0103 in [“Hunting Zombies”](https://davidbau.com/archives/2026/07/16/hunting_zombies.html) | The screen oracle accepts both a causal combat implementation and a scripted visible aftermath; hidden hit points and growth distinguish them at step 42 |
 | U.S. SEC, [Knight Capital order](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf) | Ninety-seven real-time messages existed before market open but were not designed or treated as alerts; the more important invariant—orders leaving the router versus parent orders entering and aggregate exposure—was not connected to an automatic stop |
@@ -21,15 +21,15 @@ Source map for Chapters 4–8. Sources are grouped by the claim they support.
 
 | Source | Likely use |
 |---|---|
-| Leslie Lamport, [“Time, Clocks, and the Ordering of Events in a Distributed System”](https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system/) | Chapter 6: causal order and logical clocks |
-| K. Mani Chandy and Leslie Lamport, [“Distributed Snapshots: Determining Global States of Distributed Systems”](https://lamport.azurewebsites.net/pubs/chandy.pdf) | Chapter 6: a consistent global state without a global clock or stopping the system |
-| Benjamin Sigelman et al., [“Dapper, a Large-Scale Distributed Systems Tracing Infrastructure”](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) | Chapter 6: propagation, trace/span identities, sampling, and organization-wide deployment |
-| OpenTelemetry, [specification](https://opentelemetry.io/docs/specs/otel/) and [semantic conventions](https://opentelemetry.io/docs/specs/semconv/) | Chapters 5 and 8: current event, metric, log, trace, context, naming, and compatibility practice |
-| Michael D. Ernst et al., [“The Daikon System for Dynamic Detection of Likely Invariants”](https://plse.cs.washington.edu/daikon/pubs/daikon-tool-scp2007.pdf) | Chapter 7: observed state traces as a source of candidate invariants, with the important limitation that inferred properties are likely rather than proved |
+| Leslie Lamport, [“Time, Clocks, and the Ordering of Events in a Distributed System”](https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system/) | Chapter 7: causal order and logical clocks |
+| K. Mani Chandy and Leslie Lamport, [“Distributed Snapshots: Determining Global States of Distributed Systems”](https://lamport.azurewebsites.net/pubs/chandy.pdf) | Chapter 7: a consistent global state without a global clock or stopping the system |
+| Benjamin Sigelman et al., [“Dapper, a Large-Scale Distributed Systems Tracing Infrastructure”](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) | Chapter 7: propagation, trace/span identities, sampling, and organization-wide deployment |
+| OpenTelemetry, [specification](https://opentelemetry.io/docs/specs/otel/) and [semantic conventions](https://opentelemetry.io/docs/specs/semconv/) | Chapters 6 and 9: current event, metric, log, trace, context, naming, and compatibility practice |
+| Michael D. Ernst et al., [“The Daikon System for Dynamic Detection of Likely Invariants”](https://plse.cs.washington.edu/daikon/pubs/daikon-tool-scp2007.pdf) | Chapter 8: observed state traces as a source of candidate invariants, with the important limitation that inferred properties are likely rather than proved |
 
-## Chapter 5: semantic events
+## Chapter 6: semantic events
 
-| Source | Contribution to Chapter 5 |
+| Source | Contribution to Chapter 6 |
 |---|---|
 | IETF, [RFC 5424: The Syslog Protocol](https://datatracker.ietf.org/doc/html/rfc5424) | Historical protocol-level attempt to separate a message header and structured data from free-form message text; version, timestamp, host, application, process, and message identity |
 | CNCF, [CloudEvents 1.0.2 specification](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md) | An event as a record expressing an occurrence and context; interoperable envelope with source, ID, type, specification version, subject, occurrence time, data content type, and schema identity |
@@ -38,9 +38,9 @@ Source map for Chapters 4–8. Sources are grouped by the claim they support.
 | Martin Fowler, [“The LMAX Architecture”](https://martinfowler.com/articles/lmax.html), based on a walkthrough by Martin Thompson and Dave Farley | Ambitious event-sourced case: a durable ordered input journal reconstructs in-memory state, supports replication and failover, and lets developers replay unexpected production behavior; also illustrates that domain events may be product state, not merely telemetry |
 | NIST, [SP 800-92: Guide to Computer Security Log Management](https://csrc.nist.gov/pubs/sp/800/92/final) | Organizational log-management concerns: infrastructure, retention, analysis, operational responsibilities, and security; useful as established guidance while noting its age |
 
-## Chapter 6: causality and consistent stories
+## Chapter 7: causality and consistent stories
 
-| Source | Contribution to Chapter 6 |
+| Source | Contribution to Chapter 7 |
 |---|---|
 | Leslie Lamport, [“Time, Clocks, and the Ordering of Events in a Distributed System”](https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system/), 1978 | The happened-before partial order, logical clocks, the difference between causal order and an imposed total order, and state-machine replication as an application of agreed order |
 | Colin J. Fidge, [“Timestamps in Message-Passing Systems That Preserve the Partial Ordering”](https://fileadmin.cs.lth.se/cs/Personal/Amr_Ergawy/dist-algos-papers/4.pdf), 1988 | Vector timestamps that preserve enough information to distinguish causal precedence from concurrency, and the cost of carrying one component per process |
@@ -49,17 +49,17 @@ Source map for Chapters 4–8. Sources are grouped by the claim they support.
 | W3C, [Trace Context Recommendation](https://www.w3.org/TR/trace-context/) | Current interoperable HTTP representation of trace identity, parent identity, flags, and vendor-specific trace state; processing, privacy, security, and sampling considerations |
 | OpenTelemetry, [Context propagation](https://opentelemetry.io/docs/concepts/context-propagation/) and [messaging spans](https://opentelemetry.io/docs/specs/semconv/messaging/messaging-spans/) | Current practice for carrying causal context across process and network boundaries; parent/child context, links for work influenced by more than one context, and special treatment required by asynchronous messaging |
 
-## Chapter 7: the first disagreement
+## Chapter 8: the first disagreement
 
-| Source | Contribution to Chapter 7 |
+| Source | Contribution to Chapter 8 |
 |---|---|
 | William M. McKeeman, [“Differential Testing for Software”](https://www.cs.swarthmore.edu/~bylvisa1/cs97/f13/Papers/DifferentialTestingForSoftware.pdf), *Digital Technical Journal* 10(1), 1998 | Mature differential-testing workflow for compilers: generate shared inputs, compare multiple implementations, classify crashes and output differences, reduce failures, and preserve useful cases; emphasizes that adoption is also a social problem |
 | David Bau, [“Hunting Zombies”](https://davidbau.com/archives/2026/07/16/hunting_zombies.html), 2026 | Teleport case: instrument reference C and ported JavaScript state at input boundaries, compare stable entity fields, report the first differing field and nearby C call site, and expose hidden combat divergence despite identical screens |
 | Michael D. Ernst et al., [“The Daikon System for Dynamic Detection of Likely Invariants”](https://plse.cs.washington.edu/daikon/pubs/daikon-tool-scp2007.pdf) and the [Daikon manual](https://plse.cs.washington.edu/daikon/download/doc/daikon.html) | Dynamic discovery of properties true over observed executions; useful candidate invariants for understanding and regression checks, with explicit overfitting, statistical, trace-volume, and coverage limitations |
 
-## Chapter 8: watching without changing
+## Chapter 9: watching without changing
 
-| Source | Contribution to Chapter 8 |
+| Source | Contribution to Chapter 9 |
 |---|---|
 | Jim Gray, [“Why Do Computers Stop and What Can Be Done About It?”](https://pages.cs.wisc.edu/~remzi/Classes/739/Papers/gray85-easy.pdf), Tandem Technical Report 85.7, 1985 | Classic Bohrbug/Heisenbug distinction and the observation that a bug catcher can perturb an intermittent fault enough to make it disappear |
 | Bryan Cantrill, Michael Shapiro, and Adam Leventhal, [“Dynamic Instrumentation of Production Systems”](https://www.usenix.org/legacy/event/usenix04/tech/general/cantrill.html), USENIX 2004 | DTrace case: production-safe dynamic probes, zero disabled-probe effect, predicates, in-kernel aggregation, speculative tracing, and safety constraints |

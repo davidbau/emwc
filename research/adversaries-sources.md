@@ -1,6 +1,6 @@
 # Adversaries research map
 
-## Chapter 24: Evidence the Builder Cannot See
+## Chapter 25: Evidence the Builder Cannot See
 
 - NASA, “IV&V Overview”: independence has technical, managerial, and financial
   dimensions. Independent practitioners choose what to analyze and test and
@@ -23,7 +23,7 @@
   Included as current supporting evidence, not as the historical foundation.
   <https://arxiv.org/abs/2511.16858>
 
-## Chapter 25: When the Score Becomes the Target
+## Chapter 26: When the Score Becomes the Target
 
 - Charles A. E. Goodhart, “Problems of Monetary Management: The U.K.
   Experience” (1975): original observation that a statistical regularity used

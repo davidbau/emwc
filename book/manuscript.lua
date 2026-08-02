@@ -1,14 +1,14 @@
 local stringify = pandoc.utils.stringify
 
 local parts = {
-  [1] = { "Reproducibility", "Making the Ground Stay Put" },
-  [4] = { "Observability", "Deciding What to See" },
-  [9] = { "Specification", "Languages for What Matters" },
-  [13] = { "Verification", "Making Wrong Artifacts Unacceptable" },
-  [17] = { "Testing", "Searching for Counterexamples" },
-  [24] = { "Adversaries", "Keeping the Evidence Honest" },
-  [26] = { "Change", "Moving Without Losing the System" },
-  [29] = { "Agency", "What Is Left for the Human" },
+  [2] = { "Reproducibility", "Making the Ground Stay Put" },
+  [5] = { "Observability", "Deciding What to See" },
+  [10] = { "Specification", "Languages for What Matters" },
+  [14] = { "Verification", "Making Wrong Artifacts Unacceptable" },
+  [18] = { "Testing", "Searching for Counterexamples" },
+  [25] = { "Adversaries", "Keeping the Evidence Honest" },
+  [27] = { "Change", "Moving Without Losing the System" },
+  [30] = { "Agency", "What Is Left for the Human" },
 }
 
 local function latex(s)
@@ -53,8 +53,8 @@ function Header(header)
     number = tonumber(number)
     header.content = pandoc.Inlines({ pandoc.Str(title) })
     local result = {}
-    if number == 0 then
-      table.insert(result, latex("\\mainmatter\n\\setcounter{chapter}{-1}"))
+    if number == 1 then
+      table.insert(result, latex("\\mainmatter"))
     end
     if parts[number] then
       table.insert(result, part_block(parts[number]))

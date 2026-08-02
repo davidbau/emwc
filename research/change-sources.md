@@ -1,6 +1,6 @@
 # Change research map
 
-## Chapter 26: Small Steps and Hard Gates
+## Chapter 27: Small Steps and Hard Gates
 
 - Martin Fowler, “Continuous Integration” and the original 2000 version:
   frequent integration into a shared mainline, with every integration verified
@@ -25,7 +25,7 @@
   a loss over $460 million in 45 minutes.
   <https://www.sec.gov/litigation/admin/2013/34-70694.pdf>
 
-## Chapter 27: Structure for Checkability
+## Chapter 28: Structure for Checkability
 
 - D. L. Parnas, “On the Criteria To Be Used in Decomposing Systems into
   Modules” (CACM, 1972): compare decomposition by processing steps with
@@ -50,7 +50,7 @@
   power and limits of the simulation boundary.
   <https://doi.org/10.1145/3448016.3457559>
 
-## Chapter 28: Changing the Theory
+## Chapter 29: Changing the Theory
 
 - Meir M. Lehman, “Programs, Life Cycles, and Laws of Software Evolution”
   (Proceedings of the IEEE, 1980): distinguishes programs embedded in and

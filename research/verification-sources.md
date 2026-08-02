@@ -3,7 +3,7 @@
 Sources and claims for Part IV. This file records the evidence behind the
 chapter notes; it is not intended to be a finished bibliography.
 
-## Chapter 13: Static Checking
+## Chapter 14: Static Checking
 
 - Stephen C. Johnson, *Lint, a C Program Checker* (Bell Laboratories, 1978):
   the original tool checked types more strictly than contemporary C compilers,
@@ -30,7 +30,7 @@ chapter notes; it is not intended to be a finished bibliography.
   fixes. Useful as the accessible implementation example for students.
   <https://eslint.org/docs/latest/extend/custom-rules>
 
-## Chapter 14: Types, Effects, and Ownership
+## Chapter 15: Types, Effects, and Ownership
 
 - Robin Milner, “A Theory of Type Polymorphism in Programming” (JCSS, 1978):
   formal type discipline, compile-time Algorithm W, and the soundness claim
@@ -68,7 +68,7 @@ chapter notes; it is not intended to be a finished bibliography.
   that the language shift is not the only changing variable.
   <https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html>
 
-## Chapter 15: Rules That Cross the Codebase
+## Chapter 16: Rules That Cross the Codebase
 
 - Patrick Cousot and Radhia Cousot, “Abstract Interpretation: A Unified Lattice
   Model for Static Analysis of Programs by Construction or Approximation of
@@ -101,7 +101,7 @@ chapter notes; it is not intended to be a finished bibliography.
   of ten tools is useful evidence against treating import rules as trivial.
   <https://doi.org/10.1002/spe.2421>
 
-## Chapter 16: Contracts, Models, and Proof
+## Chapter 17: Contracts, Models, and Proof
 
 - C. A. R. Hoare, “An Axiomatic Basis for Computer Programming” (CACM,
   1969): axioms and inference rules for proving program properties; origin of

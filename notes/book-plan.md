@@ -65,7 +65,7 @@ The tool is unpredictable. The artifact must not be.
 
 Corollary, and the name for the central failure: **when you lose reproducibility you are doing
 machine learning by hand.** Guess, check, keep what scored better, with no gradient, no held-out
-set, and no reason to believe it converges. Chapter 26's guess-and-check is not a bad habit; it
+set, and no reason to believe it converges. Chapter 27's guess-and-check is not a bad habit; it
 is what you fall back into whenever the ground stops being solid.
 
 **The chain.** Reproducibility makes a comparison possible. Observability decides what is worth
@@ -132,7 +132,7 @@ Book order. Plain language, no jargon — enforced.
 *Needs rework for the revised thesis.* The story's punchline moves from "the screen is not the
 state" to "you could only find where they diverged because the run repeated." The RNG-call
 tracking that made bit-exact parity achievable stops being a technical footnote and becomes the
-reason the story has an ending. Chapter 4 is new and load-bearing: it is where reproducibility
+reason the story has an ending. Chapter 5 is new and load-bearing: it is where reproducibility
 stops being hygiene and becomes the thesis.
 
 ### Part 1: Making the Program Repeat Itself *(Reproducibility)*
@@ -147,7 +147,7 @@ stops being hygiene and becomes the thesis.
 
 *If it doesn't repeat, nothing else in this book works.*
 
-*Draft status:* `text/chapters/01-reproducibility.md` currently combines the
+*Draft status:* `text/chapters/02-reproducibility.md` currently combines the
 conceptual argument in item 5 with the operational material in item 6. It can
 remain one substantial chapter or be split after the surrounding chapters are
 drafted.
@@ -222,9 +222,9 @@ hearing "the easy stuff is optional." The appendix resolves it.
 
 ## New material
 
-### Chapter 0 / Appendix: What a coding agent is
+### Chapter 1 / Appendix: What a coding agent is
 
-Drafted in `text/chapters/00-what-is-an-llm-agent.md`, grounded in a comparative source analysis of
+Drafted in `text/chapters/01-what-is-an-llm-agent.md`, grounded in a comparative source analysis of
 Codex, Gemini CLI, and OpenCode rather than a single historical Claude Code artifact. Goal:
 students should know what is actually in the loop before they're asked to engineer around it.
 Content:

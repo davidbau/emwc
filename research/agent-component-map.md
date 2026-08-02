@@ -1,7 +1,7 @@
 # Coding-agent component map
 
 This is the architectural analysis behind
-[`text/chapters/00-what-is-an-llm-agent.md`](../text/chapters/00-what-is-an-llm-agent.md).
+[`text/chapters/01-what-is-an-llm-agent.md`](../text/chapters/01-what-is-an-llm-agent.md).
 It compares three implementations to identify stable component boundaries,
 not to rank products.
 

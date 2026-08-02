@@ -1,6 +1,6 @@
 # Testing research map
 
-## Chapter 17: The Oracle
+## Chapter 18: The Oracle
 
 - Elaine Weyuker, “On Testing Non-Testable Programs” (The Computer Journal,
   1982): challenges the routine assumption that a tester can know whether an
@@ -22,7 +22,7 @@
   multiple executions when the exact answer to one execution is unavailable.
   <https://doi.org/10.1145/3143561>
 
-## Chapter 18: Coverage and the Quality of a Test
+## Chapter 19: Coverage and the Quality of a Test
 
 - Marko Ivanković, Goran Petrović, René Just, and Gordon Fraser, “Code Coverage
   at Google” (ESEC/FSE 2019): coverage computed for roughly one billion lines
@@ -45,7 +45,7 @@
   equivalent-mutant and cost problems.
   <https://doi.org/10.1109/TSE.2010.62>
 
-## Chapter 19: Generators, Fuzzers, and Solvers
+## Chapter 20: Generators, Fuzzers, and Solvers
 
 - Koen Claessen and John Hughes, “QuickCheck: A Lightweight Tool for Random
   Testing of Haskell Programs” (ICFP 2000): executable properties, composable
@@ -68,7 +68,7 @@
   over three years.
   <https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf>
 
-## Chapter 20: Simulated Worlds
+## Chapter 21: Simulated Worlds
 
 - FoundationDB, “Simulation and Testing,” plus Zhou et al., “FoundationDB: A
   Distributed Unbundled Transactional Key Value Store” (SIGMOD 2021): the
@@ -90,7 +90,7 @@
   <https://jepsen.io/>
   <https://jepsen.io/analyses/ethics>
 
-## Chapter 21: Replaying and Expanding Real Use
+## Chapter 22: Replaying and Expanding Real Use
 
 - David Bau, “The Teleport Contest” and the contest specification: deterministic
   sessions capture seed and keystrokes from reference NetHack, then compare
@@ -110,7 +110,7 @@
   mocking points.
   <https://conf.researchr.org/details/icse-2022/icse-2022-seip---software-engineering-in-practice/7/Record-and-Replay-of-Online-Traffic-for-Microservices-with-Automatic-Mocking-Point-Id>
 
-## Chapter 22: Measuring Time and Space
+## Chapter 23: Measuring Time and Space
 
 - Tomas Kalibera and Richard Jones, “Rigorous Benchmarking in Reasonable Time”
   (ISMM 2013): hierarchical sources of variation, pilot measurements,
@@ -132,7 +132,7 @@
   fleet-scale evidence.
   <https://research.google/pubs/google-wide-profiling-a-continuous-profiling-infrastructure-for-data-centers/>
 
-## Chapter 23: Agents That Test
+## Chapter 24: Agents That Test
 
 - Mark Utting, Alexander Pretschner, and Bruno Legeard, “A Taxonomy of
   Model-Based Testing Approaches” (STVR, 2012; technical report 2006):

@@ -1,20 +1,20 @@
 # Sources for the specification and agency parts
 
-Source map for Chapters 9–12 and 29–31. The earlier combined working text is
+Source map for Chapters 10–13 and 30–32. The earlier combined working text is
 preserved in
 [`text/drafts/agency-combined.md`](../text/drafts/agency-combined.md).
 
-## Chapter 9: programming as theory building
+## Chapter 10: programming as theory building
 
-| Source | Contribution to Chapter 9 |
+| Source | Contribution to Chapter 10 |
 |---|---|
 | Peter Naur, [“Programming as Theory Building”](https://gwern.net/doc/cs/algorithm/1985-naur.pdf), 1985 | Programming as knowledge held by programmers rather than text production; the programmer's theory maps the world to the program, justifies design choices, and supports intelligent modification; compiler-transfer and industrial-system cases show what documentation fails to carry |
 | David Bau, [“The Art of Wanting”](https://davidbau.com/archives/2026/01/14/the_art_of_wanting.html), 2026 | The loop of understanding implications, specifying a choice, recognizing the result, revising, and accepting responsibility; a modern account of the human work that remains when production is automated |
 | Harold Abelson and Gerald Jay Sussman, [SICP preface](https://lfe.gitbooks.io/sicp/content/fm/preface-1.html) | Programs as carefully composed expressions of procedural ideas and computation as a medium for managing intellectual complexity |
 
-## Chapter 10: languages for what matters
+## Chapter 11: languages for what matters
 
-| Source | Contribution to Chapter 10 |
+| Source | Contribution to Chapter 11 |
 |---|---|
 | E. F. Codd, [“A Relational Model of Data for Large Shared Data Banks”](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks), 1970 | Relations and a data sublanguage as a logical surface independent of internal storage; constraints, consistency, and representation independence as leverage |
 | Object Management Group, [UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/) | A broad standardized family of structural and behavioral notations; useful when a selected diagram answers a question, but not an automatic specification or maintained code connection |
@@ -22,18 +22,18 @@ preserved in
 | HL7, [FHIR R5 `StructureDefinition`](https://hl7.org/fhir/R5/structuredefinition.html) | Ambitious machine-readable domain modeling: resources and data types, extensions, constraints, profiles, version and publishing metadata, validation, and code-generation affordances |
 | Cedar, [language reference](https://docs.cedarpolicy.com/) | Narrow human-readable authorization language separating policy from application implementation; principals, actions, resources, context, schema validation, and analyzability |
 
-## Chapter 11: state machines and protocols
+## Chapter 12: state machines and protocols
 
-| Source | Contribution to Chapter 11 |
+| Source | Contribution to Chapter 12 |
 |---|---|
 | David Harel, [“Statecharts: A Visual Formalism for Complex Systems”](https://www.state-machine.com/doc/Harel87.pdf), 1987 | Hierarchy, concurrency, and communication as extensions that make state-machine descriptions of complex reactive systems more compact and compositional |
 | Bowen Alpern and Fred B. Schneider, [“Defining Liveness”](https://ecommons.cornell.edu/items/2ed32f4f-cc5c-413b-ba16-5498641f1939), 1985 | Formal distinction between safety properties, refutable by a finite bad prefix, and liveness properties, which require that something good eventually happen; every trace property decomposes into the two |
 | IETF, [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html), 2022 | Mature protocol specified through connection states, state transitions, sequence and acknowledgment variables, retransmission, half-open and half-closed cases, simultaneous close, and normative requirements |
 | Chris Newcombe et al., [“Use of Formal Methods at Amazon Web Services”](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf), 2014 | Precise few-hundred-line TLA+/PlusCal models of large concurrent fault-tolerant systems; TLC exploration found serious design errors missed by reviews and testing, including a 35-step failure trace |
 
-## Chapter 12: specifications that run
+## Chapter 13: specifications that run
 
-| Source | Contribution to Chapter 12 |
+| Source | Contribution to Chapter 13 |
 |---|---|
 | TC39, [ECMAScript specification](https://tc39.es/ecma262/) and [Test262](https://github.com/tc39/test262) | Algorithmic specification plus a separately maintained cross-engine conformance suite; tests aim at observable specified behavior, remain explicitly incomplete, and are required for mature new proposals |
 | WHATWG, [HTML Living Standard](https://html.spec.whatwg.org/), and [Web Platform Tests](https://web-platform-tests.org/) | Living prose/algorithm standard connected to a shared suite run across independent browsers; specification, tests, and implementations expose and correct disagreements over time |
@@ -78,9 +78,9 @@ preserved in
 - Cedar as a full student lab if it is only a short exhibit in the chapter.
 - Parnas's A-7E requirements work and tabular specifications.
 
-## Chapter 29: Understanding Without Reading Everything
+## Chapter 30: Understanding Without Reading Everything
 
-| Source | Contribution to Chapter 29 |
+| Source | Contribution to Chapter 30 |
 |---|---|
 | Peter Pirolli and Stuart Card, [“The Sensemaking Process and Leverage Points for Analyst Technology”](https://docslib.org/doc/10465622/the-sensemaking-process-and-leverage-points-for-analyst-technology-as-identified-through-cognitive-task-analysis), 2005 | Separates a foraging loop that searches, filters, reads, and extracts evidence from a sensemaking loop that develops representations and hypotheses; useful model for investigation rather than repository summarization |
 | Jonathan Sillito, Gail Murphy, and Kris De Volder, [“Questions Programmers Ask During Software Evolution Tasks”](https://citeseerx.ist.psu.edu/document?doi=3dda5d9a5e4eb27760e8a4a381a1057ce0ba7d65&repid=rep1&type=pdf), 2006 | Empirical catalog of 44 question types, organized from finding initial focus through understanding dependencies and total impact; supports question-led navigation |
@@ -88,9 +88,9 @@ preserved in
 | Simon Marlow, [“Indexing Code at Scale with Glean”](https://engineering.fb.com/2024/12/19/developer-tools/glean-open-source-code-indexing/), 2024 | Meta's open fact store and query system for cross-language definitions, references, types, call relationships, navigation, documentation, semantic change summaries, and incident-to-change links; understanding infrastructure at monorepo scale |
 | David Bau, [“The Teleport Contest”](https://mazesofmenace.ai/announcement/), 2026 | Session viewer aligns C and JavaScript RNG profiles, screen differences, keystrokes, and board state on one timeline; example of converting a narrow human investigation into instrumentation usable across hundreds of thousands of generated lines |
 
-## Chapter 30: Recognizing What You Built
+## Chapter 31: Recognizing What You Built
 
-| Source | Contribution to Chapter 30 |
+| Source | Contribution to Chapter 31 |
 |---|---|
 | David Bau, [“The Art of Wanting”](https://davidbau.com/archives/2026/01/14/the_art_of_wanting.html), 2026 | Understand implications, specify the choice, recognize the result, and repeat; recognition and responsibility become more important as automated production outruns up-front comprehension |
 | Michael Jackson, [“The World and the Machine”](https://doi.org/10.1145/225014.225041), 1995, and Pamela Zave and Michael Jackson, [“Four Dark Corners of Requirements Engineering”](https://doi.org/10.1145/237432.237434), 1997 | Requirements concern desired relationships in the environment; machine specifications concern behavior at the shared interface. A machine can conform internally while failing its worldly purpose. |
@@ -99,9 +99,9 @@ preserved in
 | Nancy Leveson and Clark Turner, [“An Investigation of the Therac-25 Accidents”](https://www.cs.columbia.edu/~junfeng/08fa-e6998/sched/readings/therac25.pdf), 1993 | Six overdose accidents; cryptic and frequent malfunction displays, operator reports, disabled print records, inability to reproduce, organizational disbelief, and eventual reproduction with an experienced operator show catastrophic failure of recognition as well as design |
 | Vicent Martí, [“Move Fast and Fix Things”](https://github.blog/engineering/move-fast/), 2016 | GitHub Scientist shadowed old and new Git implementations on production inputs, returned the control result, and compared outcome and performance over tens of millions of cases before cutover; positive case of engineering a recognition loop |
 
-## Chapter 31: Responsibility
+## Chapter 32: Responsibility
 
-| Source | Contribution to Chapter 31 |
+| Source | Contribution to Chapter 32 |
 |---|---|
 | ACM/IEEE-CS, [Software Engineering Code of Ethics and Professional Practice](https://www.computer.org/education/code-of-ethics) | Places public interest first and treats product quality, independent judgment, management practice, review, testing, disclosure, and realistic estimates as professional obligations distributed across engineers and leaders |
 | ACM, [Code of Ethics and Professional Conduct](https://www.acm.org/code-of-ethics) (2018) | Requires thorough and objective evaluation of systems and impacts, including possible risks; major risks must be reported, and systems with unpredictable future risks require repeated reassessment or should not be deployed |

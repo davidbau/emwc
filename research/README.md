@@ -11,14 +11,14 @@ so claims remain reproducible as those repositories change.
 - [`introduction-fact-check.md`](introduction-fact-check.md) separates sourced
   history from personal recollections used in the introduction.
 - [`reproducibility-sources.md`](reproducibility-sources.md) covers Chapters
-  1–3.
-- [`observability-sources.md`](observability-sources.md) covers Chapters 4–8.
+  2–4.
+- [`observability-sources.md`](observability-sources.md) covers Chapters 5–9.
 - [`agency-sources.md`](agency-sources.md) covers specification and agency,
-  Chapters 9–12 and 29–31.
-- [`verification-sources.md`](verification-sources.md) covers Chapters 13–16.
-- [`testing-sources.md`](testing-sources.md) covers Chapters 17–23.
-- [`adversaries-sources.md`](adversaries-sources.md) covers Chapters 24–25.
-- [`change-sources.md`](change-sources.md) covers Chapters 26–28.
+  Chapters 10–13 and 30–32.
+- [`verification-sources.md`](verification-sources.md) covers Chapters 14–17.
+- [`testing-sources.md`](testing-sources.md) covers Chapters 18–24.
+- [`adversaries-sources.md`](adversaries-sources.md) covers Chapters 25–26.
+- [`change-sources.md`](change-sources.md) covers Chapters 27–29.
 - [`project-setup-sources.md`](project-setup-sources.md) covers the practical
   appendix.
 

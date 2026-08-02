@@ -245,7 +245,7 @@ Containment:
   How is the change limited, monitored, and reversed?
 ```
 
-This is the small release warrant from Chapter 31. For a local refactor, each
+This is the small release warrant from Chapter 32. For a local refactor, each
 answer may be one line. Consequential changes require stronger evidence, not
 more adjectives.
 
