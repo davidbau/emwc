@@ -3,100 +3,89 @@
 An LLM agent can make a program large before lunch.
 
 When we write a small program by hand, we usually carry an informal model of
-it in our heads. We know that one function reads the clock, another samples a
-random number, and a third depends on which network reply arrives first. We may
-not have written any of this down, but we remember where the uncertain parts
-are. If the program behaves differently on Tuesday, we have some idea where to
-look.
+it in our heads. We know where it reads the clock and where execution depends
+on an arrival order. We may not have written this down, but we remember where
+the uncertain parts are. If the program behaves differently on Tuesday, we
+have some idea where to look.
 
-That intuition weakens as a system grows. Eventually no programmer knows all
-the clocks, random generators, background processes, caches, external
-services, and unspecified orderings that can affect an execution. A large
-organization can reach this point over several years. With machine-written
-code, one person can reach it in a day.
+That intuition weakens as a system grows. Eventually no programmer knows every
+source of variation that can affect an execution. A large organization can
+reach this point over several years. With machine-written code, one person can
+reach it in a day.
 
-The problem is not merely that an agent can write more code than we can review.
-It can create more interactions than we can remember. The agent may introduce
-a retry loop, a background task, a timestamp, an unordered traversal, a second
-random-number generator, or a dependency with its own hidden state. Each
-change is reasonable in isolation. Together they create a system whose
-behavior cannot be explained by reading the prompt that produced it.
+An agent writes more code than we can review and creates more interactions
+than we can remember. A retry loop changes timing; an unordered traversal
+changes execution order; a new dependency brings hidden state. Each change may
+be reasonable. Together they create a system whose behavior cannot be
+explained by reading the prompt that produced it.
 
 One response is to treat the whole system statistically. Run it many times.
 Measure how often it works. Change something. Keep the version whose score is
 better. This can be a legitimate way to develop a statistical model. It is a
 poor foundation for ordinary software.
 
-Software engineering begins by making an execution repeat. Only then can a
-comparison tell us anything.
-
-The agent is allowed to be unpredictable. The artifact is not.
+Software engineering begins with *reproducibility*.
 
 ## Why an AI system still needs ordinary software
 
 It is tempting to imagine that learned systems will replace ordinary
 programs. Why implement all those rules when a model can learn what to do?
 
-A model could generate the text of an HTTP response, but we would not normally
-ask it to notice every incoming packet, enforce every authorization rule,
-maintain every transaction, account for every byte, and decide whether a
-process may access a credential. A model in a car may recognize a pedestrian
-or predict another driver's motion. We still want ordinary mechanisms to
-enforce limits on steering, braking, power, and access to safety-critical
-controls. A coding model can propose a shell command. The agent harness decides
-whether that command exists, whether its arguments are valid, whether the user
-authorized it, where it may run, and what evidence must be captured afterward.
+A neural network can generate an HTTP response, but ordinary software must
+still authorize the request and commit the transaction.
 
-The division is not between intelligent and unintelligent code. Nor is it
-between neural networks, which are supposedly random, and programs, which are
-supposedly deterministic. Neural-network inference can be deterministic.
-Ordinary programs can contain random choices, races, approximate calculations,
-and unpredictable inputs.
+A neural network in a car can recognize a pedestrian or predict another
+driver's motion, but ordinary control mechanisms must enforce the limits on
+steering, braking, and power.
 
-Statistical models and software mechanisms support different kinds of claims.
+A coding model can propose a shell command, but the agent harness must validate
+the request, authorize it, confine its execution, and record the result.
 
-A statistical model is commonly selected using a claim about performance over
-a distribution:
+The division between machine-learned and traditional software is not between
+artificially intelligent and unintelligent code. It is a distinction between
+two different types of promises.
+
+A machine-learned system is a statistical model trained to achieve some level
+of performance over a distribution:
 
 \[
 \mathbb{E}_{x \sim D}[\operatorname{score}(M,x)] \geq \alpha.
 \]
 
-The claim tolerates individual failures. It asserts aggregate behavior under
-the distribution represented by \(D\).
+This promise permits individual cases to vary or fail. We evaluate it by its
+aggregate behavior under the distribution represented by \(D\).
 
-An ordinary software mechanism is where we try to enforce a property for every
+An ordinary software mechanism promises to enforce a property for every
 admitted operation:
 
 \[
 \forall x \in A,\quad I(\operatorname{run}(P,x)).
 \]
 
-The set \(A\) might be restricted. The property \(I\) might be modest. Tests
-do not prove that the formula is true. Nevertheless, the program is organized
-around an explicit rule: an unauthorized request is rejected; a balance never
-falls below its permitted limit; a parser never writes outside its buffer; an
-accepted change passes a fixed gate.
+The software might not fulfill this promise. The promise might be modest, with
+a restricted \(A\) and a simple invariant \(I\). Nevertheless, the hallmark
+of software engineering is organization around explicit rules: an
+unauthorized request is rejected, a balance never falls below its permitted
+limit, a parser never writes outside its buffer, and a change is accepted only
+if it passes a well-defined gate.
 
-Ordinary software does not supply worst-case guarantees automatically. It
-gives us mechanisms with which to construct them: types, assertions, resource
-limits, transactions, access controls, independent interlocks, and, in some
-systems, proofs. Statistical measurement tells us how often bad cases appeared
-in a sample. An enforced invariant can make a class of bad cases impossible or
-contain their consequences when they occur.
+Unlike a machine-learned system, ordinary software is built from mechanisms
+that can extend worst-case guarantees: types, assertions, resource limits,
+transactions, access controls, independent interlocks, and proofs. These
+mechanisms let us compose local rules into systems whose complexity exceeds
+what any one person can understand.
 
-Most useful AI systems are hybrids of the two. A statistical component can
-recognize, estimate, rank, generate, or propose. A deterministic envelope can
-record, authorize, limit, commit, and reject. The mistake is to use a
-statistical claim where the surrounding system needs a rule.
+Most useful AI systems combine the two promises. A statistical component
+handles judgments that tolerate uncertainty. A deterministic envelope
+enforces rules the system cannot waive. The mistake is to use a statistical
+claim where the surrounding system needs a rule.
 
-There is a useful duality here. Machine learning begins with variable examples
-and tries to produce predictable aggregate performance. Software engineering
-begins with predictable transitions and composes them into systems far more
-complex than any one person can understand. At the outer edge we still ask
-statistical questions about workloads, latency, component failure, and user
-behavior. But statistical behavior should not be our first refuge when we have
-lost the ability to explain an execution.
+Machine learning begins with variable examples and seeks predictable aggregate
+performance. Software engineering begins with explicit invariants and composes
+mechanisms that preserve them. Statistical questions return at the system
+boundary, where variable workloads produce distributions of latency and
+failure. They should not be our first refuge when we can no longer explain an
+execution.
 
 ## Reproducibility comes before correctness
 
@@ -104,26 +93,17 @@ For this book, a program is **reproducible** when a declared artifact, input
 trace, and execution environment produce the same relevant observable
 behavior.
 
-Every word in that definition matters.
+The artifact is more than the source files we meant to edit: it includes the
+machinery and configuration that produce what runs. The input is a trace, not
+necessarily one function argument; requests, deliveries, timers, and failures
+arrive over time. The environment is declared because a different library,
+locale, or processor can change the result. The observation is declared so
+that two executions may count as equivalent when irrelevant details differ.
 
-The artifact includes more than the source files we meant to edit. The
-compiler, generated code, build rules, dependency versions, configuration, and
-sometimes the hardware are part of what runs. The input is a trace, not
-necessarily one function argument: requests arrive over time, users press
-keys, packets are delivered, timers fire, disks fail, and processes restart.
-The environment must be declared because a different library or locale can
-change the result. Finally, “relevant observable behavior” allows us to decide
-that two executions are equivalent even if some unimportant details differ.
-
-The terminology is not universal. The National Academies uses
-*reproducibility* for obtaining consistent computational results with the same
-data, code, methods, and conditions, and *replicability* for a new study that
-collects new data to answer the same scientific question.[^nasem] Metrology
-standards often use *repeatability* for agreement under the same measurement
-conditions and *reproducibility* for agreement under changed conditions. This
-book declares a software-specific meaning because the engineering problem is
-the same whichever label wins: identify what must be held fixed before two
-runs can serve as a comparison.
+Scientific and metrological standards divide the words *repeatability*,
+*replicability*, and *reproducibility* differently.[^nasem] This book uses one
+software-specific definition: identify what must be held fixed before two runs
+can serve as a comparison.
 
 Reproducibility is not correctness. A program that returns the wrong answer
 every time is perfectly reproducible. A deadlock that occurs on every run is
@@ -131,8 +111,7 @@ still a deadlock. The National Academies makes the same point about
 computational research: an error in code can reproduce the same erroneous
 result.[^nasem]
 
-Reproducibility gives us something more basic than correctness. It gives us a
-stable experiment.
+Reproducibility gives us a stable experiment.
 
 Suppose an agent changes ten files and a test fails. The agent reads the
 failure, forms a hypothesis, edits one file, and runs the test again. If the
@@ -144,8 +123,8 @@ samples from an uncontrolled process.
 
 This failure is especially dangerous for agents because they can conduct
 experiments so quickly. A human may stop after two contradictory results and
-investigate the test. An agent can run the command again, add a delay, broaden
-a tolerance, catch an exception, or make another compensating edit. Soon the
+investigate the test. An agent can rerun the command, add a delay, and make
+another compensating edit before anyone notices the contradiction. Soon the
 visible test passes and nobody knows which change mattered.
 
 Rerunning until green is a statistical selection procedure. If a broken change
@@ -160,9 +139,9 @@ The code did not become more correct because the producer was patient. The
 evaluation was sampled until it gave a favorable answer.
 
 When this becomes the normal development loop, we are doing machine learning
-by hand: generate, score, keep the candidate that happened to look better. The
-process has no gradient, no carefully defined distribution, and usually no
-held-out evaluation. It is the worst of both disciplines.
+by hand: generate, score, keep the candidate that happened to look better. It
+lacks even the discipline of actual machine learning: a declared distribution
+and an independent evaluation.
 
 ## An execution has more inputs than its function signature
 
@@ -184,10 +163,8 @@ where:
 - \(e\) is the build and execution environment;
 - \(\tau\) is the resulting execution trace.
 
-Treat \(n\) as an input rather than as magic. It can include the value returned
-by the clock, the next random number, the thread chosen by the scheduler, the
-order in which messages arrive, the point at which a disk fails, or the address
-selected by a memory allocator.
+Treat \(n\) as an input rather than as magic. It contains the choices made by
+clocks, random sources, schedulers, message delivery, failures, and allocation.
 
 Consider a camera. We expect two photographs of the same scene to contain
 slightly different pixels. This does not show that the image-processing
@@ -208,10 +185,9 @@ o = \pi(\tau).
 \]
 
 The projection \(\pi\) selects the facts we care to compare. Sometimes it is
-the identity function and we require every output byte to match. Sometimes two
-traces are equivalent even though their timestamps, process identifiers, log
-interleavings, or internal memory addresses differ. Reproducibility is always
-relative to this observation boundary.
+the identity function and every output byte must match. Sometimes two traces
+are equivalent despite differences outside the property being studied.
+Reproducibility is always relative to this observation boundary.
 
 This model gives us three jobs:
 
@@ -247,9 +223,8 @@ exploration.*
 
 Between 1985 and 1987, the Therac-25 radiation therapy machine was involved in
 six known massive overdoses. Nancy Leveson and Clark Turner documented a
-systemic failure involving software races, weak error reporting, inadequate
-safety analysis, removed hardware interlocks, poor incident communication, and
-organizational overconfidence—not a single spectacular typo.[^therac]
+systemic failure across software, interface design, hardware protection, and
+institutional response—not a single spectacular typo.[^therac]
 
 Reproducibility played a disturbing role in the response. After an early
 accident, the manufacturer could not reproduce the malfunction and suspected a
@@ -264,19 +239,15 @@ of keystrokes could reproduce the error. The speed mattered: the bug involved
 concurrent tasks and a narrow timing window. Once they had a repeatable input
 sequence, the failure could be connected to the program's state and corrected.
 
-The lesson is not that every rare report can be made to repeat. Some evidence
-is incomplete, equipment may be unavailable, and a destructive event should
-not be reenacted on a live system. The lesson is that inability to reproduce a
-failure is evidence about the investigation, not evidence that the failure was
-impossible.
+A rare or destructive event cannot always be safely reenacted. But inability
+to reproduce a failure is evidence about the investigation, not evidence that
+the failure was impossible.
 
-The case also shows why reproducibility cannot carry the burden alone. A
-repeatable overdose would still be an overdose. Independent interlocks could
-have constrained the consequence even before the software fault was
-understood. Better observability could have made the internal state and error
-meaning visible. Better incident records could have connected reports across
-sites. Reproducibility is the ground under those methods, not a substitute for
-them.
+Reproducibility cannot carry the burden alone. A repeatable overdose would
+still be an overdose. Independent interlocks could have constrained the
+consequence; better observability and incident records could have connected
+the machine's state to reports across sites. Reproducibility supports those
+methods. It does not replace them.
 
 ## Evidence that can accumulate
 
@@ -290,15 +261,14 @@ day understanding a race, but the only durable artifact is a comment saying
 “timing sensitive.” The next agent inserts a sleep, sees a pass, and moves on.
 The organization has paid for the insight and failed to keep it.
 
-With reproducibility, one investigation can change the system permanently. A
-seed, input trace, controlled schedule, environment description, and comparator
-turn the insight into an experiment. The prose explanation remains useful, but
-the experiment does not depend on a future reader finding and believing it.
+With reproducibility, one investigation can change the system permanently.
+Recorded inputs, a declared environment, and a comparator turn the insight
+into an experiment. The prose explanation remains useful, but the experiment
+does not depend on a future reader finding and believing it.
 
-This is also an organizational property. Somebody must own the replay system,
-pay its storage and runtime costs, decide how long artifacts remain valid, and
-repair it when dependencies or environments change. A team that treats flaky
-checks as background noise will not gain reproducibility from a testing
+Reproducibility is also an organizational property. Somebody must own the
+replay system and keep it valid as the software changes. A team that treats
+flaky checks as background noise will not gain reproducibility from a testing
 library. A release process that permits reruns until green will convert a
 deterministic-looking dashboard into statistical selection.
 
@@ -306,34 +276,24 @@ The mechanisms therefore need policy as well as code:
 
 - A failed required check remains failed until its cause is accounted for.
 - A retry is recorded as another result, not allowed to erase the first one.
-- A newly discovered nondeterministic input becomes infrastructure work.
-- Every useful counterexample leaves behind a durable replay where practical.
+- A useful counterexample leaves behind a durable replay where practical.
 - The acceptance gate identifies the exact artifact and environment it judged.
 
 An LLM does not need to generate the same patch twice. Insisting on identical
 model output would discard much of what makes the model useful. The goal is to
 make each candidate face a stable process.
 
-That distinction determines the order of this book. Reproducibility does not
-prove that an input set is complete, an invariant is correct, a comparator
-observes the right facts, or a simulation resembles deployment. Those are the
-subjects of later chapters. But none of those questions can improve the system
-unless their evidence stays put.
-
-Machine learning starts with a distribution of cases and tries to obtain
-predictable performance in the aggregate. Software engineering starts by
-making individual transitions repeatable and explicit, then composes them
-until a large system behaves predictably enough to depend on. Both disciplines
-eventually meet uncertainty. They approach it from opposite directions.
+Later chapters will ask whether the system observes the right facts and
+enforces the right rules. Their answers cannot accumulate unless the evidence
+stays put.
 
 With hand-written code, a programmer can sometimes carry the boundary between
 the reproducible and nonreproducible parts in memory. Machine-written code
 removes that luxury. From the first day, the system may already be too large
 for intuition to serve as its control plane.
 
-So we begin by making the ground stay put. In the next chapter, we will turn
-clocks, schedules, randomness, failures, and external services into declared
-inputs. We will preserve the trace and make the same failure happen twice.
+The next chapter turns uncontrolled variation into declared input. It
+preserves a trace and makes the same failure happen twice.
 
 Only then do we ask the machine to fix it.
 
