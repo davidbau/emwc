@@ -201,7 +201,7 @@ drafted.
 38. Notes that stay true because something checks them
 39. Knowing when you have lost the thread, and starting over with what you learned
 
-*Draft status:* `text/chapters/02-agency.md` currently combines the philosophical argument about
+*Draft status:* `text/drafts/agency-combined.md` currently combines the philosophical argument about
 understanding, specification, recognition, and responsibility with the technical chapter on
 schemas, models, policies, and domain-specific languages. It may remain the anchor chapter for
 this part or split into **Agency** and **Languages for What Matters**.

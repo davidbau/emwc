@@ -1,7 +1,7 @@
 # Sources for the agency chapter
 
 Working source map for
-[`text/chapters/02-agency.md`](../text/chapters/02-agency.md).
+[`text/drafts/agency-combined.md`](../text/drafts/agency-combined.md).
 
 ## Human understanding and responsibility
 
