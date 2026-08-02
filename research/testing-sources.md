@@ -92,7 +92,23 @@
 
 ## Chapter 21: Replaying and Expanding Real Use
 
-Research pending.
+- David Bau, “The Teleport Contest” and the contest specification: deterministic
+  sessions capture seed and keystrokes from reference NetHack, then compare
+  PRNG events and 80-by-24 terminal screens step by step; public and held-out
+  sessions distinguish iteration evidence from evaluation evidence.
+  <https://mazesofmenace.ai/announcement/>
+  <https://mazesofmenace.ai/>
+- Vicent Martí, “Move Fast and Fix Things” (GitHub, 2016): production shadow
+  comparison with Scientist during a libgit2 merge migration; control output
+  served to users, candidate executed without authority, tens of millions of
+  comparisons, mismatch and tail-latency analysis before cutover.
+  <https://github.blog/engineering/move-fast/>
+- Rui Qian et al., “Record and Replay of Online Traffic for Microservices with
+  Automatic Mocking Point Identification” (ICSE SEIP, 2022): industrial account
+  of why request values alone are insufficient for replay when microservices
+  depend on complex online environments; static analysis identifies dependency
+  mocking points.
+  <https://conf.researchr.org/details/icse-2022/icse-2022-seip---software-engineering-in-practice/7/Record-and-Replay-of-Online-Traffic-for-Microservices-with-Automatic-Mocking-Point-Id>
 
 ## Chapter 22: Measuring Time and Space
 
