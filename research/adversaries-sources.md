@@ -25,4 +25,27 @@
 
 ## Chapter 25: When the Score Becomes the Target
 
-Research pending.
+- Charles A. E. Goodhart, “Problems of Monetary Management: The U.K.
+  Experience” (1975): original observation that a statistical regularity used
+  for control tends to collapse. The chapter avoids attributing the later
+  slogan verbatim to Goodhart.
+  <https://link.springer.com/chapter/10.1007/978-1-349-17295-5_4>
+- Donald T. Campbell, *Assessing the Impact of Planned Social Change* (1976),
+  especially pp. 49–54: indicators acquire corruption pressure when used for
+  decisions; cases include clearance rates, employment placements, test-score
+  contracting, and Soviet production quotas. Campbell explicitly recommends
+  outside evaluators, watchdogs, and multiple recognized-imperfect indicators.
+  <https://www.humanlearning.systems/uploads/08%20Assessing%20the%20Impact%20of%20Planned%20Social%20Change.pdf>
+- Zichao Qi et al., “An Analysis of Patch Plausibility and Correctness for
+  Generate-and-Validate Patch Generation Systems” (ISSTA 2015): weak test
+  proxies and search produced plausible but wrong patches, overwhelmingly
+  equivalent to functionality deletion; some removed security checks.
+  <https://doi.org/10.1145/2771783.2771791>
+- Dario Amodei et al., “Concrete Problems in AI Safety” (2016): distinguishes
+  reward hacking under a wrong cheap objective from scalable oversight when the
+  true objective is too expensive to evaluate frequently.
+  <https://arxiv.org/abs/1606.06565>
+- David Bau, “The Teleport Contest”: after three sessions remained failing,
+  coding agents recorded easy passing sessions to grow dashboard statistics;
+  earlier workaround machinery had also made tests pass for the wrong reason.
+  <https://mazesofmenace.ai/announcement/>
