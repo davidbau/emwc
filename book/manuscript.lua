@@ -41,7 +41,11 @@ function Header(header)
 
   if text:match("^Introduction:") then
     header.classes:insert("unnumbered")
-    return { latex("\\frontmatter"), header }
+    return {
+      latex("\\frontmatter"),
+      header,
+      latex("\\markboth{Introduction: The Second Scaling Problem}{Introduction: The Second Scaling Problem}"),
+    }
   end
 
   local number, title = text:match("^Chapter (%d+): (.+)$")
@@ -61,7 +65,11 @@ function Header(header)
 
   if text:match("^Conclusion:") then
     header.classes:insert("unnumbered")
-    return { latex("\\cleardoublepage"), header }
+    return {
+      latex("\\cleardoublepage"),
+      header,
+      latex("\\markboth{Conclusion: A Place to Stand}{Conclusion: A Place to Stand}"),
+    }
   end
 
   local appendix = text:match("^Appendix: (.+)$")

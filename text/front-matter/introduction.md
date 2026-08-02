@@ -1,26 +1,60 @@
 # Introduction: The Second Scaling Problem
 
-When I arrived at Microsoft in 1993, one of the first books I was given to
-read was Fred Brooks's *The Mythical Man-Month*. I was a recent graduate and
+As I write this, large language models are redefining what it means to be a
+software engineer.
+
+A programmer can now give an agent a goal and a repository, then watch it
+search the code, edit files, run tests, diagnose failures, and try again. Run
+dozens of agents at once and one person begins to look less like an individual
+programmer and more like an architect, project manager, and lead engineer for a
+large implementation team. The agents do not sleep. They can produce code
+faster than their human lead can possibly read it.
+
+Responsibilities that once arrived after years of experience now arrive on the
+first day. How should the work be divided? Which interfaces must remain stable?
+How do we know that several independently plausible changes still make one
+system? Which evidence is good enough to release? What should happen when the
+system fails in a way nobody understands?
+
+In that sense, we are all senior engineers now, whether or not we are ready.
+
+This sounds like a new problem. It is also an old one.
+
+When I arrived at Microsoft in 1993, one of the first books I was given to read
+was Fred Brooks's *The Mythical Man-Month*. I was a recent college graduate and
 eager to learn how real software was built. The lesson I carried away was
 simple: software teams should be small. As a team grows, the number of
 relationships grows faster than the number of people. Eventually everybody is
 talking, coordinating, and waiting instead of programming.
 
-Brooks's argument was more subtle than that. He wrote about organizing a
-ten-person “surgical team,” and then asked how many such teams could be brought
-together to build a system requiring hundreds of people. But what I remembered
-at age twenty-three was the blunt version: small teams work and big teams do
-not.
+Not long afterward, I joined the Trident team.
 
-Then I joined the browser wars.
+Trident was the new browser engine being built for Internet Explorer 4. It was
+a wholesale replacement for the engine behind Internet Explorer 3, and it had
+all the ingredients of what Brooks called the *second-system effect*: after
+building one system, engineers are tempted to put every postponed ambition
+into its successor.
 
-The Internet Explorer effort was about fifteen people when I arrived. It grew
-to roughly six hundred. Microsoft had concluded that the web might make the
-operating system irrelevant, and the company was determined not to become
-irrelevant with it. We were trying to catch Netscape while also turning the
-browser into a programmable platform. I worked on Trident, the engine inside
-Internet Explorer 4, 5, and 6.
+By my recollection, I was about the seventh engineer on the team. We were full
+of ideas about what a browser should become. HTML had been treated mainly as a
+language for painting a static page. We thought the page should be alive: its
+structure should be exposed to programs, its contents and style should change
+in response to events, and the browser engine itself should be a programmable
+component. This work helped establish what Microsoft called Dynamic HTML.
+Related APIs and programming patterns would later be described as Ajax, and
+many of the underlying ideas would become ordinary parts of HTML5 and the
+modern web platform.
+
+It was not a modest rewrite. Microsoft had concluded that the web might make
+the operating system irrelevant, and the company was determined not to become
+irrelevant with it. We were trying to catch Netscape while also changing what
+a web browser was. The Internet Explorer effort around our small team grew to
+more than six hundred people.
+
+The project seemed to violate Brooks's warnings in both directions. We were
+building an ambitious second system and adding people at extraordinary speed.
+And yet we shipped Internet Explorer 4, followed by 5 and 6, with Trident at
+their center.
 
 Near a release, proposed changes went before the war team. The meeting was run
 by a formidable project manager who had worked on Windows 95. I have forgotten
@@ -36,16 +70,16 @@ and moved through builds and tests. When my change reached the front, I needed
 to be ready. If a machine failed, I had to find out why, minute by minute, or
 the change would be bounced and the queue would move on without it.
 
-At first I thought this proved Brooks wrong. We had scaled a software project
-from fifteen people to six hundred, and it worked.
+At first I thought this proved Brooks wrong. Of course it did not. Brooks had
+also asked how hundreds of people could be organized to build one system.
+Microsoft had not made the communication problem disappear. It had built
+machinery around it.
 
-I understand it differently now. Microsoft had not made the communication
-problem disappear. It had built machinery around it. The six hundred people
-were not one six-hundred-person conversation. The work was divided into
-components with owners. A small group made release decisions. Changes moved
-through a controlled queue. Test results settled arguments that could not be
-settled by confidence or seniority. A failed change could be removed without
-stopping everybody else.
+The six hundred people were not one six-hundred-person conversation. The work
+was divided into components with owners. A small group made release decisions.
+Changes moved through a controlled queue. Test results settled arguments that
+could not be settled by confidence or seniority. A failed change could be
+removed without stopping everybody else.
 
 This was not always pleasant, and it did not always produce beautiful
 software. It did produce a browser, on a fixed schedule, from a codebase too
@@ -77,32 +111,36 @@ and much of my research has tried to unravel what large neural networks learn
 inside: where a model stores a fact, how it represents a concept, and why it
 produces one answer rather than another.
 
-This book is about a different problem.
+This book is about a different problem: what those models are doing to the
+practice of software engineering.
 
-Large language models have become coding agents. Given access to a repository
-and a set of tools, an agent can search code, edit files, run tests, diagnose a
-failure, and try again. By one narrow but important measure, these systems are
-already superhuman: they can produce plausible code and other technical
-artifacts faster than any person can read them.
+The old large projects came with an organization. There were component owners,
+test teams, release managers, war rooms, design reviews, production engineers,
+and executives who could accept or reject a risk. A programmer working with
+coding agents can acquire the code-production capacity of such an organization
+without acquiring any of its surrounding structure.
 
-For those of us who have spent a lifetime learning to program, this is
-disorienting. Coding by hand has suddenly become the slow way to produce code.
-It can make us feel like dinosaurs.
+That is the second scaling problem. The first was how to coordinate hundreds
+of human programmers. The new one is how to control an amount of
+machine-produced code that no group of humans can read.
 
-But producing code is not the same thing as producing software. A large
-program must keep working after the conversation that created it is forgotten.
-It must behave correctly on cases its authors did not anticipate. It must
-survive changes made by people—or machines—that do not understand the whole
-system. It must be possible to diagnose, repair, and improve without starting
-over.
+This book is therefore about something new and something old. The new practice
+is directing LLM agents: giving them authority to work, supplying useful
+context, interpreting what they do, and deciding when to intervene. The old
+practice is large-scale software engineering: constructing a system that can
+be understood, tested, released, diagnosed, and changed even though no one
+person knows all of its code.
 
-The first scaling problem of my career was how to coordinate hundreds of
-human programmers. The new scaling problem is how to control an amount of
-machine-produced code that no group of humans can read. The naive solution to
-the old problem was to add more programmers. The naive solution to the new one
-is to add more agents, ask for more reviews, and have the agents check one
-another. Neither answer addresses the underlying problem. More production
-creates more work to integrate and more ways for errors to hide.
+It is not enough to have agents review one another. More production creates
+more work to integrate and more places for errors to hide. Nor can the human
+stand behind the agents and read every line. The point of the old engineering
+machinery was that nobody could read every line then either.
+
+Producing code is not the same thing as producing software. A large program
+must keep working after the conversation that created it is forgotten. It must
+behave correctly on cases its authors did not anticipate. It must survive
+changes made by people—or machines—that do not understand the whole system. It
+must be possible to diagnose, repair, and improve without starting over.
 
 This book is about the engineering practice that must surround machine-written
 code. It is not a collection of prompting tricks. A good prompt can improve a
@@ -122,9 +160,9 @@ that takes three days will be bypassed when the schedule tightens.
 The slice examined here is the construction of trustworthy technical evidence:
 how to make an execution repeat, expose the facts that matter, state decisions
 precisely, reject forbidden artifacts, search for counterexamples, and keep
-some judgment independent of the machine that produced the code. These
-methods do not replace communication, operations, product judgment, security,
-or organizational change. They give those activities something solid to work
+some judgment independent of the machine that produced the code. These methods
+do not replace communication, operations, product judgment, security, or
+organizational change. They give those activities something solid to work
 with. A disagreement is easier to resolve when the disputed claim has a name,
 an owner, and a reproducible experiment.
 

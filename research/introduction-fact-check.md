@@ -24,6 +24,31 @@ The formulation in the introduction treats “teams should be small” as David'
 recollection of what he took from the book at age twenty-three, not as a direct
 quotation or exact statement by Brooks.
 
+The revised introduction moves Brooks's more nuanced scaling point until after
+the Internet Explorer story. It also invokes the “second-system effect” as a
+way of describing the ambition of the Trident rewrite, not as a sourced claim
+that Brooks himself analyzed Trident.
+
+## Trident and Dynamic HTML
+
+The introduction treats the initial team size, David's approximate place on
+the team, and the rewrite of the IE3 engine as personal recollection. Public
+sources support the less personal surrounding facts: MSHTML/Trident was the new
+engine introduced with Internet Explorer 4, and Microsoft documentation
+describes Dynamic HTML as introduced with IE4 to allow pages to respond to
+client-side events.
+
+Sources:
+
+- Microsoft Learn, [“Dynamic HTML in IIS”](https://learn.microsoft.com/en-us/previous-versions/iis/6.0-sdk/ms525542%28v%3Dvs.90%29).
+- Microsoft Security Response Center, [“The MSHTML Host Security FAQ”](https://www.microsoft.com/en-us/msrc/blog/2009/04/the-mshtml-host-security-faq-part-i-of-ii/), identifying Trident as Internet Explorer's rendering engine.
+- U.S. Department of Justice, [*United States v. Microsoft* proposed findings](https://www.justice.gov/atr/us-v-microsoft-proposed-findings-fact), which identify Trident as Microsoft's code name for MSHTML.DLL and quote contemporary discussion of it as an HTML rendering and manipulation engine.
+
+The sentence connecting this work to Ajax and the modern web platform is
+deliberately about lineage and later terminology. It does not claim that one
+Trident API was literally renamed “HTML5,” or that the Trident team alone
+invented Ajax.
+
 ## Microsoft war teams
 
 The general description of the war-team process is corroborated by Microsoft
