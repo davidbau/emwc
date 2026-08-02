@@ -47,7 +47,26 @@
 
 ## Chapter 19: Generators, Fuzzers, and Solvers
 
-Research pending.
+- Koen Claessen and John Hughes, “QuickCheck: A Lightweight Tool for Random
+  Testing of Haskell Programs” (ICFP 2000): executable properties, composable
+  random generators, classification of generated data, and the origin of the
+  modern property-based testing style.
+  <https://doi.org/10.1145/351240.351266>
+- Michal Zalewski, *American Fuzzy Lop* documentation: coverage-guided mutation
+  of a seed corpus, compact execution feedback, queue curation, deterministic
+  stages and randomized havoc; primary implementation account.
+  <https://github.com/google/AFL>
+- Cristian Cadar, Daniel Dunbar, and Dawson Engler, “KLEE: Unassisted and
+  Automatic Generation of High-Coverage Tests for Complex Systems Programs”
+  (OSDI 2008): symbolic execution and constraint solving over 452 programs;
+  generated high-coverage tests and found Coreutils defects.
+  <https://www.usenix.org/conference/osdi-08/presentation/klee-unassisted-and-automatic-generation-high-coverage-tests-complex>
+- Xuejun Yang, Yang Chen, Eric Eide, and John Regehr, “Finding and
+  Understanding Bugs in C Compilers” (PLDI 2011): Csmith generated valid C
+  programs while avoiding undefined and unspecified behavior, then used
+  differential testing; reported more than 325 previously unknown compiler bugs
+  over three years.
+  <https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf>
 
 ## Chapter 20: Simulated Worlds
 
