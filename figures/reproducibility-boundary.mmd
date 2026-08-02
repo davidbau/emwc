@@ -1,0 +1,20 @@
+flowchart LR
+  W[Variable world<br/>time · schedules · randomness · failures · tools]
+  C[Capture and control]
+  I[Declared execution inputs<br/>x · n · e]
+  P[Program artifact P]
+  T[Execution trace τ]
+  V[Observable view π of τ]
+  E[Comparable evidence]
+
+  W --> C --> I --> P --> T --> V --> E
+
+  I -->|hold choices fixed| R[Replay one world<br/>diagnose a counterexample]
+  I -->|vary choices deliberately| X[Explore many worlds<br/>check an invariant]
+
+  classDef boundary fill:#dafbe1,stroke:#1a7f37,stroke-width:2px;
+  classDef state fill:#ddf4ff,stroke:#0969da;
+  classDef branch fill:#fff0c7,stroke:#9a6700;
+  class C,V boundary;
+  class I,P,T state;
+  class R,X branch;

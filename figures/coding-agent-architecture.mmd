@@ -1,0 +1,41 @@
+flowchart LR
+  H[Human] -->|goal, correction, approval| C
+
+  subgraph HARNESS[Deterministic agent harness]
+    C[Session controller]
+    A[Context assembler]
+    P[Stream processor]
+    T[Transcript and session state]
+    G[Tool gateway<br/>schema → policy → approval → sandbox → execution]
+    B[Budget manager<br/>prune, mask, compact]
+    S[Subagent<br/>another bounded loop]
+
+    C -->|start model step| A
+    T -->|selected history| A
+    P -->|append text, calls, status| T
+    P -->|tool request| G
+    G -->|append observation| T
+    T -->|continue or finish| C
+    B <--> T
+    C -.->|delegate task + limited context/authority| S
+    S -.->|result| T
+  end
+
+  I[Instructions, tool schemas,<br/>workspace and environment facts] --> A
+  A -->|one constructed request| M[(LLM service)]
+  M -->|streamed text, reasoning,<br/>tool calls, finish reason| P
+
+  G -->|authorized action| W[Working world<br/>files, processes, network, services]
+  W -->|stdout, errors, diffs, test results| G
+  C -->|final response| H
+
+  W --> V[Independent acceptance gate<br/>build, tests, types, policy, review]
+  V -->|evidence| H
+
+  classDef stochastic fill:#fff0c7,stroke:#9a6700,stroke-width:2px;
+  classDef state fill:#ddf4ff,stroke:#0969da;
+  classDef gate fill:#dafbe1,stroke:#1a7f37,stroke-width:2px;
+  class M stochastic;
+  class T state;
+  class G,V gate;
+

@@ -1,0 +1,145 @@
+# Introduction: The Second Scaling Problem
+
+When I arrived at Microsoft in 1993, one of the first books I was given to
+read was Fred Brooks's *The Mythical Man-Month*. I was a recent graduate and
+eager to learn how real software was built. The lesson I carried away was
+simple: software teams should be small. As a team grows, the number of
+relationships grows faster than the number of people. Eventually everybody is
+talking, coordinating, and waiting instead of programming.
+
+Brooks's argument was more subtle than that. He wrote about organizing a
+ten-person “surgical team,” and then asked how many such teams could be brought
+together to build a system requiring hundreds of people. But what I remembered
+at age twenty-three was the blunt version: small teams work and big teams do
+not.
+
+Then I joined the browser wars.
+
+The Internet Explorer effort was about fifteen people when I arrived. It grew
+to roughly six hundred. Microsoft had concluded that the web might make the
+operating system irrelevant, and the company was determined not to become
+irrelevant with it. We were trying to catch Netscape while also turning the
+browser into a programmable platform. I worked on Trident, the engine inside
+Internet Explorer 4, 5, and 6.
+
+Near a release, proposed changes went before the war team. The meeting was run
+by a formidable project manager who had worked on Windows 95. I have forgotten
+her name, but I have not forgotten the format. A team would come in and get
+about sixty seconds to explain a bug, justify fixing it now, and account for
+the risk. The answer was yes or no. Nobody got to merge a late change merely
+because its author cared deeply about it.
+
+Approval was only the start. I remember late nights in the Internet Explorer
+test lab, where rows of physical computers represented the hardware and
+software configurations our customers actually used. A change entered a queue
+and moved through builds and tests. When my change reached the front, I needed
+to be ready. If a machine failed, I had to find out why, minute by minute, or
+the change would be bounced and the queue would move on without it.
+
+At first I thought this proved Brooks wrong. We had scaled a software project
+from fifteen people to six hundred, and it worked.
+
+I understand it differently now. Microsoft had not made the communication
+problem disappear. It had built machinery around it. The six hundred people
+were not one six-hundred-person conversation. The work was divided into
+components with owners. A small group made release decisions. Changes moved
+through a controlled queue. Test results settled arguments that could not be
+settled by confidence or seniority. A failed change could be removed without
+stopping everybody else.
+
+This was not always pleasant, and it did not always produce beautiful
+software. It did produce a browser, on a fixed schedule, from a codebase too
+large for anybody to understand as a whole. Microsoft had learned how to turn
+some of the coordination among people into rules, interfaces, records, and
+machines.
+
+A decade later I saw a different version of the same method at Google. Search
+engineers regularly had creative ideas for changing the ranking algorithm.
+The best ideas were presented to a small group of senior search leaders who
+asked hard questions about the evidence. An idea that sounded good was not
+enough. There were experiments, measurements, comparisons, and staged
+launches. Again, a large engineering organization was able to move quickly not
+because every engineer agreed, but because it had built a disciplined way to
+turn disputed claims into evidence and decisions.
+
+I spent more than twenty years as a software engineer. At Microsoft I worked
+on Internet Explorer and ASP.NET. At a startup and then at BEA, I helped design
+WebLogic Workshop and created XMLBeans. At Google I worked on ranking
+algorithms for web search and image search, and I led the early Google Talk
+effort. I also created Pencil Code, a programming environment for students.
+These systems had different purposes, but the difficult part was rarely the
+act of typing the code. The difficult part was arranging the work so that many
+changes, made by many people over many years, continued to form one working
+system.
+
+In 2015 I left Google for academia. I am now a professor of computer science,
+and much of my research has tried to unravel what large neural networks learn
+inside: where a model stores a fact, how it represents a concept, and why it
+produces one answer rather than another.
+
+This book is about a different problem.
+
+Large language models have become coding agents. Given access to a repository
+and a set of tools, an agent can search code, edit files, run tests, diagnose a
+failure, and try again. By one narrow but important measure, these systems are
+already superhuman: they can produce plausible code and other technical
+artifacts faster than any person can read them.
+
+For those of us who have spent a lifetime learning to program, this is
+disorienting. Coding by hand has suddenly become the slow way to produce code.
+It can make us feel like dinosaurs.
+
+But producing code is not the same thing as producing software. A large
+program must keep working after the conversation that created it is forgotten.
+It must behave correctly on cases its authors did not anticipate. It must
+survive changes made by people—or machines—that do not understand the whole
+system. It must be possible to diagnose, repair, and improve without starting
+over.
+
+The first scaling problem of my career was how to coordinate hundreds of
+human programmers. The new scaling problem is how to control an amount of
+machine-produced code that no group of humans can read. The naive solution to
+the old problem was to add more programmers. The naive solution to the new one
+is to add more agents, ask for more reviews, and have the agents check one
+another. Neither answer addresses the underlying problem. More production
+creates more work to integrate and more ways for errors to hide.
+
+This book is about the engineering practice that must surround machine-written
+code. It is not a collection of prompting tricks. A good prompt can improve a
+candidate change, just as a good sixty-second presentation could improve the
+odds of getting a bug fix approved by the war team. The presentation did not
+make the change safe. The surrounding system did.
+
+The central requirement is reproducibility. A test result is useful only if
+the same test can be run again. A comparison is useful only if the two sides
+are exposed to the same conditions. A bug can be localized only if the path to
+the bug can be replayed. Software engineering scales because ordinary programs
+repeat their behavior cheaply and because each layer can rely on the layers
+below it to keep doing what they did before.
+
+An LLM does not have this property. Ask it the same question twice and it may
+take two different paths. This unpredictability is useful: it lets the model
+handle cases nobody knew how to specify in advance. But the unpredictability
+must end at the artifact. The tool is unpredictable. The artifact must not be.
+
+Without that boundary, machine-written development becomes machine learning by
+hand. Generate a candidate, run a score, keep whatever looks better, and try
+again. There is no stable ground under the comparison, no held-out evidence
+that the score will generalize, and no reason to believe the process is moving
+toward a system we can maintain.
+
+The rest of the engineering discipline follows from making the ground stable.
+We decide what facts about the system must be visible. We build checks that a
+machine can run for us. We reserve tests and reviewers that are not allowed to
+help create the answer. We keep each change within the distance our checks can
+see. We structure the code so pieces can be evaluated separately. And we use
+human attention for the work that remains scarce: deciding what matters,
+choosing what to measure, and understanding failures well enough to improve
+the system around the next change.
+
+In the Internet Explorer lab, I sat beside the queue because one change could
+occupy a roomful of machines before it was permitted to join the product.
+Today's coding agents can fill that queue at a rate we could not have imagined.
+Our task is not to stand behind them and read every line. It is to build a
+system that makes every important claim face evidence before the code is
+allowed through.

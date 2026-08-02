@@ -1,0 +1,41 @@
+# Sources for the agency chapter
+
+Working source map for
+[`text/chapters/02-agency.md`](../text/chapters/02-agency.md).
+
+## Human understanding and responsibility
+
+| Source | Contribution to the chapter |
+|---|---|
+| David Bau, [“The Art of Wanting”](https://davidbau.com/archives/2026/01/14/the_art_of_wanting.html) | Understanding implications, specifying a choice, recognizing the result, revising, and retaining human responsibility |
+| Peter Naur, [“Programming as Theory Building”](https://gwern.net/doc/cs/algorithm/1985-naur.pdf) | Programming as the construction of a theory held by programmers; limits of program text and documentation as carriers of that theory |
+| Harold Abelson and Gerald Jay Sussman, [SICP preface](https://lfe.gitbooks.io/sicp/content/fm/preface-1.html) | Programming languages as formal media for expressing ideas and managing intellectual complexity |
+
+## Representation and language design
+
+| Source | Contribution to the chapter |
+|---|---|
+| Object Management Group, [UML 2.5](https://www.omg.org/spec/UML/2.5/) | The traditional general-purpose family of software modeling notations used as a contrast with selecting a purpose-specific specification surface |
+| Mernik, Heering, and Sloane, [“When and How to Develop Domain-Specific Languages”](https://ir.cwi.nl/pub/10893/10893D.pdf) | Benefits, costs, domain analysis, design choices, and implementation methods for DSLs |
+| Charles Simonyi, [“The Death of Computer Languages, The Birth of Intentional Programming”](https://www.microsoft.com/en-us/research/publication/the-death-of-computer-languages-the-birth-of-intentional-programming/) | Historical attempt to preserve programmer intentions independently of implementation and surface notation |
+| E. F. Codd, [“A Relational Model of Data for Large Shared Data Banks”](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks) | A data language and model that separate logical relationships from internal representation |
+
+## Large specification efforts
+
+| Case | Sources | Contribution to the chapter |
+|---|---|---|
+| Web platform | [HTML Living Standard](https://html.spec.whatwg.org/), [ECMAScript](https://tc39.es/ecma262/), [Web Platform Tests](https://web-platform-tests.org/), [Test262](https://github.com/tc39/test262) | Breadth, legacy compatibility, precise pseudocode, conformance tests, independent implementations, and living governance |
+| AWS/TLA+ | Newcombe et al., [“Use of Formal Methods at Amazon Web Services”](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf) | Small precise models that omit implementation detail while exposing distributed-system state spaces and design errors |
+| FHIR | HL7 [`StructureDefinition`](https://hl7.org/fhir/R4/structuredefinition.html) | A machine-readable domain ontology with resources, constraints, profiles, extensions, and generation uses |
+| Cedar | [Language site](https://cedarpolicy.com/) and [reference guide](https://docs.cedarpolicy.com/) | Human-readable and analyzable authorization policy separated from application implementation |
+| seL4 | Klein et al., [kernel verification](https://trustworthy.systems/publications/nictaabstracts/Klein_AEHCDEEKNSTW_10.abstract), Sewell et al., [binary verification](https://trustworthy.systems/publications/nictaabstracts/Sewell_MK_13.abstract) | Layered abstract and executable specifications, refinement proofs, security properties, binary connection, and explicit assumptions |
+| Teleport/NetHack | Project-local artifacts and contest material, to be cited when stabilized | Executable reference behavior, deterministic replay, differential observation, and iterative recovery of a specification from a legacy implementation |
+
+## Additional cases for sidebars
+
+- [RISC-V ISA manual](https://riscv.github.io/riscv-isa-manual/snapshot/spec/)
+  and its Sail-like instruction semantics.
+- Unicode conformance algorithms and test data.
+- IEEE 754 floating-point behavior.
+- Cedar as a full student lab if it is only a short exhibit in the chapter.
+- Parnas's A-7E requirements work and tabular specifications.

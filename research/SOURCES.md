@@ -1,0 +1,96 @@
+# Source snapshots for the coding-agent chapter
+
+Retrieved 2026-08-02. The directories below are source archives pinned to exact
+commits, rather than live branch checkouts. Pinning matters because all three
+projects are changing rapidly.
+
+| Local directory | Upstream | Commit | License | Use in the analysis |
+|---|---|---|---|---|
+| `vendor/codex/` | <https://github.com/openai/codex> | [`2b5bdcf`](https://github.com/openai/codex/tree/2b5bdcf67547860f2e5c5a605009a70026796b2b) | Apache-2.0 | Turn loop, step snapshots, tool routing, sandboxing, approvals, rollout persistence, compaction, subagents |
+| `vendor/gemini-cli/` | <https://github.com/google-gemini/gemini-cli> | [`f47d6c6`](https://github.com/google-gemini/gemini-cli/tree/f47d6c6f7a1308d81f9f57acf7d279f0928c5249) | Apache-2.0 | Model stream, explicit tool scheduler, policy/confirmation state machine, context management, recording, loop detection |
+| `vendor/opencode/` | <https://github.com/anomalyco/opencode> | [`1882c33`](https://github.com/anomalyco/opencode/tree/1882c33827cf0ce5c948b69ab5a87ed8f6790cf8) | MIT | Readable end-to-end session loop, context assembly, tool wrapping, permission checks, persistence, compaction, subagents |
+| `vendor/claw-code/` | <https://github.com/ultraworkers/claw-code> (formerly `instructkr/claw-code`) | Current checkout [`4ea31c1`](https://github.com/ultraworkers/claw-code/tree/4ea31c1bc91c4e9bcbd67d51c550c01e127e6d0d); historical Python commits `507c246`, `01bf54a` | See repository | Historical clean-room work prompted by the Claude Code source-map exposure; not used as architectural authority |
+
+## Why three implementations
+
+A single product teardown cannot tell us which parts are essential and which
+are accidents of one codebase. Codex, Gemini CLI, and OpenCode use different
+languages and different internal decompositions, yet converge on the same main
+components. The chapter treats that convergence as evidence for a general
+coding-agent architecture.
+
+These projects are evidence about harnesses, not evidence that one model or
+product is better than another. Their feature counts and file layouts are not
+compared.
+
+## End-to-end control-flow anchors
+
+### Codex
+
+- [`run_turn`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/session/turn.rs#L135)
+  states the model/tool loop directly, captures a consistent `StepContext`,
+  constructs the model-visible history, samples the model, records outputs,
+  and loops when tool output or pending input requires another model step.
+- [`run_sampling_request`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/session/turn.rs#L1306)
+  builds the prompt from history and model-visible tool specifications, then
+  handles the streamed response and launches tool futures.
+- [`ToolRouter`](https://github.com/openai/codex/blob/2b5bdcf67547860f2e5c5a605009a70026796b2b/codex-rs/core/src/tools/router.rs#L68)
+  separates tool descriptions visible to the model from registered runtimes,
+  parses calls, and dispatches them with the captured step context.
+- Context, compaction, persistence, and delegation are respectively under
+  `codex-rs/core/src/context*`, `compact*.rs`, `codex-rs/rollout`, and
+  `codex-rs/core/src/agent`.
+
+### Gemini CLI
+
+- [`LegacyAgentSession`](https://github.com/google-gemini/gemini-cli/blob/f47d6c6f7a1308d81f9f57acf7d279f0928c5249/packages/core/src/agent/legacy-agent-session.ts#L180)
+  shows the complete outer loop particularly clearly: stream one model step,
+  collect tool requests, schedule them, convert their results into model input,
+  and repeat until there are no calls or a stop condition fires.
+- [`Turn`](https://github.com/google-gemini/gemini-cli/blob/f47d6c6f7a1308d81f9f57acf7d279f0928c5249/packages/core/src/core/turn.ts#L255)
+  translates provider stream chunks into text, reasoning, tool-request, finish,
+  and error events.
+- [`Scheduler`](https://github.com/google-gemini/gemini-cli/blob/f47d6c6f7a1308d81f9f57acf7d279f0928c5249/packages/core/src/scheduler/scheduler.ts#L116)
+  validates calls, applies hooks and policy, obtains confirmation, schedules
+  safe parallel work, executes tools, and returns structured observations.
+- Context management, recording, and loop detection live under
+  `packages/core/src/context`, `services/chatRecordingService.ts`, and
+  `services/loopDetectionService.ts`.
+
+### OpenCode
+
+- [`SessionPrompt.run`](https://github.com/anomalyco/opencode/blob/1882c33827cf0ce5c948b69ab5a87ed8f6790cf8/packages/opencode/src/session/prompt.ts#L1080)
+  is an explicit `while (true)` loop that loads visible history, handles queued
+  subtask or compaction work, resolves the agent and model, constructs tool and
+  system context, streams one model step, and decides whether to stop, compact,
+  or continue.
+- [`SessionProcessor`](https://github.com/anomalyco/opencode/blob/1882c33827cf0ce5c948b69ab5a87ed8f6790cf8/packages/opencode/src/session/processor.ts#L627)
+  turns provider-independent stream events into durable message parts and the
+  loop result `stop`, `compact`, or `continue`.
+- [`SessionTools.resolve`](https://github.com/anomalyco/opencode/blob/1882c33827cf0ce5c948b69ab5a87ed8f6790cf8/packages/opencode/src/session/tools.ts#L45)
+  wraps registered and MCP tools with permission checks, hooks, truncation,
+  progress updates, and durable completion records.
+- The LLM adapter, permission service, compaction service, and subagent tool are
+  in `session/llm.ts`, `permission/`, `session/compaction.ts`, and
+  `tool/task.ts`.
+
+## Stable findings
+
+The three implementations independently support these claims:
+
+1. A coding agent is a stateful harness around a mostly stateless model call.
+2. A human turn usually contains several model steps separated by tool calls.
+3. The model does not inspect a repository directly. A context assembler sends
+   selected instructions, history, observations, and tool schemas.
+4. The model proposes actions. A deterministic tool path validates,
+   authorizes, executes, observes, truncates, records, and reports them.
+5. Conversation memory is external state: transcripts, instruction files,
+   summaries, and selected workspace facts.
+6. Context pressure is an architectural concern, so mature agents compact,
+   prune, mask, or otherwise curate history.
+7. Permissions, sandboxing, cancellation, retry, loop detection, and budgets
+   are part of the agent, not incidental UI features.
+8. A subagent is usually another instance of the same loop with a deliberately
+   restricted context, task, tools, and authority.
+9. Internal instructions to inspect and test improve behavior, but they do not
+   constitute independent acceptance evidence.

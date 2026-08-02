@@ -1,0 +1,6 @@
+# Pinned third-party source trees used as research evidence.
+research/vendor/*/
+
+# Local editor and operating-system files.
+.DS_Store
+*~
