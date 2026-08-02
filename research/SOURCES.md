@@ -23,6 +23,20 @@ These projects are evidence about harnesses, not evidence that one model or
 product is better than another. Their feature counts and file layouts are not
 compared.
 
+## Conceptual predecessors
+
+- Shunyu Yao et al., [“ReAct: Synergizing Reasoning and Acting in Language
+  Models”](https://arxiv.org/abs/2210.03629), ICLR 2023, interleaves model
+  reasoning, actions, and observations from an external environment.
+- Timo Schick et al., [“Toolformer: Language Models Can Teach Themselves to Use
+  Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023, studies how a model
+  can learn when to issue API calls, supply arguments, and use returned results.
+
+Neither paper is treated as a complete coding-agent architecture. The chapter
+uses them to locate the model/tool loop within the intellectual tradition,
+then uses production source to analyze persistence, permissions, compaction,
+execution, and acceptance.
+
 ## End-to-end control-flow anchors
 
 ### Codex

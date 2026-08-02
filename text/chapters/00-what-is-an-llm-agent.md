@@ -95,6 +95,22 @@ permission languages, and user interfaces. They agree that a model step either
 finishes the work or emits tool calls whose results must be placed back in the
 conversation before the next model step.
 
+The shape of the loop is older than language models. Interactive programs have
+long alternated between reading an observation, selecting an action, changing
+some state, and reading again. What changed was the component selecting the
+action. The ReAct work made the alternation explicit for language models by
+interleaving reasoning, actions, and returned observations. Toolformer studied
+how a model could learn when to call an external API and how to incorporate its
+result.[^react] A coding agent turns that basic pattern into an engineering
+system with persistent sessions, tools that can alter valuable artifacts,
+permission boundaries, and acceptance criteria.
+
+This history also prevents a common category error. The model may select an
+action in the loop, but the harness defines the action's semantics. A request
+named `edit_file` has no effect until ordinary software decides which file it
+may address, how the patch is interpreted, what is recorded, and whether the
+operation is allowed.
+
 ## A turn is not a model call
 
 The word *turn* is overloaded, which makes agent behavior harder to reason
@@ -436,4 +452,6 @@ This chapter was drafted from source-level comparison of pinned snapshots of
 [Gemini CLI](https://github.com/google-gemini/gemini-cli/tree/f47d6c6f7a1308d81f9f57acf7d279f0928c5249),
 and [OpenCode](https://github.com/anomalyco/opencode/tree/1882c33827cf0ce5c948b69ab5a87ed8f6790cf8).
 The exact local source paths and control-flow anchors are recorded in
-[`research/SOURCES.md`](../research/SOURCES.md).
+[`research/SOURCES.md`](../../research/SOURCES.md).
+
+[^react]: Shunyu Yao et al., [“ReAct: Synergizing Reasoning and Acting in Language Models”](https://arxiv.org/abs/2210.03629), ICLR 2023; and Timo Schick et al., [“Toolformer: Language Models Can Teach Themselves to Use Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023. These papers establish important model-and-tool patterns; the production harness described here adds the software boundaries needed for consequential coding work.
