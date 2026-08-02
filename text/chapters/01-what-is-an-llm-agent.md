@@ -2,8 +2,8 @@
 
 Open a coding agent in an empty repository and type:
 
-> I would like you to code a to-do list application for Gandalf, with new
-> tasks illustrated by hobbits and old obligations by scenes from Mordor.
+> I would like you to code a to-do list application for Gandalf, with each new
+> task illustrated by hobbits and dwarves helping with the tasks.
 
 The screen may immediately announce that the agent is planning, searching, or
 writing files. It may ask which framework to use. It may create a web
@@ -559,11 +559,11 @@ agent may iterate until that gate passes. It should not be allowed to redefine
 passing.
 
 The Gandalf application makes the difference easy to see. The agent can look
-at its own screenshot and decide that old obligations evoke Mordor. An
-acceptance test can verify that tasks older than the threshold receive the
-specified asset and accessible label. A human art director can decide whether
-the result communicates the intended mood. These are three different claims
-and three different judges. The model's final paragraph proves none of them.
+at its own screenshot and decide that the hobbits and dwarves appear to help.
+An acceptance test can verify that each new task receives the specified
+illustration and accessible label. A human art director can decide whether the
+result communicates the intended idea. These are three different claims and
+three different judges. The model's final paragraph proves none of them.
 
 ## Where the engineer has leverage
 
