@@ -27,7 +27,28 @@
 
 ## Chapter 27: Structure for Checkability
 
-Research pending.
+- D. L. Parnas, “On the Criteria To Be Used in Decomposing Systems into
+  Modules” (CACM, 1972): compare decomposition by processing steps with
+  decomposition around hidden design decisions; modules should conceal likely
+  changes and permit comprehension one module at a time.
+  <https://doi.org/10.1145/361598.361623>
+- Alistair Cockburn, “Hexagonal Architecture” (2005): ports describe purposeful
+  conversations and adapters bind them to technologies, allowing the same
+  application to be driven by users, batch systems, or tests and isolated from
+  databases and devices. The original article also warns that drawn layers do
+  not enforce boundaries.
+  <https://alistair.cockburn.us/hexagonal-architecture>
+- SQLite, “The SQLite OS Interface or VFS”: the operating-system boundary
+  covers files, locks, time, randomness, and sleep; production VFSes provide
+  portability while test shims trace calls, verify journal-write ordering, and
+  simulate disk faults and full files.
+  <https://www.sqlite.org/vfs.html>
+- Jingyu Zhou et al., “FoundationDB: A Distributed Unbundled Transactional Key
+  Value Store” (SIGMOD 2021): FoundationDB was built around deterministic
+  boundaries for network, disk, time, and randomness so real database code can
+  run with workloads and fault injection in one process. Documents both the
+  power and limits of the simulation boundary.
+  <https://doi.org/10.1145/3448016.3457559>
 
 ## Chapter 28: Changing the Theory
 
