@@ -37,9 +37,11 @@ machine-written code than people can read.
 
 ### Chapter 1: What Is an LLM Agent?
 
-The model/tool loop, context assembly, memory, permissions, validation, and
-where the human can exert leverage. Grounded in pinned source snapshots of
-three open-source coding agents.
+The life of one coding request: context assembly, repeated model and tool
+steps, and the return to the human. The second half exposes how workspaces,
+history, checkpoints, memory, permissions, plans, goals, loops, MCP, plugins,
+and subagents are implemented. Grounded in pinned source snapshots of three
+open-source coding agents and current Claude Code and Codex product guides.
 
 ## Part I: Reproducibility — Making the Ground Stay Put
 

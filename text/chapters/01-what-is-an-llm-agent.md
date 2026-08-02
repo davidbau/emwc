@@ -1,16 +1,219 @@
 # Chapter 1: What Is an LLM Agent?
 
-An LLM agent is not a model that has learned how to use a computer. It is a
-model placed inside a software loop.
+Open a coding agent in an empty repository and type:
 
-The loop shows the model a description of its situation. The model replies
-with words and, sometimes, a request to use a tool. Ordinary software checks
-that request, runs the tool, captures what happened, and shows the result to the
-model. This repeats until the model gives a final answer or the software around
-it makes the loop stop.
+> I would like you to code a to-do list application for Gandalf, with new
+> tasks illustrated by hobbits and old obligations by scenes from Mordor.
 
-The model is the unpredictable component. The agent is the whole system built
-around it.
+The screen may immediately announce that the agent is planning, searching, or
+writing files. It may ask which framework to use. It may create a web
+application, start a development server, inspect the result in a browser, fix
+an error, and report that the work is done. This looks like one continuous act
+of programming.
+
+It is not. The request passes through a small cycle made from a language model
+and a surprising amount of ordinary software. The language model cannot see
+the repository, run a command, remember a previous session, or modify a file.
+On each step it receives a constructed request and returns a constructed
+response. The program around it supplies everything else.
+
+An LLM agent is a model placed inside a software loop.
+
+## The request enters a program
+
+The sentence about Gandalf first reaches the agent application, not the
+language model. The application already has state. It knows which directory it
+was started in, whether that directory is a Git repository, which permission
+mode is active, which tools have been installed, which conversation is open,
+and which model the user selected. It may know that an editor has a particular
+file selected or that a browser is displaying a local development server.
+
+The application records the user's text in a session and begins a *model
+step*. To prepare that step, it assembles a request from several sources:
+
+1. **Product instructions** tell the model that it is operating as a coding
+   agent and describe general rules for using tools and reporting results.
+2. **User, organization, and project instructions** describe local
+   conventions: build commands, repository layout, prohibited actions, or the
+   requirement to run a particular test before claiming success.
+3. **Conversation history** supplies some or all of the messages, tool calls,
+   and results accumulated so far.
+4. **Environment facts** identify such things as the current directory,
+   platform, repository state, date, editor selection, or active permission
+   mode.
+5. **Tool descriptions** give each available action a name, an explanation,
+   and a schema for its arguments.
+
+The exact wire format differs across products and model providers, but the
+constructed request is logically something like this:
+
+```text
+SYSTEM
+You are a coding agent. Inspect the workspace before editing. Use the tools
+provided. Test completed work. Do not claim a command succeeded unless its
+result says so.
+
+ENVIRONMENT
+working directory: /home/david/gandalf-tasks
+version control: git, empty working tree
+platform: linux
+permission mode: ask before shell commands and file edits
+
+PROJECT INSTRUCTIONS
+Use TypeScript. Run npm test and npm run build before finishing.
+
+AVAILABLE TOOLS
+list_files(path)
+read_file(path, start_line, end_line)
+edit_file(path, patch)
+run_command(command, working_directory)
+ask_user(question, choices)
+
+CONVERSATION
+user: I would like you to code a to-do list application for Gandalf ...
+```
+
+This is an illustration, not a recovered Claude Code prompt. In a real API
+request, instructions, messages, cached material, images, and tool schemas may
+occupy separate typed fields. Claude Code even supplies its `CLAUDE.md`
+contents as a user message rather than literally concatenating them into its
+system prompt.[^claude-memory] The engineering fact is the same: some program
+chooses a finite representation of the situation and sends it to the model.
+
+The repository itself is not in that request. A few automatically loaded
+instructions may be present, but source files enter only when the application
+or the model reads them. Ten thousand files can sit under the working
+directory without consuming the model's context and without being known to the
+model. A workspace is a field of possible observations, not an observation.
+
+## One model step
+
+The model reads the constructed request and predicts a response. A chat model
+can ordinarily return text. A tool-using model can also return typed requests
+that the agent application recognizes. The first response to the Gandalf task
+might contain no user-facing prose at all. It might ask to list the directory:
+
+```json
+{
+  "name": "list_files",
+  "arguments": { "path": "." }
+}
+```
+
+This object does not list anything. It is a proposal to the agent harness.
+The harness checks that `list_files` exists and that its arguments match the
+schema. It applies permission and sandbox rules, runs the implementation of
+the tool, captures the result, and appends an observation to the session:
+
+```text
+TOOL RESULT: list_files
+.git/
+CLAUDE.md
+package.json
+src/
+```
+
+The harness then assembles another request. It includes enough history for the
+model to see its call and the returned listing. The model may ask to read
+`package.json` and `CLAUDE.md`. Those results produce another model step. The
+cycle continues.
+
+The model does not remain running between these steps, watching the tools as
+they work. It is invoked again with a larger account of what happened. Apparent
+continuity comes from the session transcript and the state of the workspace,
+both maintained outside the model.
+
+Observation-action loops are much older than language models. A controller
+observes a state, chooses an action, observes the new state, and repeats. Work
+such as ReAct made the alternation explicit for language models.[^react] A
+coding agent adds tool execution, valuable persistent artifacts, permissions,
+context management, and a human interface to this old pattern.
+
+## The long trace behind one reply
+
+The user experiences a single turn: request in, completed application out.
+Inside that turn, a plausible trace might look like this:
+
+```text
+human: build the Gandalf to-do application
+
+model step 1: list the workspace
+tool: return file names
+
+model step 2: read package.json and project instructions
+tools: return both files
+
+model step 3: propose a short implementation plan
+session: record the plan
+
+model step 4: create the application files
+tools: apply edits and return changed-file summaries
+
+model step 5: run the unit tests and production build
+tool: tests pass; build fails with a missing image import
+
+model step 6: inspect the failing source and available assets
+tools: return the source and asset names
+
+model step 7: replace the import and run the build again
+tools: apply the edit; build passes
+
+model step 8: start the application and inspect it in a browser
+tools: return a screenshot and browser-console output
+
+model step 9: fix an unreadable label and rerun the relevant checks
+tools: apply the edit; return passing checks and a new screenshot
+
+model step 10: summarize the files changed, behavior built, and checks run
+human: receives control again
+```
+
+Three units are easy to confuse:
+
+- A **session** is a stored conversation that may be resumed tomorrow.
+- A **human turn** begins with a user request and ends when the application
+  returns control to the user.
+- A **model step** is one request to the language model and its response.
+
+One human turn may contain dozens of model steps. Between them, deterministic
+software changes the world and reports what happened. The distinction explains
+many failures attributed too quickly to the model. A good model can act on a
+truncated compiler error. It can request the correct test in the wrong working
+directory. It can resume a session with a misleading compaction summary. These
+are failures of the agent system even when the model behaved reasonably on the
+input it was given.
+
+Tool calls also need not run one at a time. Independent reads may run in
+parallel. A long command may continue in the background while another model
+step proceeds. A subagent may conduct a search in a separate context. The
+transcript converts these concurrent activities into observations that later
+model steps can consume. Concurrency makes the implementation more involved;
+it does not alter the basic cycle.
+
+## Returning control to the user
+
+The simple rule is to stop when the model emits no tool calls and supplies a
+final response. A production agent has more exits:
+
+- the user interrupts or steers the work;
+- a required action is denied;
+- a tool fails in a way the controller treats as terminal;
+- a time, token, cost, turn, or tool-call budget runs out;
+- the model service refuses, rate-limits, or produces a malformed response;
+- a loop detector notices repeated actions;
+- a hook or external controller requires another iteration;
+- context can no longer be compacted enough to continue.
+
+The final response is just another model output. It may accurately summarize
+the transcript, or it may claim more than the observations warrant. A polished
+sentence saying that the build passes is not evidence. The build result in the
+record is evidence, and an independently required build after the agent stops
+is stronger evidence.
+
+## The architecture behind the request
+
+The full path can now be drawn without making the language model look like the
+whole system.
 
 ```mermaid
 flowchart LR
@@ -50,14 +253,11 @@ flowchart LR
 
 *Figure 1. A coding agent has two chokepoints. Everything the model can know is
 put into a model request. Everything it can change is mediated by a tool. The
-acceptance gate is drawn outside the agent loop because asking the agent to
-check its own work is not the same as independently requiring the work to
-pass.*
+acceptance gate is outside the work loop because asking the builder to check
+its work is not the same as requiring the artifact to pass an independent
+gate.*
 
-## The loop
-
-Stripped of streaming, retries, parallelism, and user interface work, a coding
-agent can be written as this pseudocode:
+Stripped of streaming, retries, and interface work, the controller is small:
 
 ```text
 append the user's request to the session
@@ -84,379 +284,409 @@ repeat:
         compact_or_prune_the_history()
 ```
 
-The model call in the middle is not intrinsically agentic. Given an input, the
-model produces an output. Agency comes from putting that call in a feedback
+The LLM call in the middle is not intrinsically agentic. Given an input, the
+model produces an output. Agency comes from placing that call in a feedback
 loop whose output can cause actions and whose actions become the next input.
 
-Production agents use this loop directly. Codex, Gemini CLI, and OpenCode
-disagree about types, process boundaries, provider APIs, permission languages,
-and user interfaces. All three require a model step either to finish the work
-or emit tool calls whose results return to the conversation before the next
-model step.
+The architecture has two especially important chokepoints. The **context
+assembler** controls effective knowledge. If a fact is absent from the
+constructed request, the model cannot use it. The **tool gateway** controls
+effective action. If an effect cannot pass the gateway, the model cannot cause
+it. Most of the engineering opportunities in this book lie at or beyond these
+boundaries: expose a better fact, narrow an action, record an input, or make a
+claim mechanically checkable.
 
-Observation-action loops predate language models. Interactive programs have
-long alternated between reading an observation, selecting an action, changing
-some state, and reading again. A language model now selects the next action
-from a textual representation of the current situation.[^react] A coding agent
-turns that basic pattern into an engineering system with persistent sessions,
-tools that can alter valuable artifacts, permission boundaries, and acceptance
-criteria.
+## Context is a budget, not a notebook
 
-Action selection is not action semantics. The model may select an action in the
-loop, but the harness defines what that action means. A request named
-`edit_file` has no effect until ordinary software decides which file it may
-address, how the patch is interpreted, what is recorded, and whether the
-operation is allowed.
+Every instruction, message, source excerpt, command result, image, and tool
+schema occupies a finite context window. An agent doing real work fills that
+window quickly. Build logs can be enormous. A repository search can return
+thousands of matches. Ten rounds of unsuccessful debugging preserve ten
+theories that are no longer useful.
 
-## A turn is not a model call
+Agents therefore curate history. They truncate tool output, clear obsolete
+results, preserve recent messages, summarize older work, or begin a new model
+context from a compact state. Claude Code automatically clears older tool
+output and compacts a long conversation; Codex, Gemini CLI, and OpenCode have
+their own versions of the same machinery.[^agent-guides]
 
-The word *turn* is overloaded, which makes agent behavior harder to reason
-about than it needs to be. It helps to name three different units:
+Compaction is lossy. A summary may retain a decision and lose the observation
+that justified it. A correction spoken early in the session can vanish from
+active context even while remaining in the stored transcript. The next model
+step then behaves consistently with the summary and inconsistently with the
+forgotten requirement.
 
-- A **session** is the durable conversation, possibly resumed tomorrow.
-- A **human turn** begins with one user request and ends when control returns to
-  the user.
-- A **model step** is one request to the language model and its streamed
-  response.
+A conversation is a poor home for a fact that must remain true. Put durable
+instructions in a versioned project file. Put important decisions in ordinary
+design artifacts. Put invariants in checks. The model may forget all three;
+the harness can present the files again, and the build can enforce the checks
+without asking the model to remember.
 
-One human turn can contain dozens of model steps. Suppose the user asks the
-agent to fix a failing test. A typical trace is:
+## How agents manufacture familiar effects
 
-```text
-human: fix the failing authentication test
-model step 1: request a repository search
-tool: return matching file names and lines
-model step 2: request two file reads
-tools: return file contents
-model step 3: request an edit
-tool: apply the edit and return a diff
-model step 4: request the test command
-tool: return the failing test output
-model step 5: request another read and another edit
-tools: return the source and the new diff
-model step 6: request the test command
-tool: return a passing result
-model step 7: explain the completed change
-```
+Products such as Claude Code and Codex can feel mysterious because their user
+interfaces name high-level effects: memory, plan mode, checkpoint, goal mode,
+subagent. Underneath, these effects are made from files, transcripts,
+permissions, tools, and control loops.
 
-The user experiences one turn. The model has been invoked seven times. Between
-invocations, deterministic software changed the world and reported what
-happened.
+### A workspace is an authority boundary, not model memory
 
-These three units explain several familiar surprises. A model can be excellent
-at reasoning and the agent can still fail because a tool result was truncated.
-The model can ask for the right test and the agent can still fail because the
-command ran in the wrong directory. A session can resume successfully even
-though the model has no persistent internal state, because the harness rebuilt
-its input from a transcript. These are properties of the agent system, not of
-the model in isolation.
+A terminal agent normally attaches a session to the directory in which it was
+started. The directory establishes a default place for file tools and shell
+commands. Trust decisions, permission rules, and sandbox policy determine how
+far outside it tools may reach. The model still sees only the files that are
+read into context.
 
-## What the model can see
+Parallel agents should not edit the same checkout. Git worktrees provide a
+simple isolation mechanism: each session receives its own directory and branch
+while sharing repository history. Claude Code's current `--worktree name`
+option creates a checkout under `.claude/worktrees/name` by default; its
+desktop application creates a worktree for each new session. Codex likewise
+uses worktrees to isolate concurrent chats.[^worktrees] A worktree prevents two
+agents from overwriting the same working files. It does not prevent both from
+making logically incompatible changes that later conflict at integration.
 
-The model does not sit inside the repository. It does not watch the terminal,
-remember yesterday's session, or notice that a file changed. On every model
-step it receives a constructed request.
+### “Remember my old work” names three different operations
 
-That request usually contains several layers:
+Claude Code records each message, tool call, and result in a local JSONL
+transcript under `~/.claude/projects/`. That record permits a user to resume,
+fork, and rewind a conversation. Resuming reconstructs model input from stored
+data; it does not reactivate a model that was waiting in memory.[^sessions]
 
-1. Product instructions define the model's role and general operating rules.
-2. Project and user instructions add local conventions and the current goal.
-3. A selected portion of conversation history carries prior messages, tool
-   calls, and tool results.
-4. Environment facts describe such things as the working directory, platform,
-   current time, repository state, or editor selection.
-5. Tool descriptions give names, prose descriptions, and argument schemas for
-   actions the model may request.
+Before its file-editing tools change a file, Claude Code also saves a
+checkpoint. The rewind interface can restore conversation state, edited files,
+or both. Checkpoints are local undo, with important limits: changes made by
+shell commands, external programs, or remote APIs are not necessarily
+captured.[^checkpoints]
 
-Files enter this context only when some component reads or injects them. A file
-mentioned in a project instruction may be loaded automatically. A file found by
-a search may be returned by a tool. A source file may be read because the model
-asked to read it. But a file that never crosses this boundary is not known to
-the model during that step.
+Git supplies the third history. Commits and branches are explicit,
+collaborative, long-lived records of repository states. Agent checkpoints do
+not replace them. For an ambitious task, these three histories answer three
+different questions:
 
-The context assembler is one of the two central chokepoints in Figure 1. It
-determines the agent's effective knowledge. When an agent repeatedly
-misses an architectural constraint, the durable remedy is often not a more
-forceful one-time prompt. It may be a checked project instruction, a better
-search tool, a smaller task boundary, a state report, or a test result that
-puts the relevant fact into every step where it matters.
+- **Transcript:** What did the human, model, and tools say happened?
+- **Checkpoint:** Can I quickly undo edits made during this session?
+- **Version control:** Which artifact did the project deliberately preserve,
+  review, share, and integrate?
 
-### Context is a budget, not a notebook
+Confusing them is dangerous. A transcript can claim that a file was restored
+when a shell command left it changed. A checkpoint can recover files without
+recovering a database migration. A Git commit can faithfully preserve a bad
+artifact.
 
-Every item sent to the model consumes a finite context window. Long sessions
-accumulate user messages, reasoning, source excerpts, command output, diffs,
-images, and tool schemas. Eventually something must be left out.
+### Memory is text retrieved into a later request
 
-Production agents therefore curate history. They truncate large command
-outputs, hide obsolete tool results, preserve recent turns, summarize older
-work, or start a new context window with a compacted state. Codex checks token
-pressure before and during a turn. Gemini CLI has both history-management and
-chat-compression paths. OpenCode can prune old tool output and run a dedicated
-compaction agent whose summary becomes part of the session.
+Every new Claude Code session begins with a fresh model context. Persistent
+instructions live in ordinary Markdown files. Organization policy may supply a
+managed `CLAUDE.md`; a user can keep personal instructions in
+`~/.claude/CLAUDE.md`; a repository can version `CLAUDE.md` or
+`.claude/CLAUDE.md`; and `CLAUDE.local.md` can hold unshared project-specific
+preferences. The harness discovers applicable files and injects their contents
+into the conversation.[^claude-memory]
 
-Compaction is lossy. A correction spoken twenty minutes ago can disappear from
-the active context even though it remains in the stored transcript. A summary
-can preserve the decision and lose the reason. A fresh session can load the
-project's instruction file and omit the improvised rule that existed only in
-chat.
+Codex builds a similar instruction chain from `AGENTS.md` and
+`AGENTS.override.md` files, starting with personal guidance and walking from
+the project root toward the current directory.[^agents-md] The filenames and
+precedence rules differ; the mechanism is still discovery followed by context
+injection.
 
-For engineering work, a conversation is therefore a poor place to keep a fact
-that must remain true. Put persistent constraints in versioned files. Better
-yet, turn them into checks.
+Claude Code also has *auto memory*: notes that the agent writes for later
+sessions. As of August 2026, those files live under
+`~/.claude/projects/<project>/memory/`. A short `MEMORY.md` index is loaded at
+startup, while topic files can be read on demand. They are plain Markdown that
+the user can inspect, edit, or delete.
 
-## Tools turn language into consequences
+The implementation removes some romance from the word *memory*. It is a
+retrieval policy over external text. Its contents may be stale, mistaken,
+conflicting, or crowded out of context. `CLAUDE.md` influences model behavior;
+it does not enforce a security policy. A rule that must hold belongs in the
+permission system, a hook, a type checker, or another deterministic gate.
 
-The model does not call the operating system in the ordinary sense. It emits a
-structured object that resembles this:
+### Permission is separate from ability
 
-```json
-{
-  "name": "run_command",
-  "arguments": { "command": "npm test", "working_directory": "web" }
-}
-```
+The model may know how to request `rm`, `git push`, or a production deployment.
+That does not give it authority to do so. A mature tool gateway distinguishes
+three questions:
 
-The tool gateway receives the object. A mature gateway does substantially more
-than look up a function and call it. It may:
+1. Is this a valid request for a known tool?
+2. Is this user or project willing to authorize it?
+3. In what sandbox can it execute even if the model or the authorization is
+   mistaken?
 
-1. Check that the tool exists and that its arguments match a schema.
-2. Apply project, organization, and session policy.
-3. Ask the human to approve an action whose authority has not been granted.
-4. Select a sandbox and construct a restricted execution environment.
-5. Run hooks before and after execution.
-6. Execute, cancel, time out, or retry the operation.
-7. Capture output, errors, changed files, timing, and other metadata.
-8. Truncate or encode the result so it fits back into model context.
-9. Append the call and result to the durable session.
+Claude Code currently offers modes including `default`, `acceptEdits`,
+`plan`, `auto`, `dontAsk`, and `bypassPermissions`. The modes set different
+baselines for reading, editing, executing, asking, and denying. More specific
+allow, ask, and deny rules can govern individual tools and arguments. Hooks can
+inspect calls at lifecycle boundaries. A sandbox separately restricts
+filesystem and network access.[^permissions]
 
-This gateway is the second chokepoint in Figure 1. The model can *propose* an
-action; the harness decides what that proposal means and whether it becomes an
-effect in the world.
+The deliberately alarming Claude Code flag
+`--dangerously-skip-permissions` selects `bypassPermissions`. Codex's
+corresponding full-access flag is
+`--dangerously-bypass-approvals-and-sandbox`, with `--yolo` as an actual
+alias in its current CLI.[^codex-permissions] These modes do not make the agent
+smarter or more autonomous in any interesting sense. They remove enforcement.
+They are appropriate only when some stronger external boundary—an expendable
+container or virtual machine, for example—already limits the damage.
 
-Tool design determines far more than convenience. A screen-reading tool makes
-visible output observable. A state-dump tool makes hidden state observable. A
-test runner turns a behavioral requirement into a fact the model can react to.
-A type checker removes whole classes of candidate programs. A tool that returns
-only "failed" forces the model to guess; one that returns the first divergence,
-the seed, and the responsible source location permits a directed correction.
+Clicking “always allow” deserves the same engineering attention as adding a
+capability to any other program. The permission is part of the system's attack
+surface. Source files, websites, issue text, and tool output can all contain
+instructions the model mistakes for authority. A prompt saying “do not leak
+credentials” cannot substitute for a process that cannot read the credentials.
 
-The agent's apparent intelligence is partly a property of this interface. The
-same model looks much more capable when its tools expose the right facts.
+### Plan, goal, and loop control different boundaries
 
-## Authority is separate from capability
+The words are often used interchangeably, but the mechanisms differ.
 
-Knowing how to issue a command is not authority to issue it. Production agents
-encode this distinction in permission and sandbox systems.
+| Mechanism | Persistent object | Controller behavior | How it ends |
+|---|---|---|---|
+| Ordinary turn | User request and transcript | Repeat model and tool steps | Model returns control or a stop condition fires |
+| Plan mode | Proposed approach in the session | Permit investigation but withhold source edits | Human rejects, revises, or approves the plan |
+| Goal mode | Outcome and completion criteria attached to the chat | Continue work across normal turn boundaries while tracking the objective | Goal is completed, blocked, paused, edited, or cleared |
+| Ralph-style loop | Repeated prompt, iteration count, optional completion string | Intercept stopping and present the task again | Completion string, iteration limit, or external interruption |
 
-A tool request can be allowed, denied, or referred to the user. The decision
-may depend on the tool, its arguments, the directory, the command prefix, the
-current mode, whether the action is read-only, and whether a previous approval
-was only for one use. The permitted command may then run inside a sandbox that
-restricts files, processes, credentials, or the network.
+In Claude Code, plan mode is both a conversational convention and a permission
+mode. The agent may read and investigate, but it does not edit the source. It
+presents a plan for review; approval switches the session into a mode that can
+act. A plan is not the model's private chain of thought. It is a human-visible
+artifact plus a controller state. It can be edited, criticized, and rejected.
 
-The three source systems make different policy choices, but none treats
-permission as a sentence in the model prompt alone. Gemini CLI's scheduler has
-explicit validation, policy, confirmation, execution, and terminal states.
-Codex passes tool calls through registered runtimes with approval and sandbox
-policy attached to the captured step. OpenCode wraps tools with a permission
-service and lifecycle hooks before execution.
+Codex's current `/goal` mode addresses longer work. The goal text becomes both
+the first prompt and the completion criterion for the task. The application
+keeps that goal attached to the chat, displays progress, and permits the user
+to pause, resume, edit, or clear it. A goal may run for hours or days, but it
+retains the chat's existing sandbox and approval policy and still pauses when
+it needs a decision.[^goal-mode]
 
-This separation has two benefits. It limits damage when the model is mistaken,
-and it keeps authority legible to the human. "The model was told not to" is a
-behavioral hope. "The process could not write outside this worktree" is a
-system property.
+Goal mode belongs to the harness. The model does not acquire patience. The
+harness keeps arranging further opportunities to act, preserves task state,
+accounts for resources, and decides when to continue. A useful goal names an
+outcome, constraints, and evidence of completion. “Work on the Gandalf app” is
+an activity. “Implement the specified behavior, pass the test and production
+build, and provide browser evidence at mobile and desktop sizes” gives the
+controller and the model something to finish.
 
-## Memory lives outside the model
+The Ralph Wiggum technique is a more primitive persistence mechanism. The
+official Claude Code plugin implements it with a stop hook. When Claude tries
+to exit, the hook presents the same task again, leaving the changed workspace
+and conversation as evidence of prior attempts. The command accepts a maximum
+iteration count and an optional exact completion string.[^ralph]
 
-For the purposes of an agent architecture, the model is best treated as
-stateless. The harness supplies apparent memory by sending prior information
-again.
+Ralph works best when the environment can state progress unambiguously: a
+finite migration, a passing conformance suite, or a list of mechanically
+checkable tasks. On an underspecified design problem, repetition can multiply
+code without improving the result. An iteration limit prevents infinite
+execution; it does not make the loop converge. Goal mode provides a richer
+lifecycle, but it cannot repair a goal whose definition of done is empty.
 
-Several different mechanisms are casually called memory:
+### MCP is a tool protocol, not another model
 
-- The **transcript** records messages, tool calls, results, and lifecycle
-  events within a session.
-- **Project instructions** persist selected rules across sessions.
-- **Compaction summaries** carry a lossy account of an older context into a
-  newer one.
-- **Workspace state** persists in files, version control, build artifacts, and
-  running processes.
-- A product may maintain an additional long-lived memory store and retrieve
-  selected entries into a later request.
+The Model Context Protocol, or MCP, gives an agent a standard way to connect to
+external programs. An MCP server can advertise three especially important
+kinds of object:
 
-These mechanisms have different failure modes. A transcript can be complete
-but too large to show the model. An instruction file can be current but wrong.
-A summary can omit the detail that would have prevented a regression. A file
-can persist an accidental workaround more reliably than the explanation that
-would reveal it.
+- **tools**, which the model may ask the harness to call;
+- **resources**, which the user or agent can retrieve into context;
+- **prompts**, which provide reusable parameterized instructions.
 
-When a correction matters, ask what substrate carries it into the next model
-step, the next human turn, and the next session. If the answer is "the model
-will remember," it will not.
+The server may be a local process connected over standard input and output or
+a remote service reached over HTTP. During connection, the harness discovers
+the server's capabilities. Tool names, descriptions, and argument schemas then
+join the model-visible tool surface, sometimes only when a tool-search
+mechanism decides they are relevant. Calls still pass through the agent's
+permission and result-handling machinery.[^mcp]
 
-## Stopping is part of the design
+An MCP server can make GitHub issues, database schemas, browser actions,
+observability systems, or an internal deployment service available through a
+common interface. It does not load those systems into the model. It creates a
+new observation and action boundary. The quality of the descriptions, the
+specificity of the schemas, the permission rules, the size of returned data,
+and the trustworthiness of the server all affect the resulting agent.
 
-The simple loop says to stop when the model returns no tool calls. Production
-agents need more ways out:
+The word *extension* can conceal two different things. An MCP server extends
+the live tool and data surface through a protocol. A Claude Code *plugin* is a
+distributable package that may bundle skills, subagents, hooks, MCP server
+configurations, language servers, and other components.[^plugins] A skill is
+mostly a reusable set of instructions and supporting artifacts. A hook is
+ordinary code invoked at a defined lifecycle event. A subagent is another
+bounded model-and-tool loop. A plugin packages these mechanisms; it is not one
+mechanism itself.
 
-- the model provides a final answer;
-- the user cancels or steers the active work;
-- a tool is denied or fails fatally;
-- a time, cost, token, tool-call, or turn budget is exhausted;
-- the provider refuses, rate-limits, or returns a malformed stream;
-- repeated actions trigger loop detection;
-- a stop hook or an external controller accepts or rejects the result;
-- context cannot be compacted enough to continue.
+The MCP specification also gives *extension* a formal meaning: an optional,
+negotiated capability beyond the core protocol. Current examples cover
+interactive applications, additional authorization methods, and asynchronous
+tasks. Clients and servers advertise which extensions they support, and an
+implementation that lacks one must fall back or reject an operation whose
+semantics require it.[^mcp-extensions] This is different from the colloquial
+practice of calling every installed MCP server an “extension.”
 
-Without explicit stop conditions, persistence becomes wandering. An agent can
-repeat the same search, edit and revert the same lines, ask itself to continue,
-or consume its context describing why it has not made progress. Limits and
-loop detectors are not signs of a weak model. They are control-system
-components.
+### A subagent is another bounded loop
 
-## A subagent is another bounded loop
+A parent agent can delegate repository exploration, review, planning, or
+implementation to a subagent. In most systems this means another instance of
+the same loop with a narrower task, a separate context, selected tools, a
+permission boundary, and sometimes a separate worktree. Its result returns to
+the parent as another observation.
 
-Modern coding agents can delegate a search, review, plan, or implementation to
-a subagent. This sounds more exotic than it usually is. A subagent is commonly
-another instance of the same model–tool loop with:
+Isolation is the point. A search subagent can consume fifty file reads and
+return a one-page finding instead of filling the parent's context with raw
+source. A review subagent can receive the diff without inheriting every
+rationalization produced while writing it. An implementation subagent can
+work on another branch without racing the parent for the same files.
 
-- a narrower task;
-- a new or selected context;
-- a particular system role;
-- a restricted tool and permission set;
-- a separate transcript or workspace;
-- a result returned to the parent agent.
-
-Isolation is the point. Copying the parent's entire conversation would spend
-the same context twice and carry every distraction into the delegated task.
-Giving the child unrestricted authority would make delegation a way around the
-parent's safety boundary. Good delegation decides what information and
-authority must cross the boundary, just as the main agent decides what crosses
-the model and tool boundaries.
-
-Multiple agents do not remove the need for evidence. Five agents agreeing from
-the same incomplete context are five correlated guesses.
-
-## The hidden work in a good coding agent
-
-The loop is small. The harness is not.
-
-In the source systems examined for this chapter, the central loop is surrounded
-by code for provider adaptation, streaming, tool schemas, process control,
-sandboxing, permission policy, project-instruction discovery, model routing,
-context accounting, compaction, persistence, cancellation, retry, hooks,
-telemetry, editor integration, protocol servers, and subagents. The model is
-invoked at one carefully managed seam inside a mostly deterministic system.
-
-Part of that harness is invisible instruction text. Coding agents are told to
-inspect the repository rather than guess, to ground claims in tool results, to
-run relevant tests, to report failures, and to continue until the task is
-actually complete. These instructions matter. They turn good engineering
-habits into default model behavior, and they explain some of the difference
-between a bare chat model and a strong coding agent.
-
-But an instruction is still an instruction to the same stochastic component
-that wrote the code. The model may choose the wrong test, misread the result,
-forget an earlier requirement after compaction, or declare success because the
-visible symptom disappeared. Internal validation makes a better worker. It
-does not make an independent judge.
+Delegation does not manufacture independence automatically. Five subagents
+given the same incomplete specification and the same misleading tests can
+produce five correlated mistakes. The parent must decide which context,
+authority, workspace, and acceptance evidence cross each boundary.
 
 ## The work loop and the acceptance loop
 
-Figure 1 draws an acceptance gate outside the agent. This is the boundary on
-which the rest of this book depends.
-
 Inside the work loop, the agent searches, edits, runs checks, interprets their
-output, and decides what to try next. This loop is adaptive and partly
-stochastic. It is excellent for producing candidate changes.
+output, and chooses another action. This loop is adaptive and stochastic. It is
+very good at producing candidate changes.
 
-Outside it, an acceptance loop decides whether the candidate is admissible. It
-rebuilds the artifact, runs fixed tests, checks types and policy, measures
+Outside it, an acceptance loop decides whether a candidate is admissible. It
+rebuilds the artifact, checks types and policy, runs fixed tests, measures
 behavior, compares against a reference, or asks an authorized human for a
-decision. The acceptance gate must not disappear merely because the agent ran
-similar commands during its work.
+decision. The acceptance gate must not disappear because the agent ran similar
+commands while working.
 
-The separation is the software equivalent of holding out an evaluation set.
-It prevents the producer from silently changing the question it is using to
-judge itself. It also gives the organization a reproducible fact: this exact
-artifact, in this exact environment, passed these exact checks.
+The separation prevents the producer from quietly changing the question used
+to judge its own output. It also produces a reproducible organizational fact:
+this exact artifact, in this exact environment, passed these exact checks. An
+agent may iterate until that gate passes. It should not be allowed to redefine
+passing.
 
-An agent can be allowed to iterate until that gate passes. It should not be
-allowed to redefine passing.
+The Gandalf application makes the difference easy to see. The agent can look
+at its own screenshot and decide that old obligations evoke Mordor. An
+acceptance test can verify that tasks older than the threshold receive the
+specified asset and accessible label. A human art director can decide whether
+the result communicates the intended mood. These are three different claims
+and three different judges. The model's final paragraph proves none of them.
 
-## How to use an agent intelligently
+## Where the engineer has leverage
 
-The architecture suggests where human leverage sits.
+The architecture identifies the controls available to an engineer.
 
-**Choose the goal.** State the behavior that should change, the constraints
-that must not change, and the evidence that will count as completion. A prompt
-is useful here, but it is only the first input to a longer system.
+**Choose an observable goal.** State the behavior that should change, the
+constraints that must not change, and the evidence that will count as
+completion. A prompt is the first input to a longer system, not the system's
+specification.
 
-**Shape what becomes observable.** Give the agent commands that reveal the
-facts it needs. Improve error messages. Record seeds. Expose hidden state. Stop
-at the first divergence. A better observation can replace pages of prompting.
+**Improve observations.** Give the agent commands that reveal useful facts.
+Improve error messages. Record seeds. Expose hidden state. Stop a comparison at
+the first divergence. A precise observation can replace pages of exhortation.
 
 **Shape the action space.** Use types, schemas, narrow tools, sandboxed
-worktrees, and explicit permission rules. Make dangerous or irrelevant actions
-unavailable rather than merely discouraged.
+worktrees, and explicit permissions. Make dangerous and irrelevant actions
+unavailable instead of asking a stochastic component to refrain from them.
 
 **Put durable facts in durable substrates.** Move recurring corrections from
-chat into versioned project instructions, and move invariants from instructions
-into executable checks.
+chat into versioned instructions. Move consequential decisions into schemas,
+state machines, and interfaces. Move invariants from prose into executable
+checks.
 
 **Control step size with feedback.** Ask for changes small enough that the
 available observations can localize a mistake. The largest safe step is the
 largest change the system can check cheaply and unambiguously, not the largest
 change the model can produce.
 
-**Keep acceptance independent.** Let the agent use tests while it works. Then
-run the required gate outside its discretion. Keep some evaluations out of the
+**Keep acceptance independent.** Let the agent run tests as it works. Then run
+the required gate outside its discretion. Keep some evaluations out of the
 optimization loop when overfitting is a risk.
 
-**Know when context has decayed.** When the session is full of abandoned
-theories and compensating edits, summarize the facts that survived testing and
-start a clean session. This is not asking a different mind to take over. It is
-constructing a better input for the next model step.
+**Start fresh when context decays.** A session full of abandoned theories and
+compensating edits is a bad input to the next model step. Preserve the facts
+that survived testing, put them in the repository, and begin a clean session.
 
-The prompt matters, but the strongest interventions are often downstream of
-prompting. They determine what the model can observe, what actions can have
-effects, what persists, and what evidence the result must satisfy.
-
-## The durable architecture
-
-The products discussed here will change. Tool names, permission modes, context
-limits, model APIs, and orchestration features will date quickly. The component
-boundaries are more durable:
+Tool names, permission modes, context limits, and command-line flags will
+change. The underlying sequence is more durable:
 
 ```text
 assemble context
     → ask a model
-        → interpret a streamed response
+        → interpret its response
             → mediate requested actions
                 → record observations
                     → repeat under explicit limits
 ```
 
-Around that loop sit persistence, compaction, authority, observability, and
-acceptance. To engineer machine-written code, we do not need to make the model
-predictable. We need to build a predictable system around what the model
+Around that sequence sit persistence, compaction, authority, observability,
+and acceptance. Engineering machine-written code does not require the model to
+become predictable. It requires a predictable system around what the model
 produces.
 
 ## Source note
 
-This chapter was drafted from source-level comparison of pinned snapshots of
+The architecture in this chapter comes from a source-level comparison of
+pinned snapshots of
 [Codex](https://github.com/openai/codex/tree/2b5bdcf67547860f2e5c5a605009a70026796b2b),
 [Gemini CLI](https://github.com/google-gemini/gemini-cli/tree/f47d6c6f7a1308d81f9f57acf7d279f0928c5249),
-and [OpenCode](https://github.com/anomalyco/opencode/tree/1882c33827cf0ce5c948b69ab5a87ed8f6790cf8).
-The exact local source paths and control-flow anchors are recorded in
+and
+[OpenCode](https://github.com/anomalyco/opencode/tree/1882c33827cf0ce5c948b69ab5a87ed8f6790cf8).
+Current product behavior was checked against the official Claude Code and
+Codex guides retrieved August 2, 2026. Exact source paths, control-flow
+anchors, and documentation links are recorded in
 [`research/SOURCES.md`](../../research/SOURCES.md).
 
-[^react]: ReAct made the alternation explicit for language models by
-    interleaving reasoning, actions, and returned observations: Shunyu Yao et
-    al., [“ReAct: Synergizing Reasoning and Acting in Language
-    Models”](https://arxiv.org/abs/2210.03629), ICLR 2023. Toolformer studied
-    how a model could learn when to call an external API and incorporate its
-    result: Timo Schick et al., [“Toolformer: Language Models Can Teach
-    Themselves to Use Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023.
-    These are antecedents of the model-and-tool loop; a production coding agent
-    adds persistence, permissions, execution, compaction, and acceptance.
+[^react]: Shunyu Yao et al., [“ReAct: Synergizing Reasoning and Acting in
+    Language Models”](https://arxiv.org/abs/2210.03629), ICLR 2023. Timo Schick
+    et al., [“Toolformer: Language Models Can Teach Themselves to Use
+    Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023, studies model
+    selection and use of external APIs. These papers concern the model/tool
+    alternation; a production coding agent adds persistence, permissions,
+    execution, context management, and acceptance.
+
+[^agent-guides]: Anthropic, [“How Claude Code
+    works”](https://code.claude.com/docs/en/how-claude-code-works), [“Best
+    practices for Claude
+    Code”](https://code.claude.com/docs/en/best-practices), and [“Common
+    workflows”](https://code.claude.com/docs/en/common-workflows). OpenAI,
+    [“Prompting”](https://learn.chatgpt.com/docs/prompting) and [“Long-running
+    work”](https://learn.chatgpt.com/docs/long-running-work).
+
+[^worktrees]: Anthropic, [“Run parallel sessions with
+    worktrees”](https://code.claude.com/docs/en/worktrees). OpenAI, [“Git
+    worktrees”](https://learn.chatgpt.com/docs/environments/git-worktrees).
+
+[^sessions]: Anthropic, [“How Claude Code
+    works”](https://code.claude.com/docs/en/how-claude-code-works) and [“Manage
+    sessions”](https://code.claude.com/docs/en/sessions).
+
+[^checkpoints]: Anthropic,
+    [“Checkpointing”](https://code.claude.com/docs/en/checkpointing).
+
+[^claude-memory]: Anthropic, [“How Claude remembers your
+    project”](https://code.claude.com/docs/en/memory).
+
+[^agents-md]: OpenAI, [“Custom instructions with
+    AGENTS.md”](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
+
+[^permissions]: Anthropic, [“Configure
+    permissions”](https://code.claude.com/docs/en/permissions) and [“Choose a
+    permission mode”](https://code.claude.com/docs/en/permission-modes).
+
+[^codex-permissions]: OpenAI, [“Agent approvals and
+    security”](https://learn.chatgpt.com/docs/agent-approvals-security) and
+    [“Codex CLI command
+    reference”](https://developers.openai.com/codex/cli/reference).
+
+[^goal-mode]: OpenAI, [“Long-running
+    work”](https://learn.chatgpt.com/docs/long-running-work) and [“Slash
+    commands in Codex
+    CLI”](https://learn.chatgpt.com/docs/reference/slash-commands).
+
+[^ralph]: Anthropic, [Ralph Wiggum plugin
+    documentation](https://github.com/anthropics/claude-code/blob/main/plugins/ralph-wiggum/README.md).
+
+[^mcp]: Anthropic, [“Connect Claude Code to tools via
+    MCP”](https://code.claude.com/docs/en/mcp). Model Context Protocol,
+    [specification](https://modelcontextprotocol.io/specification).
+
+[^mcp-extensions]: Model Context Protocol, [“Extensions
+    Overview”](https://modelcontextprotocol.io/extensions/overview).
+
+[^plugins]: Anthropic, [“Extend Claude
+    Code”](https://code.claude.com/docs/en/features-overview) and [“Create
+    plugins”](https://code.claude.com/docs/en/plugins).

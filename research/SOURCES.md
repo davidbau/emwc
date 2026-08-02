@@ -37,6 +37,64 @@ uses them to locate the model/tool loop within the intellectual tradition,
 then uses production source to analyze persistence, permissions, compaction,
 execution, and acceptance.
 
+## Current product guides
+
+Retrieved 2026-08-02. These documents support the concrete product examples in
+the chapter. They are deliberately separate from the pinned source evidence:
+commands, paths, modes, and limits are current behavior and will change faster
+than the model/tool architecture.
+
+### Claude Code
+
+- [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works):
+  agentic loop, tools, sessions, checkpoints, context, and compaction.
+- [Best practices](https://code.claude.com/docs/en/best-practices) and [common
+  workflows](https://code.claude.com/docs/en/common-workflows): explore/plan/
+  implement workflow, verification, context management, resuming, parallel
+  sessions, and noninteractive use.
+- [Memory](https://code.claude.com/docs/en/memory): instruction-file scopes,
+  load order, auto-memory location, and the distinction between behavioral
+  context and enforced configuration.
+- [Permissions](https://code.claude.com/docs/en/permissions), [permission
+  modes](https://code.claude.com/docs/en/permission-modes), and
+  [checkpointing](https://code.claude.com/docs/en/checkpointing): authority,
+  sandboxing, plan and bypass modes, automatic file snapshots, and rewind
+  limits.
+- [Worktrees](https://code.claude.com/docs/en/worktrees), [MCP](https://code.claude.com/docs/en/mcp),
+  and [extension overview](https://code.claude.com/docs/en/features-overview):
+  workspace isolation and the distinct roles of skills, subagents, hooks, MCP
+  servers, and plugins.
+- Model Context Protocol [core
+  specification](https://modelcontextprotocol.io/specification) and [extensions
+  overview](https://modelcontextprotocol.io/extensions/overview): host/client/
+  server roles, tools/resources/prompts, and the narrower formal meaning of a
+  negotiated optional protocol extension.
+- [`anthropics/claude-code` Ralph Wiggum plugin](https://github.com/anthropics/claude-code/blob/main/plugins/ralph-wiggum/README.md):
+  a concrete stop-hook implementation of repeated prompting with iteration and
+  completion limits.
+
+### Codex
+
+- [Prompting](https://learn.chatgpt.com/docs/prompting) and [long-running
+  work](https://learn.chatgpt.com/docs/long-running-work): the distinction
+  among an ordinary prompt, plan mode, and a persistent goal with outcome,
+  constraints, and verification.
+- [Slash commands](https://learn.chatgpt.com/docs/reference/slash-commands):
+  current `/plan` and `/goal` lifecycle controls.
+- [Agent approvals and
+  security](https://learn.chatgpt.com/docs/agent-approvals-security): approval
+  policy versus sandbox mode, current `--yolo` alias, and externally isolated
+  full-access use.
+- [Git worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees):
+  isolated checkouts for parallel chats.
+- [Custom instructions with
+  `AGENTS.md`](https://learn.chatgpt.com/docs/agent-configuration/agents-md):
+  personal and project instruction discovery, precedence, and size limits.
+
+These are good user guides because they describe the mechanisms and their
+failure boundaries, not only the command syntax. The chapter uses product
+terms as examples while teaching the more durable controller concepts.
+
 ## End-to-end control-flow anchors
 
 ### Codex
