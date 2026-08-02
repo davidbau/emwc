@@ -70,7 +70,36 @@ chapter notes; it is not intended to be a finished bibliography.
 
 ## Chapter 15: Rules That Cross the Codebase
 
-Research pending.
+- Patrick Cousot and Radhia Cousot, “Abstract Interpretation: A Unified Lattice
+  Model for Static Analysis of Programs by Construction or Approximation of
+  Fixpoints” (POPL 1977): the foundational account of abstract execution over
+  an approximate domain and computation of fixed points.
+  <https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml>
+- GitHub, *CodeQL data flow documentation*: distinguishes AST, control flow,
+  value-preserving data flow, and taint propagation; global analysis models
+  calls and fields with explicit sources, sinks, barriers, and library summaries.
+  The docs also state the practical problems: unavailable library code, runtime
+  dispatch, aliasing, graph size, and cost.
+  <https://codeql.github.com/docs/writing-codeql-queries/about-data-flow-analysis/>
+- Peter O'Hearn et al., “Finding inter-procedural bugs at scale with Infer
+  static analyzer” (Meta, 2017): examples from DuckDuckGo and OpenSSL and
+  deployment claims from millions of lines with thousands of changes daily;
+  emphasizes function summaries and incremental interprocedural analysis.
+  <https://engineering.fb.com/2017/09/06/android/finding-inter-procedural-bugs-at-scale-with-infer-static-analyzer/>
+- Cristiano Calcagno et al., “Moving Fast with Software Verification” (NASA
+  Formal Methods, 2015): primary paper on integrating Infer's compositional
+  analysis into Facebook's fast code-review workflow.
+  <https://doi.org/10.1007/978-3-319-17524-9_1>
+- Caitlin Sadowski et al., “Tricorder: Building a Program Analysis Ecosystem”
+  (ICSE 2015): analysis at Google as a product and ecosystem; reported roughly
+  93,000 results per day, maintained by a small platform team with analyzers
+  contributed across the company, feedback and automatic fixes in workflow.
+  <https://research.google/pubs/tricorder-building-a-program-analysis-ecosystem/>
+- Leo Pruijt et al., “The Accuracy of Dependency Analysis in Static
+  Architecture Compliance Checking” (SPE 2017): architectural conformance
+  checks depend on the accuracy of the extracted dependency model; evaluation
+  of ten tools is useful evidence against treating import rules as trivial.
+  <https://doi.org/10.1002/spe.2421>
 
 ## Chapter 16: Contracts, Models, and Proof
 
