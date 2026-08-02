@@ -11,6 +11,16 @@ Working source map for
 | David Bau, [“The Art of Wanting”](https://davidbau.com/archives/2026/01/14/the_art_of_wanting.html), 2026 | The loop of understanding implications, specifying a choice, recognizing the result, revising, and accepting responsibility; a modern account of the human work that remains when production is automated |
 | Harold Abelson and Gerald Jay Sussman, [SICP preface](https://lfe.gitbooks.io/sicp/content/fm/preface-1.html) | Programs as carefully composed expressions of procedural ideas and computation as a medium for managing intellectual complexity |
 
+## Chapter 10: languages for what matters
+
+| Source | Contribution to Chapter 10 |
+|---|---|
+| E. F. Codd, [“A Relational Model of Data for Large Shared Data Banks”](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks), 1970 | Relations and a data sublanguage as a logical surface independent of internal storage; constraints, consistency, and representation independence as leverage |
+| Object Management Group, [UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/) | A broad standardized family of structural and behavioral notations; useful when a selected diagram answers a question, but not an automatic specification or maintained code connection |
+| Marjan Mernik, Jan Heering, and Anthony Sloane, [“When and How to Develop Domain-Specific Languages”](https://ir.cwi.nl/pub/10893/10893D.pdf), 2005 | DSL benefits in domain expressiveness and usability, paired with the substantial cost of domain analysis and language implementation expertise |
+| HL7, [FHIR R5 `StructureDefinition`](https://hl7.org/fhir/R5/structuredefinition.html) | Ambitious machine-readable domain modeling: resources and data types, extensions, constraints, profiles, version and publishing metadata, validation, and code-generation affordances |
+| Cedar, [language reference](https://docs.cedarpolicy.com/) | Narrow human-readable authorization language separating policy from application implementation; principals, actions, resources, context, schema validation, and analyzability |
+
 ## Human understanding and responsibility
 
 | Source | Contribution to the chapter |
