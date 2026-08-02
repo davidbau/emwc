@@ -70,7 +70,25 @@
 
 ## Chapter 20: Simulated Worlds
 
-Research pending.
+- FoundationDB, “Simulation and Testing,” plus Zhou et al., “FoundationDB: A
+  Distributed Unbundled Transactional Key Value Store” (SIGMOD 2021): the
+  database was designed with a deterministic, single-process simulation of
+  networks, disks, processes, workloads, failures, and recovery; paired with
+  live performance and hardware failure testing because the simulation omits
+  real parallelism and physical behavior.
+  <https://apple.github.io/foundationdb/testing.html>
+  <https://www.foundationdb.org/files/fdb-paper.pdf>
+- Madan Musuvathi, Shaz Qadeer, and Thomas Ball, “CHESS: A Systematic Testing
+  Tool for Concurrent Software” (MSR-TR-2007-149): replaces uncontrolled
+  scheduling with a deterministic scheduler, repeatedly replays a scenario,
+  and systematically explores schedules, prioritizing small preemption bounds.
+  <https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2007-149.pdf>
+- Jepsen, project and research-ethics descriptions: executes workloads against
+  real dedicated clusters, introduces faults through a nemesis, and checks
+  histories against a model. Included as the necessary external complement to
+  simulation, and as an example of precise public claims.
+  <https://jepsen.io/>
+  <https://jepsen.io/analyses/ethics>
 
 ## Chapter 21: Replaying and Expanding Real Use
 
