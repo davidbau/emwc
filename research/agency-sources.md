@@ -76,3 +76,21 @@ Working source map for
 - IEEE 754 floating-point behavior.
 - Cedar as a full student lab if it is only a short exhibit in the chapter.
 - Parnas's A-7E requirements work and tabular specifications.
+
+## Chapter 29: Understanding Without Reading Everything
+
+| Source | Contribution to Chapter 29 |
+|---|---|
+| Peter Pirolli and Stuart Card, [“The Sensemaking Process and Leverage Points for Analyst Technology”](https://docslib.org/doc/10465622/the-sensemaking-process-and-leverage-points-for-analyst-technology-as-identified-through-cognitive-task-analysis), 2005 | Separates a foraging loop that searches, filters, reads, and extracts evidence from a sensemaking loop that develops representations and hypotheses; useful model for investigation rather than repository summarization |
+| Jonathan Sillito, Gail Murphy, and Kris De Volder, [“Questions Programmers Ask During Software Evolution Tasks”](https://citeseerx.ist.psu.edu/document?doi=3dda5d9a5e4eb27760e8a4a381a1057ce0ba7d65&repid=rep1&type=pdf), 2006 | Empirical catalog of 44 question types, organized from finding initial focus through understanding dependencies and total impact; supports question-led navigation |
+| Mark Weiser, [“Program Slicing”](https://courses.cs.washington.edu/courses/cse503/11au/readings/weiser-slicing-icse81.pdf), 1981 | Formalizes the experienced programmer's practice of retaining only code relevant to a chosen variable and program point; a precise intellectual ancestor of narrow reading |
+| Simon Marlow, [“Indexing Code at Scale with Glean”](https://engineering.fb.com/2024/12/19/developer-tools/glean-open-source-code-indexing/), 2024 | Meta's open fact store and query system for cross-language definitions, references, types, call relationships, navigation, documentation, semantic change summaries, and incident-to-change links; understanding infrastructure at monorepo scale |
+| David Bau, [“The Teleport Contest”](https://mazesofmenace.ai/announcement/), 2026 | Session viewer aligns C and JavaScript RNG profiles, screen differences, keystrokes, and board state on one timeline; example of converting a narrow human investigation into instrumentation usable across hundreds of thousands of generated lines |
+
+## Chapter 30: Recognizing What You Built
+
+Research pending.
+
+## Chapter 31: Responsibility
+
+Research pending.
