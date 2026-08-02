@@ -134,10 +134,11 @@ cells and status lines; memory retains maps and features; a priority policy
 handles emergency, tactical, strategic, and exploration decisions; adapters
 drive either C NetHack or the JavaScript port.[^selfplay]
 
-That interface choice is the key. The same explorer can collect authoritative
-C sessions and stress the JS implementation. Its traces become replay inputs
-for differential comparison. The agent is not the oracle. C behavior, PRNG and
-screen traces, assertions, and crash detectors judge what it reaches.
+A shared terminal interface makes every journey reusable. The same explorer
+can collect authoritative C sessions and stress the JS implementation. Its
+traces become replay inputs for differential comparison. The agent is not the
+oracle. C behavior, PRNG and screen traces, assertions, and crash detectors
+judge what it reaches.
 
 The development notes are instructive. A nearest-frontier exploration policy
 could oscillate in corridor walls while missing reachable stairs. Coverage

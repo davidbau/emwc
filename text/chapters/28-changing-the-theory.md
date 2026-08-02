@@ -147,8 +147,8 @@ behavior into the model or change the model.
 
 Cleanup is part of the change, not optional polish. Remove obsolete flags,
 dual writes, adapters, translations, suppressions, names, and documentation.
-Run rules that keep them from returning. The point is not fewer lines; it is
-one coherent explanation instead of several fossilized ones.
+Run rules that keep them from returning. Cleanup leaves one coherent
+explanation instead of several fossilized ones; the line count is incidental.
 
 ## When a rewrite is justified
 
@@ -183,11 +183,11 @@ names. Removing the central workaround did not remove the idea. Agents learned
 it again from the remaining code. After more than 200,000 lines had
 accumulated, I restarted.[^ch28-teleport]
 
-The useful operation was not deletion. Before restarting, I spent days
-extracting debugging discoveries, sound architectural decisions, coding
-conventions, tests, and the crucial lesson about game-loop ordering. The new
-project began with the reference C implementation, deterministic sessions, and
-knowledge purchased by the failure.
+Restarting was the cheap part. Before restarting, I spent days extracting
+debugging discoveries, sound architectural decisions, coding conventions,
+tests, and the lesson about game-loop ordering. The new project began with the
+reference C implementation, deterministic sessions, and knowledge purchased by
+the failure.
 
 Call this **distill and reboot**. Distillation should produce concrete assets:
 

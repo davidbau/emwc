@@ -133,8 +133,8 @@ person knows all of its code.
 
 It is not enough to have agents review one another. More production creates
 more work to integrate and more places for errors to hide. Nor can the human
-stand behind the agents and read every line. The point of the old engineering
-machinery was that nobody could read every line then either.
+stand behind the agents and read every line. The old engineering machinery
+existed precisely because nobody could read every line then either.
 
 Producing code is not the same thing as producing software. A large program
 must keep working after the conversation that created it is forgotten. It must

@@ -173,9 +173,8 @@ This is sensor placement for software. We are not measuring everything. We are
 placing a measurement where two consequential states first become distinguishable.
 
 The first attempt will be incomplete. An incident or code review reveals a new
-latent distinction; the observation model grows. What matters is that the
-lesson becomes instrumentation or a check instead of remaining in one engineer's
-memory.
+latent distinction; the observation model grows. Each lesson should become
+instrumentation or a check instead of remaining in one engineer's memory.
 
 ## The pony, the zombie, and the oracle
 

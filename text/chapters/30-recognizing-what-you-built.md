@@ -18,7 +18,7 @@ that keeps engineering connected to its purpose.
 
 ## The requirement is in the world
 
-Michael Jackson drew a crucial distinction between the world and the machine.
+Michael Jackson separated the world from the machine.
 The machine is what we build. The requirement describes the condition we want
 in the world. A specification describes behavior at the interface between the
 two that should bring that condition about.[^world]

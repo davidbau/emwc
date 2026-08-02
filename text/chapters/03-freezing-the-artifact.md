@@ -313,7 +313,7 @@ of developers can share the result without rerunning it.
 The release process carries the identity forward. Google's account describes
 packages with unique hashes and build labels, reports tying releases to source
 changes, tests rerun in the release context, canary deployment, and rollback.
-The important fact is continuity: the artifact tested at a revision is the
+Continuity is the release invariant: the artifact tested at a revision is the
 artifact packaged, identified, and offered to the deployment system. A green
 source tree is not permitted to stand in for a different release object.
 

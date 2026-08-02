@@ -45,9 +45,8 @@ payment worker never communicated directly.
 
 If neither \(a \rightarrow b\) nor \(b \rightarrow a\), the two events are
 concurrent. They may occur at different readings of a clock. They may even have
-occurred at different apparent times by a large margin. What matters is that
-the computation contains no path by which either could have affected the
-other.
+occurred at different apparent times by a large margin. The computation
+contains no path by which either could have affected the other.
 
 This is a partial order. It leaves some pairs unordered. That is not missing
 data. It is an honest description of the system.
@@ -310,9 +309,9 @@ self-certifying.
 
 The payoff is not a prettier waterfall diagram. It is a history whose claims
 survive scrutiny. Once two implementations can emit histories with stable
-identities and causal edges, we can compare them. The useful question is no
-longer, “Why did these executions end differently?” It is, “What is the first
-event at which their causal stories disagree?”
+identities and causal edges, the comparison can stop asking, “Why did these
+executions end differently?” and ask, “What is the first event at which their
+causal stories disagree?”
 
 That is the subject of the next chapter.
 

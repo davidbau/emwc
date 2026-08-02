@@ -233,10 +233,10 @@ JavaScript port emit the same schema. His comparator stopped at the first
 differing entity and field and included the nearby C call site. At step 42 the
 two screens could no longer conceal the two histories.
 
-The important move was not telling the agent, “Do not hardcode.” That advice is
-too weak to test. The environment required agreement on hit points, entity
-state, position, tameness, fear, random-number position, and other selected
-facts. A shallow imitation had to become a causal implementation to pass.
+Telling the agent “Do not hardcode” would have been too weak to test. Changing
+the objective forced agreement on hit points, entity state, position, tameness,
+fear, random-number position, and other selected facts. A shallow imitation had
+to become a causal implementation to pass.
 
 The case also states its own limit. Unrecorded state could still diverge. The
 reference could contain bugs. The chosen sessions could miss behaviors. But

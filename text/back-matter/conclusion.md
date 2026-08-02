@@ -51,9 +51,9 @@ other mechanism.
 
 Then we give important ideas a durable language. A schema, type, state machine,
 policy, table, protocol, or small domain-specific language can preserve a
-decision more precisely than a conversation. The point is not to replace
-understanding with notation. It is to put the distinctions we understand where
-both people and machines can use them.
+decision more precisely than a conversation. Notation does not replace
+understanding. It puts the distinctions we understand where both people and
+machines can use them.
 
 Verification and testing turn those distinctions into opposition. Static
 checks reject whole classes of artifact. Types, effects, ownership rules,
@@ -116,7 +116,7 @@ operational concern becomes a semantic event and a rollback threshold. A
 compatibility promise becomes an executable suite. An uncertain product choice
 becomes a reversible experiment with a named decision-maker.
 
-## What remains human
+## Three forms of human agency
 
 There is no single task left over after automation that defines the human
 role. There are at least three kinds of agency.

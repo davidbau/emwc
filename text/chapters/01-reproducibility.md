@@ -53,7 +53,7 @@ supposedly deterministic. Neural-network inference can be deterministic.
 Ordinary programs can contain random choices, races, approximate calculations,
 and unpredictable inputs.
 
-The useful distinction is between two kinds of claims.
+Statistical models and software mechanisms support different kinds of claims.
 
 A statistical model is commonly selected using a claim about performance over
 a distribution:
@@ -62,8 +62,8 @@ a distribution:
 \mathbb{E}_{x \sim D}[\operatorname{score}(M,x)] \geq \alpha.
 \]
 
-The claim permits individual cases to vary or fail. What matters is aggregate
-behavior under the distribution represented by \(D\).
+The claim tolerates individual failures. It asserts aggregate behavior under
+the distribution represented by \(D\).
 
 An ordinary software mechanism is where we try to enforce a property for every
 admitted operation:
@@ -184,10 +184,10 @@ where:
 - \(e\) is the build and execution environment;
 - \(\tau\) is the resulting execution trace.
 
-The crucial move is to stop treating \(n\) as magic. It is another input. It
-can include the value returned by the clock, the next random number, the thread
-chosen by the scheduler, the order in which messages arrive, the point at
-which a disk fails, or the address selected by a memory allocator.
+Treat \(n\) as an input rather than as magic. It can include the value returned
+by the clock, the next random number, the thread chosen by the scheduler, the
+order in which messages arrive, the point at which a disk fails, or the address
+selected by a memory allocator.
 
 Consider a camera. We expect two photographs of the same scene to contain
 slightly different pixels. This does not show that the image-processing

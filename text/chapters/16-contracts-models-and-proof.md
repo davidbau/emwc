@@ -68,8 +68,8 @@ the failure boundary negotiable at every call site.
 Contracts can be checked at runtime, statically, or both. Runtime checks see
 concrete values but cover only executions that occur. Static proof covers the
 program model but may need annotations and invariants that a solver cannot
-infer. The useful engineering pattern is often mixed: validate facts entering
-from the world, represent them in a stronger internal type, and prove or check
+infer. A practical design mixes the two: validate facts entering from the
+world, represent them in a stronger internal type, and prove or check
 compositions within the controlled core.
 
 Be explicit about termination. A partial-correctness proof says what follows if

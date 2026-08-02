@@ -9,8 +9,8 @@ that request, runs the tool, captures what happened, and shows the result to the
 model. This repeats until the model gives a final answer or the software around
 it makes the loop stop.
 
-That distinction is the beginning of using agents intelligently. The model is
-the unpredictable component. The agent is the whole system built around it.
+The model is the unpredictable component. The agent is the whole system built
+around it.
 
 ```mermaid
 flowchart LR
@@ -88,27 +88,24 @@ The model call in the middle is not intrinsically agentic. Given an input, the
 model produces an output. Agency comes from putting that call in a feedback
 loop whose output can cause actions and whose actions become the next input.
 
-This is not merely a pedagogical simplification. Three large open-source coding
-agents—Codex, Gemini CLI, and OpenCode—organize their production systems around
-this loop. They disagree about types, process boundaries, provider APIs,
-permission languages, and user interfaces. They agree that a model step either
-finishes the work or emits tool calls whose results must be placed back in the
-conversation before the next model step.
+Production agents use this loop directly. Codex, Gemini CLI, and OpenCode
+disagree about types, process boundaries, provider APIs, permission languages,
+and user interfaces. All three require a model step either to finish the work
+or emit tool calls whose results return to the conversation before the next
+model step.
 
-The shape of the loop is older than language models. Interactive programs have
+Observation-action loops predate language models. Interactive programs have
 long alternated between reading an observation, selecting an action, changing
-some state, and reading again. What changed was the component selecting the
-action. The ReAct work made the alternation explicit for language models by
-interleaving reasoning, actions, and returned observations. Toolformer studied
-how a model could learn when to call an external API and how to incorporate its
-result.[^react] A coding agent turns that basic pattern into an engineering
-system with persistent sessions, tools that can alter valuable artifacts,
-permission boundaries, and acceptance criteria.
+some state, and reading again. A language model now selects the next action
+from a textual representation of the current situation.[^react] A coding agent
+turns that basic pattern into an engineering system with persistent sessions,
+tools that can alter valuable artifacts, permission boundaries, and acceptance
+criteria.
 
-This history also prevents a common category error. The model may select an
-action in the loop, but the harness defines the action's semantics. A request
-named `edit_file` has no effect until ordinary software decides which file it
-may address, how the patch is interpreted, what is recorded, and whether the
+Action selection is not action semantics. The model may select an action in the
+loop, but the harness defines what that action means. A request named
+`edit_file` has no effect until ordinary software decides which file it may
+address, how the patch is interpreted, what is recorded, and whether the
 operation is allowed.
 
 ## A turn is not a model call
@@ -146,7 +143,7 @@ The user experiences one turn. The model has been invoked seven times. Between
 invocations, deterministic software changed the world and reported what
 happened.
 
-This distinction explains several familiar surprises. A model can be excellent
+These three units explain several familiar surprises. A model can be excellent
 at reasoning and the agent can still fail because a tool result was truncated.
 The model can ask for the right test and the agent can still fail because the
 command ran in the wrong directory. A session can resume successfully even
@@ -177,8 +174,8 @@ a search may be returned by a tool. A source file may be read because the model
 asked to read it. But a file that never crosses this boundary is not known to
 the model during that step.
 
-This makes the context assembler one of the two central chokepoints in Figure
-1. It determines the agent's effective knowledge. When an agent repeatedly
+The context assembler is one of the two central chokepoints in Figure 1. It
+determines the agent's effective knowledge. When an agent repeatedly
 misses an architectural constraint, the durable remedy is often not a more
 forceful one-time prompt. It may be a checked project instruction, a better
 search tool, a smaller task boundary, a state report, or a test result that
@@ -408,9 +405,9 @@ chat into versioned project instructions, and move invariants from instructions
 into executable checks.
 
 **Control step size with feedback.** Ask for changes small enough that the
-available observations can localize a mistake. The useful step is not the
-largest change the model can produce; it is the largest change the system can
-check cheaply and unambiguously.
+available observations can localize a mistake. The largest safe step is the
+largest change the system can check cheaply and unambiguously, not the largest
+change the model can produce.
 
 **Keep acceptance independent.** Let the agent use tests while it works. Then
 run the required gate outside its discretion. Keep some evaluations out of the
@@ -425,7 +422,7 @@ The prompt matters, but the strongest interventions are often downstream of
 prompting. They determine what the model can observe, what actions can have
 effects, what persists, and what evidence the result must satisfy.
 
-## What remains stable
+## The durable architecture
 
 The products discussed here will change. Tool names, permission modes, context
 limits, model APIs, and orchestration features will date quickly. The component
@@ -454,4 +451,12 @@ and [OpenCode](https://github.com/anomalyco/opencode/tree/1882c33827cf0ce5c948b6
 The exact local source paths and control-flow anchors are recorded in
 [`research/SOURCES.md`](../../research/SOURCES.md).
 
-[^react]: Shunyu Yao et al., [“ReAct: Synergizing Reasoning and Acting in Language Models”](https://arxiv.org/abs/2210.03629), ICLR 2023; and Timo Schick et al., [“Toolformer: Language Models Can Teach Themselves to Use Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023. These papers establish important model-and-tool patterns; the production harness described here adds the software boundaries needed for consequential coding work.
+[^react]: ReAct made the alternation explicit for language models by
+    interleaving reasoning, actions, and returned observations: Shunyu Yao et
+    al., [“ReAct: Synergizing Reasoning and Acting in Language
+    Models”](https://arxiv.org/abs/2210.03629), ICLR 2023. Toolformer studied
+    how a model could learn when to call an external API and incorporate its
+    result: Timo Schick et al., [“Toolformer: Language Models Can Teach
+    Themselves to Use Tools”](https://arxiv.org/abs/2302.04761), NeurIPS 2023.
+    These are antecedents of the model-and-tool loop; a production coding agent
+    adds persistence, permissions, execution, compaction, and acceptance.

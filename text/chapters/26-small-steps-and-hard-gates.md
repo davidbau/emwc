@@ -83,8 +83,9 @@ Ask the agent to write the migration table before writing code:
 | cutover | optional | authoritative | supported | authoritative | switch flag |
 | contract | gone | authoritative | gone | authoritative | forward repair |
 
-The exact columns vary. The point is to prove compatibility and reversal for
-each state rather than hope that the final state arrives everywhere at once.
+The exact columns vary. The table must demonstrate compatibility and reversal
+for each state rather than assume that the final state arrives everywhere at
+once.
 
 ## A gate preserves accumulated evidence
 

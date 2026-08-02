@@ -205,13 +205,12 @@ implementation code. It moves upward. Human-readable languages become the
 surface on which people state the distinctions they intend the much larger
 artifact to preserve.
 
-Readable source will therefore remain important. The point is no longer that a
-person must inspect every generated line. The point is that people need precise
-forms in which they can think. Natural language is excellent for exploring a
-problem but permits gaps and charitable interpretation. Low-level code can be
-exact while drowning the decision in machinery. Schemas, types, tables,
-contracts, state machines, policies, and small programs occupy the useful space
-between them.
+Readable source will therefore remain important because people need precise
+forms in which they can think, not because a person must inspect every
+generated line. Natural language is excellent for exploring a problem but
+permits gaps and charitable interpretation. Low-level code can be exact while
+drowning the decision in machinery. Schemas, types, tables, contracts, state
+machines, policies, and small programs occupy the useful space between them.
 
 The next chapters examine those handholds. We will not search for one universal
 notation. We will choose languages fitted to the claim: static relationships,

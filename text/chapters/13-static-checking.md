@@ -47,10 +47,10 @@ retry loop, a direct dependency on an internal package, or a call to the system
 clock from business logic. A particular system may forbid each one.
 
 There is no deep technical boundary between a compiler error and a lint error.
-Both are programs making claims about another program. The important difference
-is governance. The language designers own one set of claims. The project owns
-the other. When a local convention carries real correctness weight, calling it
-“style” is a way to evade the decision.
+Both are programs making claims about another program. Governance separates
+them. The language designers own one set of claims. The project owns the other.
+When a local convention carries real correctness weight, calling it “style” is
+a way to evade the decision.
 
 At Google, the Error Prone project made this point concrete. Its authors added
 checks to the Java compiler pipeline, after parsing, type attribution, and flow

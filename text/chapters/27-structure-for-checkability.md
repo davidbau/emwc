@@ -117,11 +117,11 @@ synchronization occur in an order that preserves recovery after power loss. A
 test VFS simulates disk faults and exhaustion that would be awkward and unsafe
 to arrange on a real filesystem.
 
-The important achievement is not the interface syntax. SQLite placed the
-uncertain behavior beneath one semantic choke point, then built adapters that
-could observe and adversarially control it. The same structure supports
-portability, testing, and debugging because all three require substituting the
-environment without rewriting the database.
+SQLite's achievement was not the interface syntax. It placed uncertain
+behavior beneath one semantic choke point, then built adapters that could
+observe and adversarially control it. The same structure supports portability,
+testing, and debugging because all three require substituting the environment
+without rewriting the database.
 
 ## FoundationDB designed for the simulator
 

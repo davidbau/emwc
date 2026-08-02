@@ -72,8 +72,8 @@ tools/
 .ci/                      neutral build and acceptance configuration
 ```
 
-Do not create empty directories merely to look complete. The important feature
-is the separation of purpose. A policy in `spec/` is easier to protect than a
+Do not create empty directories merely to look complete. Separate artifacts
+that serve different purposes. A policy in `spec/` is easier to protect than a
 policy scattered among generated handlers. A replay corpus has different
 review and privacy requirements from source. Decision records should explain
 choices whose rationale cannot be recovered from the current code.

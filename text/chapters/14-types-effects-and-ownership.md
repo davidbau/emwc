@@ -66,9 +66,9 @@ as `Option<T>` or `T | null`, then require callers to handle the absent case.
 
 This is sometimes summarized as “make illegal states unrepresentable.” Taken
 literally, that goal is impossible. The world can always violate a deeper
-condition than the type system expresses. The useful question is economic:
-which invalid states are common or costly enough to exclude from the program's
-ordinary vocabulary?
+condition than the type system expresses. The economic question is which
+invalid states are common or costly enough to exclude from the program's
+ordinary vocabulary.
 
 Types also carry a representation invariant through change. If a dozen Boolean
 fields are replaced by a closed set of states, the compiler identifies code
