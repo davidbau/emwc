@@ -1,7 +1,15 @@
-# Sources for the agency chapter
+# Sources for the specification and agency parts
 
 Working source map for
 [`text/drafts/agency-combined.md`](../text/drafts/agency-combined.md).
+
+## Chapter 9: programming as theory building
+
+| Source | Contribution to Chapter 9 |
+|---|---|
+| Peter Naur, [“Programming as Theory Building”](https://gwern.net/doc/cs/algorithm/1985-naur.pdf), 1985 | Programming as knowledge held by programmers rather than text production; the programmer's theory maps the world to the program, justifies design choices, and supports intelligent modification; compiler-transfer and industrial-system cases show what documentation fails to carry |
+| David Bau, [“The Art of Wanting”](https://davidbau.com/archives/2026/01/14/the_art_of_wanting.html), 2026 | The loop of understanding implications, specifying a choice, recognizing the result, revising, and accepting responsibility; a modern account of the human work that remains when production is automated |
+| Harold Abelson and Gerald Jay Sussman, [SICP preface](https://lfe.gitbooks.io/sicp/content/fm/preface-1.html) | Programs as carefully composed expressions of procedural ideas and computation as a medium for managing intellectual complexity |
 
 ## Human understanding and responsibility
 
