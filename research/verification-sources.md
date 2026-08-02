@@ -103,4 +103,31 @@ chapter notes; it is not intended to be a finished bibliography.
 
 ## Chapter 16: Contracts, Models, and Proof
 
-Research pending.
+- C. A. R. Hoare, “An Axiomatic Basis for Computer Programming” (CACM,
+  1969): axioms and inference rules for proving program properties; origin of
+  the precondition-command-postcondition presentation used in the chapter.
+  <https://doi.org/10.1145/363235.363259>
+- Niki Vazou, Eric Seidel, and Ranjit Jhala, “LiquidHaskell: Experience with
+  Refinement Types in the Real World” (Haskell Symposium, 2014): combines
+  refinement types and SMT solving; evaluated properties over more than 10,000
+  lines from existing Haskell libraries.
+  <https://doi.org/10.1145/2633357.2633366>
+- Chris Newcombe et al., “Use of Formal Methods at Amazon Web Services”
+  (2014; CACM version 2015): AWS engineers used TLA+ specifications and model
+  checking for difficult distributed-system designs; reports both subtle bugs
+  found and the limits of trying to verify implementation code directly.
+  <https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf>
+- Gerwin Klein et al., “Comprehensive Formal Verification of an OS
+  Microkernel” (TOCS, 2014): an evolving machine-checked chain for seL4 from
+  high-level safety/security claims through functional correctness and, for
+  supported configurations, C-to-binary correspondence. Explicitly discusses
+  assumptions and maintenance.
+  <https://trustworthy.systems/publications/nicta_full_text/7371.pdf>
+- seL4 Foundation, “What the Proofs Assume”: official explanation of the
+  theorem boundary, including hardware, boot code, DMA, and physical-fault
+  assumptions; useful corrective to the phrase “proved correct.”
+  <https://sel4.systems/Verification/assumptions.html>
+- CompCert manual, “A formally verified compiler”: states the actual semantic
+  preservation theorem and enumerates unverified stages such as preprocessing,
+  assembling, and linking. A model example of publishing a trusted boundary.
+  <https://compcert.org/man/manual001.html>
