@@ -128,10 +128,9 @@ message sequence, resource bound, state transition, or absence of an event. It
 can inspect public interfaces or use special instrumentation. Its oracle judges
 only those observations. A program is free to be wrong everywhere else.
 
-This is not an argument for testing private implementation details. Tests tied
-to incidental representation make change expensive. If a test requires a hash
-table to have a particular bucket layout, a harmless refactoring becomes a
-failure. The answer is to expose semantic state: facts the design claims will
+Tests tied to incidental representation make change expensive. If a test
+requires a hash table to have a particular bucket layout, a harmless refactoring
+becomes a failure. Expose semantic state instead: facts the design claims will
 remain meaningful across implementations.
 
 For a game, semantic state includes an entity's identity, kind, position,

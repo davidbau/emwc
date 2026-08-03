@@ -160,12 +160,10 @@ incoming channels until their markers arrive; those messages are the channel
 state across the cut.
 
 The original presentation assumes error-free FIFO channels and finite message
-delay.[^snapshot] Real systems may not provide those conditions. The lesson is
-not to paste the marker algorithm onto any queue. The lesson is that a global
-observation needs a protocol and a stated system model. If a channel can
-reorder, duplicate, or lose messages, the snapshot mechanism must account for
-those behaviors with sequence numbers, acknowledgements, durable positions, or
-a different algorithm.
+delay.[^snapshot] A global observation therefore needs both a protocol and a
+stated system model. If a channel can reorder, duplicate, or lose messages, the
+snapshot mechanism must account for those behaviors with sequence numbers,
+acknowledgements, durable positions, or a different algorithm.
 
 The snapshot protocol specifies exactly which composite histories can
 represent a consistent global state. The same discipline applies to an incident

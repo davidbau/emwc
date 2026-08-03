@@ -39,12 +39,12 @@ the first implementation three concrete properties to prove.
 
 Name the system's first trust boundaries. Which callers are authenticated?
 Which data are private? Which external responses are untrusted? Which action is
-irreversible? CISA's secure-by-design guidance makes a useful organizational
-point: security outcomes belong to the producer and should be safe by default,
-not transferred to the user through configuration homework.[^secure-design]
-
-This is not a full threat model. It prevents the generated architecture from
-settling fundamental authority questions by accident.
+irreversible? CISA's Secure by Design guidance assigns producers three duties:
+own customer security outcomes, disclose defects and progress candidly, and put
+leadership behind both commitments. Secure behavior should be the default, not
+configuration homework transferred to the user.[^secure-design] The page does
+not replace a threat model; it keeps generated architecture from settling
+authority questions by accident.
 
 ## Give the repository a shape
 
@@ -109,10 +109,11 @@ replays, fuzzing budgets, migration rehearsal, and perhaps performance smoke
 tests. Expensive or environment-specific suites can be selected by explicit
 flags, but the default should still say what it did not run.
 
-The one-command build and self-testing build are old continuous-integration
-advice, not accommodations for agents.[^app-ci] Agents make the interface more
+Fowler's continuous-integration practice asks each developer to integrate with
+the mainline at least daily, with every integration verified by an automated,
+self-testing build.[^app-ci] Agents make the small command interface more
 valuable because every session can invoke the same contract without learning
-the incidental sequence behind it.
+the incidental tool sequence behind it.
 
 Run `tools/check` in a neutral continuous-integration environment on every
 proposed change. Keep its fast path fast. A gate that developers cannot run or
@@ -284,10 +285,11 @@ object through environments while supplying separately identified
 configuration.
 
 Record provenance: source revision, build instructions, builder identity,
-dependencies, and resulting digest. SLSA's build track describes increasing
-levels of confidence in exactly this connection between artifact, official
-source, build process, and provenance.[^app-slsa] Start by producing the record;
-strengthen isolation and tamper resistance as the consequence demands.
+dependencies, and resulting digest. In SLSA 1.2's Build Track, Level 1 means
+provenance exists; Level 2 adds signed provenance from a hosted build platform;
+Level 3 hardens that platform against interference between builds and hides
+signing material from build steps.[^app-slsa] Start with the record, then add
+tamper resistance as the consequence demands.
 
 Before the first production action, require:
 

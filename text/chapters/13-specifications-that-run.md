@@ -187,8 +187,8 @@ which environmental assumptions
 which code and configurations excluded
 ```
 
-The answer is still remarkable. Its precision makes the remaining work
-visible rather than diminishing the achievement.
+The precisely bounded claim remains remarkable and makes the unproved work
+visible.
 
 ## Design the chain before generating code
 

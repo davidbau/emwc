@@ -135,9 +135,8 @@ oracle. Fuzzers exploit these cheaply because the program and runtime already
 know how to signal the failure.
 
 Absence of a crash is weak evidence for user-facing behavior. Layout, writing,
-ranking, and interactive feel eventually require human judgment. The answer is
-not to pretend that a pixel-difference threshold understands design. It is to
-structure the judgment.
+ranking, and interactive feel eventually require structured human judgment; a
+pixel-difference threshold does not understand design.
 
 Show the reviewer the relevant before and after states, the intended change,
 the supported environments, and any automatically detected differences. Ask a
