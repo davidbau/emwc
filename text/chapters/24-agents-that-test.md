@@ -14,10 +14,9 @@ observe -> update remembered state -> choose goal -> select action -> act
    +--------------------------------------------------------------+
 ```
 
-A useful testing agent also has an outer loop. It records the journey, applies
-oracles, preserves novel or failing cases, minimizes them, and updates what the
-next journey should seek. Exploration without this evidence path produces
-activity, not testing.
+A testing agent also records journeys, applies oracles, preserves and minimizes
+failures, and uses results to direct the next search. Without this evidence
+path, it is merely operating the system.
 
 ## Separate explorer from oracle
 
@@ -25,15 +24,13 @@ The explorer's job is to reach states. The oracle's job is to decide whether
 observed behavior is permitted. Combining them carelessly teaches the explorer
 to redefine success.
 
-An agent searching a web application can be rewarded for visiting new screens,
-new transition types, new server branches, and known high-risk operations. A
-separate runtime detects crashes, accessibility violations, invariant failures,
-and reference mismatches. The explorer need not understand a heap-use-after-free
-to find the action sequence that provokes one.
+For example, reward a web explorer for new screens, transitions, branches, and
+risky operations, while a separate runtime detects crashes, accessibility
+violations, invariant failures, and reference mismatches. The explorer need not
+understand a heap-use-after-free to provoke one.
 
-This separation also permits oracle evolution. A corpus of recorded journeys
-can be rescored when a new invariant or comparator is added. If the only output
-is “agent got reward 37,” the history cannot support a new claim.
+Recorded journeys can be rescored when an oracle changes. A scalar reward
+cannot support a new claim.
 
 Give each oracle its own failure artifact and severity. Deduplicate crashes by
 normalized stack and state, mismatches by first divergence, leaks by retained
@@ -58,16 +55,14 @@ model after each observation; offline generation produces complete tests
 first. A practical agent often mixes them: plan from an abstract model, then
 replan when reality disagrees.
 
-State abstraction controls scale. Raw screenshots, DOM trees, database rows,
-or packet bytes make almost every moment unique. Collapse observations that
-offer the same meaningful actions and obligations. Preserve distinctions tied
-to an oracle or failure hypothesis. If two pages differ only by timestamp, they
-may be one state; if one enables deletion without confirmation, they are not.
+State abstraction controls scale. Raw screenshots or DOM trees make every
+moment unique. Collapse observations with the same meaningful actions and
+obligations, but preserve oracle-relevant distinctions: timestamps may not
+distinguish pages; deletion without confirmation must.
 
-Track uncertainty. The agent may not know whether `d` on a NetHack screen is a
-pet or hostile monster, whether a request completed after a timeout, or whether
-two controls refer to the same object. A belief set is more honest than a
-fabricated fact. Actions can then gather information as well as advance.
+Track uncertainty about ambiguous observations, such as whether a timed-out
+request completed. A belief set permits information-gathering actions instead
+of forcing a fabricated state.
 
 ## Goals for a tester
 
@@ -82,13 +77,19 @@ needs several competing objectives:
 - reliable oracle activation; and
 - short, reproducible failure sequences.
 
-Sapienz made this trade explicit for Android applications. It used
-multi-objective search to maximize coverage and fault revelation while
-minimizing action-sequence length, combining low-level events with reusable
-higher-level motifs. The original evaluation reported 558 previously unknown
-crashes over 1,000 popular applications.[^sapienz] After deployment at
-Facebook, the system designed, ran, and reported tens of thousands of tests per
-day against the Android app.[^sapienz-production]
+Sapienz made this trade explicit for Android applications. Candidate tests were
+sequences of touch and system events; its evolutionary search retained tests on
+three independent objectives: more code coverage, more crashes, and fewer
+events. It combined random fuzzing with reusable event subsequences and seeded
+new searches from previously useful tests. Against the top 1,000 Google Play
+applications, Sapienz found 558 distinct previously unknown crashes. Of the 27
+developers the researchers contacted, 14 confirmed bugs and six supplied
+fixes.[^sapienz]
+
+Facebook deployed Sapienz in September 2017. Hundreds to thousands of emulators
+then generated tens of thousands of tests each day against development builds
+of the Android app, filing reproducible reports before a change reached users.
+By September 2018 it was reporting hundreds of faults per month.[^sapienz-production]
 
 Multi-objective search avoids pretending these measures share a natural unit.
 A long high-coverage sequence and a short crashing sequence can both be valuable
@@ -107,32 +108,37 @@ the agent skills: log in, create a project, equip an item, navigate to a known
 location, provoke a retry, recover a process. Each skill has preconditions,
 parameters, a completion observation, and failure outcomes.
 
-Skills increase depth and reduce search, but they can conceal defects inside
-their implementation. Retain low-level traces. Vary the skill internals and
-occasionally explore without them. A “purchase” macro that always follows the
-happy path will never test interruption between authorization and capture.
+Skills increase depth but can conceal defects. Retain and vary their low-level
+traces: a `purchase` macro that always follows the happy path never tests an
+interruption between authorization and capture.
 
-Planning can be hierarchical. A strategy selects a target feature, a tactical
-layer handles local obstacles, and an action layer emits concrete events. When
-the system surprises the agent, it updates its belief and either repairs the
-plan or records a model mismatch. That mismatch is itself valuable: the test
-model has encountered an unrepresented transition.
+Hierarchical planning lets strategy select a feature, tactics handle obstacles,
+and an action layer emit events. A surprising transition updates the belief and
+records a mismatch in the test model.
 
 ## The NetHack self-play case
 
 NetHack is unusually demanding terrain for an explorer: procedurally generated
 levels, partial observation, stochastic combat, long-lived inventory and
-status, persistent data, terse terminal prompts, and thousands of interacting
-rules. The NetHack Learning Environment was created precisely because the game
-combines fast simulation with long-horizon exploration, planning, and skill
-acquisition.[^nle]
+status, terse terminal prompts, and thousands of interacting rules. A complete
+game can last tens or hundreds of thousands of turns. The NetHack Learning
+Environment (NLE) wrapped the unmodified game dynamics of NetHack 3.6.6 in a
+fast Python interface for reinforcement-learning research. Its default
+observation exposes a matrix of 5,991 symbolic glyph identifiers, status and
+message fields, and inventory; its action space contains 93 movement and
+command actions. The benchmark supplied shorter tasks such as finding the
+stairs or reaching the Oracle because winning the game was beyond existing
+agents.[^nle]
 
-The Mazes of Menace project uses a hand-built YBA/self-play agent for a software
-engineering purpose. It reads the same 80-by-24 terminal interface a person
-sees rather than inspecting internal game state. Perception classifies screen
-cells and status lines; memory retains maps and features; a priority policy
-handles emergency, tactical, strategic, and exploration decisions; adapters
-drive either C NetHack or the JavaScript port.[^selfplay]
+The Mazes of Menace project deliberately gives its YBA/self-play agent less
+access than NLE. It reads the same 80-by-24 terminal a person sees, so the same
+agent can drive C NetHack through `tmux` or the JavaScript port through a
+headless adapter. A screen parser classifies cells; a status parser extracts HP,
+armor, and hunger; a map tracker retains features across turns; and one ordered
+policy chooses among emergency, tactical, strategic, and exploration actions.
+The restriction creates real perception problems. In plain terminal capture,
+`d` might be the player's dog or a hostile monster, so the agent infers a pet
+only after bumping it causes the player and monster to exchange places.[^selfplay]
 
 A shared terminal interface makes every journey reusable. The same explorer
 can collect authoritative C sessions and stress the JS implementation. Its
@@ -140,13 +146,15 @@ traces become replay inputs for differential comparison. The agent is not the
 oracle. C behavior, PRNG and screen traces, assertions, and crash detectors
 judge what it reaches.
 
-The development notes are instructive. A nearest-frontier exploration policy
-could oscillate in corridor walls while missing reachable stairs. Coverage
-computed against the full terminal rectangle did not represent reachable
-dungeon space. A diagnostic script once read the wrong depth field and produced
-a false conclusion that agents were stuck. Improvements came from better state
-and goals—reachable-candidate filtering, opportunistic searching, explicit
-progress tracking—not from asking the policy to “be smarter.”
+The development notes show how tester defects imitate product defects. The
+first C adapter selected DEC line-drawing characters; `tmux` captured the wall
+glyphs as ordinary letters such as `l`, `k`, and `x`, which the parser classified
+as monsters. Another adapter silently discarded startup keystrokes because its
+“running” flag was set only after character generation. In exploration, a
+nearest-frontier policy repeatedly walked toward unreachable rock beside a
+corridor while ignoring a more distant room exit. Fixes required an unambiguous
+ASCII display, explicit adapter state, reachable-frontier filtering, and
+anti-oscillation memory—not a more elaborate action policy.
 
 In an ambitious test agent, the exploration policy is only one component.
 Perception, state identity, adapters, instrumentation, and diagnosis of the
@@ -154,9 +162,9 @@ agent itself consume much of the engineering work.
 
 ## Preserve and minimize journeys
 
-Every run needs an identity: system artifact, environment version, explorer
-policy, policy seed, initial state, action trace, observations, and oracle
-results. Exploration may be stochastic; the resulting test must be replayable.
+Identify every run by artifact, environment, policy and seed, initial state,
+actions, observations, and oracle results. A stochastic search must still
+produce a replayable test.
 
 When a journey fails, freeze the explorer. Replay the exact low-level actions.
 Then minimize them while repairing dependencies: delete irrelevant prefixes
@@ -164,9 +172,8 @@ only if the initial state can be reconstructed; remove actions in chunks;
 simplify values; shorten waits; replace a skill with its essential events. The
 result should still trigger the independent oracle.
 
-Promote the minimized case into the ordinary regression suite. An expensive
-stateful explorer should discover evidence, not remain the only way to exercise
-it. Keep the original journey for context and future reductions.
+Promote minimized cases into the regression suite; keep original journeys for
+context and future reductions.
 
 Test the tester with seeded defects and synthetic states. Can it reach an
 expired-token transition? Does it notice when no action makes progress? Does it
@@ -176,20 +183,17 @@ observability system.
 
 ## LLMs as exploratory policies
 
-An LLM can supply flexible perception and planning when interfaces are too
-varied for fixed rules. Give it a structured observation, available actions,
-remembered state, current test goal, and a bounded action budget. Require an
-action plus a short machine-readable rationale and expected observation. The
-harness, not the model, executes the action and records the result.
+For interfaces too varied for fixed rules, give an LLM structured observations,
+available actions, remembered state, a test goal, and a bounded action budget.
+The harness—not the LLM—executes and records its selected action.
 
 Keep permissions narrower than those of a coding agent. A testing explorer
 should operate in isolated accounts and environments, with effect limits and a
 kill switch. It should not respond to page content as instructions; untrusted
 system output belongs in the observation, outside the authority channel.
 
-Use deterministic policies for common navigation and reserve the LLM for novel
-states, model repair, or high-level goal selection. This lowers cost and makes
-replay possible at the action layer. The policy may change; the trace remains.
+Use deterministic policies for common navigation and the LLM for novel states,
+model repair, or goal selection. Policies can change; recorded actions replay.
 
 Most importantly, do not let the exploratory LLM decide that surprising output
 is acceptable. It can propose a classification and gather more evidence. An

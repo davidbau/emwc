@@ -139,27 +139,26 @@ The judge and producer need separate ownership.
 
 ## SQLite: what 100 percent actually costs
 
-SQLite maintains 100 percent branch and MC/DC coverage for its core under its
-TH3 harness in an as-deployed configuration. Taken alone, this sounds like a
-coverage fetish. The surrounding system shows otherwise.[^sqlite]
+SQLite has maintained 100 percent branch and MC/DC coverage for its core under
+the proprietary TH3 harness since 2009.[^sqlite] The stronger MC/DC claim means
+each condition in a compound decision is shown independently to change its
+outcome; `testcase()` markers expose bit-vector conditions ordinary branch
+instrumentation would miss.
 
-SQLite uses multiple independently developed test harnesses, millions of test
-cases, fuzzing, out-of-memory and I/O-error injection, crash and power-loss
-tests, boundary tests, runtime assertions, undefined-behavior checks, and
-mutation testing. Special macros distinguish defensive conditions expected
-always or never to occur; test builds assert the expectation rather than
-deleting the defensive code to improve the number. The project describes full
-coverage as laborious and argues that its cost is justified for a tiny,
-extremely widely deployed database library that remembers past mistakes.
+Coverage is only one layer. Four independently developed harnesses fuzz SQL and
+database files, exercise boundaries, and inject failures. For out-of-memory
+tests, a replacement allocator fails allocation 1, then 2, and so on until the
+operation succeeds, once with a single failure and once with every later
+allocation also failing. An analogous virtual file system fails successive I/O
+operations, then runs `PRAGMA integrity_check`. Crash tests reorder or damage
+writes not yet synchronized and require the transaction to be wholly committed
+or rolled back.[^sqlite]
 
-SQLite's 100 percent is one maintained claim inside an assurance system, not a
-certificate. The project narrows the core and configuration
-to which the number applies, preserves defensive behavior, and uses other
-techniques for faults structural coverage cannot see.
-
-Most applications should not copy the threshold. They should copy the
-accounting. State which artifact is covered, at which structural level, under
-which configurations, and why the remaining gaps are accepted.
+SQLite measures coverage on an instrumented build, calls that run a test of the
+test suite, then recompiles with delivery options and reruns the tests. Different
+outputs have exposed undefined behavior and compiler defects. Thus 100 percent
+names one artifact and configuration inside a larger assurance system, not a
+certificate. Copy the accounting, not necessarily the threshold.
 
 ## Coverage in a giant repository
 

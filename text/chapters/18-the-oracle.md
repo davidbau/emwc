@@ -13,15 +13,15 @@ that the translated program behaves like the original.
 The mechanism that judges an observed result is called a *test oracle*. It may
 be an expected value written in the test, an assertion embedded in the program,
 a reference implementation, a mathematical property, a comparison among
-executions, or a human decision. Testing literature sometimes speaks as if an
-oracle were a standard fixture available wherever a test is needed. Elaine
-Weyuker pointed out in 1982 that this assumption is often false. For many
-programs, the correct answer is unknown or extraordinarily expensive to
-determine.[^weyuker]
+executions, or a human decision. Testing literature sometimes assumes that this
+judge is available. Elaine Weyuker called a program *non-testable* when no
+oracle exists or checking an answer requires extraordinary work. Her 1982 paper
+proposed partial substitutes, including independently written *pseudo-oracles*:
+disagreement proves that at least one implementation is wrong even before we
+know which one.[^weyuker]
 
-The oracle problem is older than LLMs. Machine-written code makes it impossible
-to ignore. Generating another thousand inputs is cheap. Knowing what should
-happen on them is still the scarce part.
+Machine-written code makes the old oracle problem unavoidable: another thousand
+inputs are cheap; knowing what should happen remains scarce.
 
 ## Expected examples
 

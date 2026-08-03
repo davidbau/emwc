@@ -63,11 +63,15 @@ compiler and link layout; new machines expose hardware. Kalibera and Jones
 describe a disciplined method for allocating repetitions across such levels and
 reporting an effect size with a confidence interval.[^rigor]
 
-Randomize or interleave the order of candidates. Seemingly irrelevant setup can
-change conclusions: Mytkowicz and colleagues showed that environment size and
-link order altered memory layout enough to reverse apparent optimization
-results across compilers, machines, and SPEC programs.[^bias] Reproducibility of
-one biased layout does not remove the bias.
+Randomize or interleave the order of candidates. Mytkowicz and colleagues
+changed two facts that should have been irrelevant: the number of bytes in a
+Unix process's environment and the order in which object files were linked.
+The first shifted the stack; the second shifted code and data. Cache and
+alignment effects were large enough to reverse apparent optimization results
+on every C program in SPEC CPU2006, across two compilers and several processor
+models.[^bias] Among 133 recent systems papers they surveyed, none adequately
+controlled this bias. Repeating one favorable memory layout precisely only
+reproduces the bias.
 
 Publish raw observations and the script that produced the summary. Median,
 mean, minimum, and percentile answer different questions. A speedup ratio
@@ -91,12 +95,15 @@ promise and inspect the histogram. Do not average percentiles from separate
 intervals; merge the underlying distributions or use an aggregation designed
 for them. Include timeouts and failures rather than dropping their latency.
 
-At scale, tails compose. Dean and Barroso observed that a request fanning out
-to many servers waits for the slow components often enough that a rare
-single-server delay becomes ordinary user experience.[^tail] This motivates
-hedging, redundancy, load balancing, admission control, and partitioning—but
-each technique spends resources or changes failure behavior. Benchmark the
-whole policy, including the additional load.
+At scale, tails compose. If one server exceeds one second on only one percent
+of requests, a request waiting for all 100 servers exceeds one second about 63
+percent of the time. Dean and Barroso measured the same effect inside Google:
+one leaf server's 99th-percentile response was 10 ms, but a fan-out waiting for
+all leaves took 140 ms at the 99th percentile.[^tail] In a Bigtable experiment,
+sending a duplicate read after 10 ms cut the 99.9th percentile for a 1,000-key
+request from 1,800 ms to 74 ms at the cost of two percent more requests. Such
+*hedging* spends capacity, so benchmark its latency improvement and added load
+together.
 
 ## Time profiles and space profiles
 
@@ -127,11 +134,14 @@ Memory also needs several views:
 A program can allocate heavily with a small live heap, or allocate once and
 retain everything forever. A single “memory usage” number confuses them.
 
-Production profiling supplies representative workloads that a lab misses.
-Google-Wide Profiling used low-overhead sampling across applications and
-machines, aggregating profiles for stable fleet-scale analysis.[^gwp] Sampling
-limits detail and rare-event visibility, but continuous breadth reveals costs
-that synthetic microbenchmarks never invoke.
+Production profiling supplies workloads that a lab misses. Google-Wide
+Profiling randomly selected machines and activated hardware-counter, kernel,
+and stack sampling for a few minutes; collectors stopped themselves if failures
+crossed a threshold, and raw profiles were symbolized off-host. Sampling both
+machines and time let the system eventually profile nearly every application
+at under 0.01 percent aggregate overhead.[^gwp] A single sample says little;
+years of fleet-wide samples expose expensive stacks that synthetic benchmarks
+never invoke.
 
 ## Turn a result into a gate
 

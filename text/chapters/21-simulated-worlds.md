@@ -1,23 +1,16 @@
 # Chapter 21: Simulated Worlds
 
-A distributed service is partly a program and partly a weather system. Packets
-arrive late, clocks move, disks fill, processes pause, leaders disappear, and
-two operations reach shared state in an inconvenient order. Running more tests
-against a quiet cluster exercises the program under one particularly pleasant
-climate.
+A distributed service depends on packets arriving late, clocks moving, disks
+filling, processes pausing, leaders disappearing, and concurrent operations
+reaching shared state in different orders. Running more tests against a quiet
+cluster repeatedly exercises one benign ordering. A simulation makes those
+environmental choices into inputs.
 
-A simulation turns the weather into input.
-
-The aim is not a small fake that returns canned answers. It is a controlled
-implementation of the environment's contract: time, communication, storage,
-scheduling, failure, and recovery. Production code runs inside that world. A
-seed selects choices; a trace records them; the same world can be reconstructed
-after a failure.
-
-A deterministic simulator can turn a rare production failure into a replayable
-test and exercise years of scheduled faults in hours. It is also a second
-implementation of the environment and may omit behavior on which production
-code depends.
+The simulator implements the environment's contract—time, communication,
+storage, scheduling, failure, and recovery—around production code. A seed
+selects choices and a trace records them. This can turn a rare failure into a
+replayable test and compress years of faults into hours, but the simulated
+environment may omit behavior on which production depends.
 
 ## The virtual clock
 
@@ -50,22 +43,20 @@ makes it easy.
 
 ## Networks, disks, and processes
 
-A virtual network should be able to deliver, delay, duplicate, reorder, corrupt
-where the real channel permits corruption, and drop messages. It should model
-connection establishment and closure rather than treating a call as an
-instantaneous function result. Partitions are changing connectivity relations,
-not a Boolean `networkDown` flag.
+A virtual network delivers, delays, duplicates, reorders, and drops messages,
+and corrupts them only where the real channel permits. It models connection
+establishment and closure; a partition changes connectivity among particular
+nodes rather than setting one `networkDown` flag.
 
-A virtual store should distinguish a write returned to the caller from data
-made durable. It can fail particular operations, reorder permitted writes,
-truncate data, exhaust capacity, and restart from the durable prefix. The model
-must follow the actual storage contract. Simulating disks as reliable maps
-proves that code works with reliable maps.
+A virtual store distinguishes a returned write from a durable write. It can
+fail operations, reorder permitted writes, truncate data, exhaust capacity, and
+restart from the durable prefix. A reliable-map simulation proves only that the
+code works with reliable maps.
 
-Process control should pause, crash, restart, and replace nodes. Resource limits
-can deny allocation or file descriptors. External services can return valid
-errors, malformed responses, stale data, or delayed success. Each fault needs a
-named injection point and a replayable choice.
+Process control pauses, crashes, restarts, and replaces nodes. Resource limits
+deny allocations or file descriptors. External services return errors, stale or
+malformed data, and delayed success. Every fault needs a named injection point
+and replayable choice.
 
 Do not scatter test-only `if random_failure()` calls through business code.
 Place choices at effect boundaries whose production implementations already
@@ -93,24 +84,31 @@ Safety failures usually have a finite bad prefix. Progress requires a fairness
 model: if the simulator may drop every message forever, no protocol can promise
 delivery. State the environment assumption next to the liveness oracle.
 
-The simulator can generate failures aggressively because repair is cheap. Kill
-a process between every pair of storage operations. Delay the acknowledgment
-that normally wins a race. Fill the disk during recovery. Compress a year of
-lease renewals into seconds of execution. Rare in production does not mean low
-value in test.
+Generate failures aggressively: kill a process between storage operations,
+delay the acknowledgment that normally wins a race, fill the disk during
+recovery, or compress a year of lease renewals into seconds. Rare production
+events are often the most valuable test cases.
 
 ## Schedules are an input space
 
-Shared-memory concurrency produces a similar world inside one process. Stress
-testing hopes the operating-system scheduler eventually selects an unlucky
-interleaving. CHESS replaced hope with a controlled scheduler. It repeatedly
-ran a scenario, recorded scheduling choices, replayed prefixes, and explored
-alternative enabled tasks. To contain the state explosion, it prioritized
-schedules with few preemptions.[^ch20-chess]
+Shared-memory concurrency produces a similar input space inside one process.
+Stress testing waits for the operating-system scheduler to select an unlucky
+interleaving. Microsoft's CHESS interposed on synchronization and threading
+APIs, ran one enabled thread at a time, and replayed execution prefixes while
+systematically changing the next scheduling choice. *Preemption bounding*
+searched executions with few forced context switches first.[^ch20-chess]
 
-The bound is an explicit compromise. “All schedules up to two preemptions” is a
-reproducible claim. “We stressed it overnight” is a duration. Systematic search
-also returns the precise schedule as a counterexample.
+One Microsoft concurrency-runtime test had hung once in months of nightly
+stress runs. CHESS found the deadlock after 6,737 schedules and just over twenty
+seconds: one worker registered to receive a task and was preempted; a second
+worker began cancellation but was preempted before recording that fact; the
+first worker then consumed work that the cancellation protocol assumed would
+remain. The saved schedule reproduced the failure immediately. Across the
+reported applications, CHESS found 25 previously unknown bugs; 21 had never
+appeared in months of stress testing.
+
+“All schedules up to two preemptions” is a reproducible bounded claim; “we
+stressed it overnight” is only a duration.
 
 A single-threaded event simulator gets determinism by serializing events. That
 does not test weak memory, data races, true parallel execution, or bugs in
@@ -120,49 +118,53 @@ spaces.
 
 ## FoundationDB: design for the test world
 
-FoundationDB built deterministic simulation before building the database. The
-same production logic can run as many simulated processes inside one physical
-process, over virtual networks, disks, time, and failures. Random choices come
-from a seeded source, so a failed run can be repeated. Workloads check database
-properties while the simulation injects unusually frequent combinations of
-machine, network, disk, and request-level faults.[^foundationdb]
+FoundationDB built deterministic simulation with the database. Its Flow actor
+runtime can execute a complete cluster, using the production database logic,
+as actors in one single-threaded process. Virtual implementations replace
+network, disks, time, and process failure; every random choice comes from a
+seed, so the same run reconstructs the same event order.[^foundationdb]
 
-This was an architectural constraint, not a test wrapper added later. Blocking
-calls, uncontrolled threads, hidden randomness, and direct operating-system
-effects would break the model. The cost was paid throughout the codebase in
-exchange for fast exploration and diagnosis.
+The workloads are small executable specifications. A transaction-isolation
+test stores keys in a cycle, repeatedly changes one key and its successor, and
+checks the invariant around the whole ring. A fault called *swizzle-clog*
+chooses a subset of machines, disables their network links one at a time, then
+restores the links in another random order. FoundationDB reports tens of
+thousands of simulated tests nightly and roughly a trillion CPU-hours of
+accumulated simulated testing. The unusual scale is possible because virtual
+time skips waits and failures occur far more often than they do in a data
+center.
 
-FoundationDB's own documentation pairs simulation with live performance and
-hardware-based failure testing. The single-threaded simulator does not exercise
-actual multithreaded behavior. Third-party components and physical devices may
-have behavior the model lacks. This admission makes the simulation claim
-stronger, not weaker: its boundary is known.
+Simulation constrained the architecture: blocking calls, uncontrolled threads,
+hidden randomness, and direct operating-system effects would break replay.
+FoundationDB therefore supplements it with live performance and hardware fault
+tests. The single-threaded world cannot test real parallelism, third-party
+components, or physical devices.
 
 ## Test the world itself
 
-A simulator can make a broken system look perfect by omitting the failure that
-breaks it. Maintain it as production infrastructure.
+A simulator can hide a defect by omitting its cause. Run adapter conformance
+tests against simulated and real implementations; compare real traces with the
+simulator's allowed orders and errors; and verify that injected disk failure,
+partitions, and crashes really remove the promised capabilities. Version the
+world with the system.
 
-Run adapter conformance tests against both simulated and real implementations.
-Capture real traces and ask whether the simulator can reproduce their allowed
-orders and errors. Fault the simulator: confirm that disk failure really
-prevents durability, a partition really blocks the selected links, and a crash
-discards volatile state. Version the world with the system.
-
-Then test outside. Jepsen-style campaigns operate real dedicated clusters,
-drive concurrent histories, introduce faults through a separate nemesis, and
-check outcomes against consistency models.[^jepsen] Hardware labs expose
-filesystem, kernel, firmware, timing, and deployment facts no in-process model
-contains. Production canaries reveal scale and workload assumptions. Findings
-from each regime should become new simulator cases where the abstraction can
-faithfully represent them.
+Then test outside. A Jepsen test runs clients against a dedicated real cluster
+while an independent *nemesis* cuts links, pauses processes, changes clocks, or
+applies another named fault. It records every invocation and completion as a
+history. A checker then asks whether that history belongs to the set allowed by
+a stated consistency model—for example, whether all completed transactions can
+be placed in one serial order consistent with their observations.[^jepsen]
+Jepsen publishes the harness with each analysis because a finite experiment
+can miss histories and the harness itself can be wrong. Hardware labs expose
+filesystem, kernel, firmware, timing, and deployment behavior no in-process
+model contains. Production canaries expose scale and workload assumptions.
+Findings from each regime should become simulator cases whenever the abstraction
+can represent them faithfully.
 
 ## A simulator for machine-written systems
 
-Without an LLM, a team might take years to accumulate enough code for hidden
-environmental choices to dominate debugging. An agent can reach that condition
-in days. Building a controlled world early keeps generated volume from turning
-every failure into an unreproducible integration mystery.
+An agent can generate enough code in days for hidden environmental choices to
+dominate debugging. Build the controlled world before that volume arrives.
 
 Give the agent explicit boundaries:
 
@@ -173,11 +175,10 @@ Give the agent explicit boundaries:
 4. workloads name their state coverage and invariants; and
 5. a failing run must replay before repair begins.
 
-Agents are effective at adding fault scenarios and workload actors because the
-world supplies deterministic feedback. They are also tempted to repair a test
-by making the simulated adapter friendlier. Review changes to the simulator,
-invariants, and fault distribution separately from production changes. A patch
-that narrows the world is a change to evidence.
+Agents can add fault scenarios cheaply because the world supplies deterministic
+feedback. Review changes to the simulator, invariants, and fault distribution
+separately from production changes: making an adapter friendlier changes the
+evidence.
 
 Simulation explores worlds we can describe. The next chapter starts from worlds
 that actually occurred: production traffic, contest sessions, incident traces,

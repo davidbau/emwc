@@ -62,10 +62,9 @@ Shrinking is a semantic operation. Removing a setup action may make every later
 action invalid. Simplifying a program may introduce undefined behavior. The
 shrinker must preserve enough validity to keep the failure meaningful.
 
-The minimal result is not guaranteed to be globally smallest. It is a local
-counterexample under the shrink relation and search order. Preserve the original
-seed, random seed, generator version, and minimized case. A later shrinker may
-produce a better explanation, but it should not erase the evidence first found.
+Shrinking yields a local minimum under its reductions and search order, not
+necessarily the smallest case. Preserve the original input and seed, generator
+version, and minimized case.
 
 Minimization changes the economics of debugging. A 40,000-byte crashing file is
 a security report. A 17-byte file with one malformed length is an explanation.
@@ -80,9 +79,12 @@ lightweight instrumentation. If a mutation reaches a previously unseen edge or
 edge-frequency class, it becomes a new seed. Crashes, sanitizer failures,
 timeouts, and explicit invariants are saved as findings.
 
-American Fuzzy Lop popularized this feedback loop in a practical, efficient
-form.[^afl] The fuzzer does not understand the input domain. The corpus provides
-footholds, mutation provides variation, and coverage approximates novelty.
+American Fuzzy Lop made this loop fast enough for routine use.[^afl] Compile-time
+instrumentation hashed each control-flow edge into a shared bitmap and bucketed
+its hit count. The parent retained any input that set a new edge or count bucket.
+An in-process fork server paused after initialization and forked test children,
+avoiding fresh startup for every mutation. AFL knew no file format: seeds
+provided valid footholds, mutations variation, and edges the selection signal.
 
 Coverage is only a proxy. Two inputs can reach the same edge and put radically
 different values into a data structure. A checksum can block all mutations from
@@ -97,10 +99,9 @@ database transaction. Faster executions buy more search, but only if the harness
 preserves the behavior and checks cleanup. Run sanitizers and assertions. Treat
 hang detection carefully: slow input is not necessarily deadlock.
 
-Curate the corpus. Deduplicate by behavior and failure signature, keep small
-seeds that reach distinct regions, retire inputs made redundant, and retain
-historical failures permanently outside the exploratory queue. A terabyte of
-near-duplicates is not institutional memory.
+Deduplicate the corpus by behavior and failure signature. Keep small seeds for
+distinct regions and preserve historical failures outside the exploratory
+queue; near-duplicates add storage, not evidence.
 
 ## Ask a solver for the branch
 
@@ -120,12 +121,13 @@ takes a branch, the engine negates a collected condition and solves for an input
 that should take the other direction. Concrete behavior gets through difficult
 operations; constraints provide direction.
 
-KLEE demonstrated the ambition of this approach on systems software. It
-symbolically executed LLVM code, generated tests for hundreds of programs, and
-reported high aggregate coverage and defects in GNU Coreutils.[^klee] Its
-results also relied on models of the environment and search strategies for an
-enormous path space. Solver-generated input is evidence for the modeled path,
-not evidence that the model included deployment.
+KLEE symbolically executed LLVM bitcode while modeling symbolic command-line
+arguments, files, and selected system calls.[^klee] On all 89 GNU Coreutils
+programs in the study, it generated concrete tests for paths it reached. Across
+452 applications totaling more than 430,000 lines, it found 56 serious bugs;
+three Coreutils defects had survived for more than fifteen years. Search
+heuristics and environment models bounded the result: a solver-generated input
+proves reachability in KLEE's modeled path, not completeness in deployment.
 
 ## Csmith: validity is the engineering achievement
 
@@ -134,16 +136,17 @@ same language, and a wrong optimized result can be compared with another
 compiler or optimization level. Random C, however, easily invokes undefined or
 unspecified behavior. Then disagreement is permitted and the oracle collapses.
 
-Csmith was built to generate complex C programs while avoiding these traps. It
-tracked facts needed to prevent invalid pointer use, division by zero, signed
-overflow, and other undefined behavior, then emitted deterministic terminating
-programs whose results could be compared. Over three years, its authors reported
-more than 325 previously unknown compiler bugs; every compiler they tested both
-crashed and silently generated wrong code on some valid input.[^csmith]
+Csmith generated complex, terminating C while avoiding the 191 kinds of
+undefined behavior cataloged by C99, as well as unspecified behaviors that
+defeat comparison.[^csmith] During generation it tracked pointer validity,
+initialized objects, integer ranges, and side effects; safe wrappers prevented
+division by zero and signed overflow. Each program checksummed its global state,
+so compilers and optimization levels supplied the oracle. Over three years the
+authors reported more than 325 previously unknown defects; every tested compiler
+both crashed and silently miscompiled some valid input.
 
-The case reverses the usual emphasis. Calling a random-number generator was
-easy. Building a generator with a sufficiently faithful model of C semantics
-made the campaign useful. The generator was a specification artifact.
+The random choices were easy. A faithful executable model of C validity made
+them evidence; the generator was a specification artifact.
 
 The same principle applies to API sequences, database workloads, games, and
 agent tools. A generator needs to know which operations are available, which
@@ -162,18 +165,15 @@ No single search strategy dominates.
 6. Turn the minimized case into a deterministic regression test with a named
    oracle.
 
-Share artifacts in both directions. A solver-generated input may become an
-excellent fuzzer seed. A fuzzer finding may reveal a grammar production missing
-from the property generator. A real incident may supply the state prefix that
-lets all three techniques reach deep behavior.
+Exchange artifacts: solver inputs become fuzzer seeds, fuzzer findings expose
+missing grammar productions, and incident prefixes let every technique reach
+deep state.
 
 ## Put agents on generator design, not random output
 
-An LLM can read types, parsers, schemas, protocol code, and old failures to
-draft a generator quickly. Ask it to state the distribution and coverage model,
-not merely produce “random cases.” Have it identify boundary constants,
-recursive size controls, validity preconditions, and shrink rules. Then measure
-the resulting population.
+Ask an LLM reading types, schemas, parsers, and old failures to state a
+generator's distribution, boundaries, recursive size controls, preconditions,
+and shrink rules. Then measure the generated population.
 
 Keep randomness reproducible. Log the seed, generator and target revisions,
 configuration, schedule, and environmental inputs. When an agent reports a
