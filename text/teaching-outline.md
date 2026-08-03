@@ -1,18 +1,17 @@
-# Teaching Outline: The Argument of the Book
+# Outline: The Teaching Goals of the Book
 
-This document describes intellectual destinations, not coverage. A chapter
-earns its place by changing how the reader thinks or works. A case study earns
-its place by carrying one step of that change. Material that is accurate and
-interesting but does not advance the chapter's argument should be cut or moved
-to a note.
+This document describes the teaching goals of each chapter, not its contents.
+Every chapter should advance a lesson that affects how the reader thinks or
+works. Every case study should convey one step of that lesson. Material that
+is accurate and interesting but does not advance the chapter's teaching
+goals should be cut or moved to a note.
 
-## The argument of the whole book
+## The teaching goal of the whole book
 
-An LLM agent can produce and modify software faster than its human operator can
-read it. Line-by-line supervision therefore fails almost immediately. The
-engineer's new job is to construct an *acceptance argument*: a connected body
-of claims and evidence explaining why a particular artifact may be trusted for
-a particular use.
+When machines write more code than people can read, software engineering
+keeps the resulting explosion of complexity under intentional human control:
+understand the system, express what it should do, expose mismatches, and
+build a process that improves both the system and our understanding of it.
 
 The argument accumulates in eight stages:
 
