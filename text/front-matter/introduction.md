@@ -10,30 +10,26 @@ programmer and more like an architect, project manager, and lead engineer for a
 large implementation team. The agents do not sleep. They can produce code
 faster than their human lead can possibly read it.
 
-Responsibilities that once arrived after years of experience now arrive on the
-first day. How should the work be divided? Which interfaces must remain stable?
-How do we know that several independently plausible changes still make one
-system? Which evidence is good enough to release? What should happen when the
-system fails in a way nobody understands?
-
-In that sense, we are all senior engineers now, whether or not we are ready.
-
-This sounds like a new problem. It is also an old one.
+Questions about decomposition, interfaces, integration, release evidence, and
+unexplained failures now arrive on the first day. These are old questions.
 
 When I arrived at Microsoft in 1993, one of the first books I was given to read
 was Fred Brooks's *The Mythical Man-Month*. I was a recent college graduate and
-eager to learn how real software was built. The lesson I carried away was
-simple: software teams should be small. As a team grows, the number of
-relationships grows faster than the number of people. Eventually everybody is
-talking, coordinating, and waiting instead of programming.
+eager to learn how real software was built. Brooks had managed IBM's OS/360
+project; his famous law was that adding people to a late project makes it
+later, because the newcomers must be taught and the communication paths
+multiply. He proposed a “surgical team”: one chief programmer responsible for
+the system's conceptual integrity, supported by specialists rather than ten
+programmers independently negotiating every decision.[^brooks] The lesson I
+carried away was simpler: software teams should be small.
 
 Not long afterward, I joined the Trident team.
 
-Trident was the new browser engine being built for Internet Explorer 4. It was
-a wholesale replacement for the engine behind Internet Explorer 3, and it had
-all the ingredients of what Brooks called the *second-system effect*: after
-building one system, engineers are tempted to put every postponed ambition
-into its successor.
+Trident was the new browser engine being built for Internet Explorer 4, a
+wholesale replacement for the engine behind Internet Explorer 3. It had all
+the ingredients of what Brooks called the *second-system effect*: the second
+designer has both confidence and a backlog, and tries to include every feature
+deferred from the first system.
 
 By my recollection, I was about the seventh engineer on the team. We were full
 of ideas about what a browser should become. HTML had been treated mainly as a
@@ -41,9 +37,12 @@ language for painting a static page. We thought the page should be alive: its
 structure should be exposed to programs, its contents and style should change
 in response to events, and the browser engine itself should be a programmable
 component. This work helped establish what Microsoft called Dynamic HTML.
-Related APIs and programming patterns would later be described as Ajax, and
-many of the underlying ideas would become ordinary parts of HTML5 and the
-modern web platform.
+Scripts could address the document as an object tree, change elements and
+style after loading, and respond to events without fetching a new page.
+Microsoft demonstrated the technology in 1996 under Trident's internal name
+and shipped it in IE4 in September 1997. Joined with Microsoft's later
+`XMLHTTP` request object, the same programmable-page model became the basis of
+what was later named Ajax.[^trident]
 
 It was not a modest rewrite. Microsoft had concluded that the web might make
 the operating system irrelevant, and the company was determined not to become
@@ -88,11 +87,13 @@ machines.
 A decade later I saw a different version of the same method at Google. Search
 engineers regularly had creative ideas for changing the ranking algorithm.
 The best ideas were presented to a small group of senior search leaders who
-asked hard questions about the evidence. An idea that sounded good was not
-enough. There were experiments, measurements, comparisons, and staged
-launches. Again, a large engineering organization was able to move quickly not
-because every engineer agreed, but because it had built a disciplined way to
-turn disputed claims into evidence and decisions.
+asked hard questions about the evidence. Raters compared old and proposed
+results side by side; live experiments exposed a change to a small fraction of
+traffic; engineers examined several metrics before approving a launch. The
+ratings did not directly reorder live results. They were evidence about a
+proposed algorithm.[^search-evaluation] A large engineering organization could
+move quickly because it had a disciplined way to turn a disputed claim into an
+experiment and a decision.
 
 I spent more than twenty years as a software engineer. At Microsoft I worked
 on Internet Explorer and ASP.NET. At a startup and then at BEA, I helped design
@@ -129,24 +130,12 @@ to intervene. Large-scale engineering means constructing a system that can
 be understood, tested, released, diagnosed, and changed even though no one
 person knows all of its code.
 
-It is not enough to have agents review one another. More production creates
-more work to integrate and more places for errors to hide. Nor can the human
-stand behind the agents and read every line. Build gates, release procedures,
-ownership boundaries, and independent tests existed precisely because nobody
-could read every line then either.
-
-Producing code is not the same thing as producing software. A large program
-must keep working after the conversation that created it is forgotten. It must
-behave correctly on cases its authors did not anticipate. It must survive
-changes made by people—or machines—that do not understand the whole system. It
-must be possible to diagnose, repair, and improve without starting over.
-
-This book is about the engineering practice that must surround machine-written
-code. It is not a collection of prompting tricks. A good prompt can improve a
-candidate change, just as a good sixty-second presentation could improve the
-odds of getting a bug fix approved by the war team. The presentation did not
-make the change safe. Independent builds, tests, and review gates supplied the
-evidence for accepting it.
+Agents cannot solve the scaling problem merely by reviewing one another, and a
+human cannot read every line. Build gates, ownership boundaries, and
+independent tests were invented for projects nobody could read in full. A good
+prompt can improve a candidate change, just as a good sixty-second presentation
+could help a bug fix at the war team. Neither supplies evidence that the change
+is safe.
 
 This is only one slice of software engineering. Engineers spend their days
 clarifying needs that arrive disguised as solutions, fitting changes into old
@@ -178,21 +167,11 @@ take two different paths. This unpredictability is useful: it lets the model
 handle cases nobody knew how to specify in advance. But the unpredictability
 must end at the artifact. The tool is unpredictable. The artifact must not be.
 
-Without that boundary, machine-written development becomes machine learning by
-hand. Generate a candidate, run a score, keep whatever looks better, and try
-again. If the execution inputs and artifact identity change between trials,
-the scores do not compare the same experiment. If no evidence is reserved from
-the producer, a higher score need not predict behavior on the next case.
-
-The technical discipline developed in this book begins by identifying the
-artifact under test and controlling or recording the inputs to its execution.
-We decide what facts about the system must be visible. We build checks that a
-machine can run for us. We reserve tests and reviewers that are not
-allowed to help create the answer. We keep each change within the distance our
-checks can see. We structure the code so pieces can be evaluated separately.
-And we use human attention for the work that remains scarce: deciding what
-matters, choosing what to measure, and understanding failures well enough to
-improve the system around the next change.
+Without that boundary, development becomes generate, score, and keep whichever
+sample looked better. This book instead identifies the artifact and execution
+inputs, exposes relevant state, builds executable checks, keeps some evidence
+independent of the producer, and reserves human attention for deciding what
+matters and understanding failures.
 
 In the Internet Explorer lab, I sat beside the queue because one change could
 occupy a roomful of machines before it was permitted to join the product.
@@ -200,3 +179,22 @@ Today's coding agents can fill that queue at a rate we could not have imagined.
 Our task is not to stand behind them and read every line. It is to build a
 system that makes every important claim face evidence before the code is
 allowed through.
+
+## Source notes
+
+[^brooks]: Frederick P. Brooks Jr., *The Mythical Man-Month* (Addison-Wesley,
+    1975), especially “The Surgical Team” and “The Second-System Effect.” The
+    proposed surgical team had ten people; it was not a five-person limit.
+
+[^trident]: Microsoft, [“Microsoft Demonstrates Dynamic HTML Technology at
+    Site Builder
+    Conference”](https://news.microsoft.com/1996/10/28/microsoft-demonstrates-dynamic-html-technology-at-site-builder-conference/),
+    October 28, 1996. Internet Explorer 4 shipped the Trident/MSHTML engine in
+    1997. The later `XMLHTTP` control allowed a script to exchange data without
+    navigating the page; the name *Ajax* came later.
+
+[^search-evaluation]: Google, [“How insights from people around the world make
+    Google Search
+    better”](https://blog.google/products-and-platforms/products/search/raters-experiments-improve-google-search/),
+    2020, and [“Search Engine Testing and
+    Evaluation”](https://www.google.com/search/howsearchworks/how-search-works/rigorous-testing/).

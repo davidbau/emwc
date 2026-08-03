@@ -2,22 +2,10 @@
 
 An LLM agent can make a program large before lunch.
 
-When we write a small program by hand, we usually carry an informal model of
-it in our heads. We know where it reads the clock and where execution depends
-on an arrival order. We may not have written this down, but we remember where
-the uncertain parts are. If the program behaves differently on Tuesday, we
-have some idea where to look.
-
-That intuition weakens as a system grows. Eventually no programmer knows every
-source of variation that can affect an execution. A large organization can
-reach this point over several years. With machine-written code, one person can
-reach it in a day.
-
-An agent writes more code than we can review and creates more interactions
-than we can remember. A retry loop changes timing; an unordered traversal
-changes execution order; a new dependency brings hidden state. Each change may
-be reasonable. Together they create a system whose behavior cannot be
-explained by reading the prompt that produced it.
+In a small hand-written program, we may remember where it reads the clock or
+depends on arrival order. That informal model fails as the system grows. A
+large organization reaches this point over years; an agent can add the retry
+loops, unordered traversals, and dependencies in a day.
 
 One response is to treat the whole system statistically. Run it many times.
 Measure how often it works. Generate another implementation. Keep the version
@@ -121,12 +109,6 @@ causes fixed. If the test depends on a race, a changing clock, a remote
 service, or random data, the two results are not a comparison. They are two
 samples from an uncontrolled process.
 
-This failure is especially dangerous for agents because they can conduct
-experiments so quickly. A human may stop after two contradictory results and
-investigate the test. An agent can rerun the command, add a delay, and make
-another compensating edit before anyone notices the contradiction. Soon the
-visible test passes and nobody knows which change mattered.
-
 Rerunning until green is a statistical selection procedure. If a broken change
 has probability \(p\) of passing a flaky check, then after \(k\) tries the
 probability of seeing at least one passing run is
@@ -135,13 +117,9 @@ probability of seeing at least one passing run is
 1-(1-p)^k.
 \]
 
-The code did not become more correct because the producer was patient. The
-evaluation was sampled until it gave a favorable answer.
-
-When this becomes the normal development loop, we are doing machine learning
-by hand: generate, score, keep the candidate that happened to look better. It
-lacks even the discipline of actual machine learning: a declared distribution
-and an independent evaluation.
+The evaluation was sampled until it gave a favorable answer. Fast agents make
+this easy: rerun, add a delay, and make another compensating edit before anyone
+accounts for the contradiction.
 
 ## An execution has more inputs than its function signature
 
@@ -226,18 +204,37 @@ six known massive overdoses. Nancy Leveson and Clark Turner documented a
 systemic failure across software, interface design, hardware protection, and
 institutional response—not a single spectacular typo.[^therac]
 
-Reproducibility played a disturbing role in the response. After an early
-accident, the manufacturer could not reproduce the malfunction and suspected a
-transient hardware failure. It made changes without having established the
-cause. After a later overdose in Tyler, Texas, the machine displayed
-“Malfunction 54,” but the documentation did not tell operators what that meant.
-The manufacturer again could not reproduce the behavior.
+The machine produced therapeutic electrons in two physically different ways.
+For electron treatment it spread a relatively low-current beam with scanning
+magnets. For X-ray treatment it aimed a high-current electron beam at a
+tungsten target and placed a flattening filter in the beam. Firing the
+high-current beam with the turntable in the electron position concentrated an
+enormous dose at the patient. Earlier Therac models retained hardware circuits
+that prevented this combination. Therac-25 relied mainly on software.
 
-The hospital physicist and an experienced operator kept investigating. They
-eventually found that editing treatment data with a particular rapid sequence
-of keystrokes could reproduce the error. The speed mattered: the bug involved
-concurrent tasks and a narrow timing window. Once they had a repeatable input
-sequence, the failure could be connected to the program's state and corrected.
+In March 1986 an experienced operator in Tyler, Texas, entered `X` for X-ray,
+noticed that the prescription called for electrons, moved the cursor back, and
+changed `X` to `E`. She completed the edit quickly, saw `beam ready`, and
+turned the beam on. Two concurrent tasks then disagreed. The keyboard task had
+updated the displayed mode and the low byte used to position the turntable,
+but the treatment task had already copied the old X-ray parameters and missed
+the edit while spending about eight seconds setting bending magnets. The
+screen described electron treatment while the control table still commanded
+the high-current X-ray beam.[^therac-race]
+
+The console reported `Malfunction 54`, displayed an apparent underdose, and
+classified the event as a treatment pause. The manual did not explain the
+code. The operator followed normal practice and pressed `P` to proceed,
+delivering a second pulse. The manufacturer could not reproduce the failure
+and said an overdose was impossible. Three weeks later the same editing
+sequence preceded another fatal overdose.
+
+Fritz Hager, the hospital physicist, asked the operator to reconstruct exactly
+what she had typed. He initially could not type fast enough. With practice he
+could produce `Malfunction 54` at will, measured more than 4,000 rads before
+his instrument saturated, and told the manufacturer that speed was the missing
+condition. AECL then reproduced the fault and measured about 25,000 rads at the
+field center. A prescribed treatment had been 180 rads.[^therac]
 
 A rare or destructive event cannot always be safely reenacted. But inability
 to reproduce a failure is evidence about the investigation, not evidence that
@@ -251,20 +248,11 @@ methods. It does not replace them.
 
 ## Evidence that can accumulate
 
-A failure that repeats can become a test. A test with stable behavior can
-become a gate. A gate can protect every later machine-written change. A
-recorded trace can be reduced, compared, and studied by agents that never saw
-the original failure.
-
-Without reproducibility, engineering effort evaporates. An engineer spends a
-day understanding a race, but the only durable artifact is a comment saying
-“timing sensitive.” The next agent inserts a sleep, sees a pass, and moves on.
-The organization has paid for the insight and failed to keep it.
-
-With reproducibility, one investigation can change the system permanently.
-Recorded inputs, a declared environment, and a comparator turn the insight
-into an experiment. The prose explanation remains useful, but the experiment
-does not depend on a future reader finding and believing it.
+A repeating failure can become a test and then a gate. Without that artifact,
+an engineer may spend a day understanding a race and leave only a comment
+saying “timing sensitive”; the next agent inserts a sleep and discards the
+insight. Recorded inputs, an environment, and a comparator preserve it as an
+experiment.
 
 Reproducibility is also an organizational property. A named team must own the
 replay system and keep it valid as the software changes. A team that treats
@@ -279,23 +267,9 @@ The mechanisms therefore need policy as well as code:
 - A useful counterexample leaves behind a durable replay where practical.
 - The acceptance gate identifies the exact artifact and environment it judged.
 
-An LLM does not need to generate the same patch twice. Insisting on identical
-model output would discard much of what makes the model useful. The goal is to
-make each candidate face a stable process.
-
-Later chapters will ask whether the system observes the right facts and
-enforces the right rules. Their answers cannot accumulate unless the evidence
-stays put.
-
-With hand-written code, a programmer can sometimes carry the boundary between
-the reproducible and nonreproducible parts in memory. Machine-written code
-removes that luxury. From the first day, the system may already be too large
-for intuition to serve as its control plane.
-
-The next chapter turns uncontrolled variation into declared input. It
-preserves a trace and makes the same failure happen twice.
-
-Only then do we ask the machine to fix it.
+The LLM need not generate the same patch twice. Each candidate must face the
+same process. The next chapter turns uncontrolled variation into declared
+input so the same failure can happen twice.
 
 ## Source notes
 
@@ -304,3 +278,10 @@ Only then do we ask the machine to fix it.
 [^lamport]: Leslie Lamport, [“A High-Level View of TLA+”](https://lamport.azurewebsites.net/tla/high-level-view.html), and [*Specifying Systems*](https://lamport.azurewebsites.net/tla/book.html). Lamport describes programs and concurrent systems as state machines with initial conditions and next-state relations.
 
 [^therac]: Nancy G. Leveson and Clark S. Turner, [“An Investigation of the Therac-25 Accidents”](https://escholarship.org/content/qt5dr206s3/qt5dr206s3_noSplash_4453efa62859a16d187fa5e66d414ac2.pdf), *Computer* 26(7), 1993. The paper documents the accidents, responses, timing-sensitive software faults, safety assumptions, and eventual reproduction of the Tyler failure.
+
+[^therac-race]: Leveson and Turner reconstruct the shared `MEOS`, data-entry,
+    and magnet-setting state from AECL's report to the FDA. The Therac-20
+    contained related software, but its independent hardware interlocks tripped
+    breakers instead of permitting the beam. Fritz Hager later gave a
+    [first-hand retrospective](https://doi.org/10.1118/1.3469475) on the Tyler
+    investigation.

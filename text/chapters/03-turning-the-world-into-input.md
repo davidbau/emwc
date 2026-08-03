@@ -4,11 +4,8 @@ Suppose an agent changes an asynchronous service and a test fails once in fifty
 runs. On the failing run, a timeout fires just before a reply arrives. On the
 passing runs, the reply wins.
 
-The agent can run the test five hundred more times. It can add logging. It can
-insert a sleep. It can catch the timeout and retry. None of these actions gives
-it the failed execution back. At best they change the odds. At worst the new
-logging or delay makes the failure disappear, and the agent concludes that it
-repaired the timeout race.
+Five hundred reruns, new logging, or a longer sleep may change the odds. None
+returns the failed execution. Instrumentation may instead make the race vanish.
 
 What would we need in order to make the failure happen again? We would need the
 starting state, the request, the value of the clock at each observation, the
@@ -24,12 +21,9 @@ or return an odd result, make those outcomes inputs. We do not need to make the
 real world deterministic. We need to arrange for its consequential choices to
 cross a boundary where we can record, replay, and vary them.
 
-This is easy to say and expensive to do. It may require changing the shape of
-production code, building a simulator, maintaining a trace format, or replacing
-a dependency that cannot run inside the controlled world. The result is more
-than a debugging convenience. It is a machine for accumulating knowledge.
-Yesterday's mystery can become today's named execution and tomorrow's permanent
-test.
+Doing this may require reshaping production code, building a simulator, or
+maintaining a trace format. The reward is a named execution that can become a
+permanent test.
 
 ## The input we forgot to name
 
@@ -188,9 +182,15 @@ generated this request” is much better. The extra structure helps distinguish
 a behavioral change from a mere change in how random numbers were consumed.
 
 Random generation becomes engineering evidence when a bad sample stops being
-random. QuickCheck established this pattern for property-based testing: report
-the generated counterexample, then shrink it toward a smaller value that still
-violates the property.[^quickcheck] The next run begins with that concrete case.
+random. In the original QuickCheck paper, a programmer could state that
+inserting an element into an ordered list should leave the result ordered;
+QuickCheck supplied lists and elements from their Haskell types. When a
+property failed, it did not merely print the original random structure. A
+type-specific `shrink` function tried simpler candidates—smaller integers,
+shorter lists, smaller trees—and retained only candidates that still failed.
+Shrinking is a heuristic search, not a proof of minimality, but it changes a
+hundred-element surprise into an example a programmer can read.[^quickcheck]
+The next run begins with that concrete case.
 
 ### Control the scheduler
 
@@ -313,9 +313,12 @@ The `rr` record-and-replay debugger records nondeterministic events from Linux
 user-space programs and then replays the execution deterministically. Its
 authors showed that this could be practical without recording a whole virtual
 machine, modifying the kernel, or pervasively instrumenting application
-code.[^rr] During replay, a developer can use reverse execution: continue back
-toward the instruction that produced a bad value instead of restarting and
-hoping the failure returns.
+code.[^rr] Mozilla developed it for failures in Firefox-sized C++ programs. It runs the
+recorded process on one core, intercepts system calls and signals, records
+their results, and uses a hardware counter for retired conditional branches to
+deliver asynchronous events at the same instruction during replay. The trace
+becomes a deterministic machine underneath `gdb`: a developer can set a
+watchpoint and run backward to the write that produced a bad value.
 
 `rr` and CHESS control different experiments. CHESS deliberately explores
 schedules within the concurrency behavior it models. `rr` preserves the
@@ -323,11 +326,15 @@ schedule and external results of one execution that occurred. CHESS asks,
 “Which other permitted interleaving should we try?” `rr` asks, “What exactly
 happened in this one?” A mature project may need both questions.
 
-Recording has operational costs. Traces take space. They may contain private
-inputs, credentials, or proprietary data. CPU and operating-system behavior
-constrain what can be replayed. The organization therefore needs retention,
-access, sanitization, and compatibility policies, not just a clever debugger.
-A trace nobody is allowed to retrieve is not a debugging system.
+The constraint that makes `rr` practical also bounds its claims. It serializes
+application threads onto one core; highly parallel programs lose their real
+parallel behavior. It must understand every system call the process uses, and
+it cannot record shared memory with an unrecorded outside process. For suitable
+workloads, Firefox documentation reports recording slowdowns near 1.2 times,
+although overhead varies sharply.[^rr-firefox] Traces may contain private
+inputs or credentials, so they need retention, access, sanitization, and
+compatibility policies. A trace nobody is allowed to retrieve is not a
+debugging system.
 
 ## FoundationDB: putting a cluster inside the boundary
 
@@ -349,12 +356,13 @@ reports tens of thousands of simulations each night and estimates that the
 intensified histories amount to roughly one trillion CPU-hours of simulated
 operation.[^fdb]
 
-The scale is impressive, but the number is not the main lesson. The main lesson
-is that the simulated chaos has names. A seed selects a world. Invariants judge
-the world. One documented workload arranges key-value pairs in a ring and
-performs transactions that should preserve the ring's integrity. A difficult
-failure history becomes a stable case that a developer can inspect and a later
-change must continue to pass.
+The injected histories are harsher than ordinary production. The team's named
+“swizzle-clogging” scenario selects some nodes, fills their disks, kills them,
+wipes part of their state, restarts them, and repeats the process on a new
+subset. One transaction workload arranges key-value pairs in a ring and moves
+values while preserving the ring's integrity. The simulator generates a
+history and checks a small invariant; a seed makes the entire history
+repeatable.[^fdb]
 
 The simulator changed how the software could be designed. FoundationDB's Flow
 language expresses actor-style concurrent code that can run in the deterministic
@@ -485,17 +493,11 @@ need to invent a cause for a changing outcome.
 
 ## Expose consequential choices at interfaces
 
-Reproducibility is sometimes presented as a matter of setting seeds and saving
-logs. CHESS instead controlled thread scheduling; `rr` recorded the
-nondeterministic inputs to real executions; FoundationDB
-built an alternate universe in which its production logic could experience
-years of ordered failures overnight. Teleport turned a long interactive game
-into an exact cross-language witness.
-
-Each effort identified choices that had belonged to the world and brought them
-under a software interface. Once there, a choice could be captured for diagnosis
-or generated for testing. The history became evidence that another engineer—or
-an agent in a fresh context—could use without sharing the original intuition.
+Seeds and logs cover only choices that cross a controlled boundary. CHESS
+owned scheduling decisions; `rr` recorded the nondeterministic inputs to a real
+execution; FoundationDB put production logic inside a deterministic virtual
+cluster; Teleport made an interactive game an exact cross-language trace. Each
+history could be replayed without the original investigator's intuition.
 
 There is one large input we have deferred. Which program did we run? Source
 files do not uniquely answer that question. Dependencies, generators,
@@ -514,6 +516,11 @@ the executable artifact.
 [^chess-osdi]: Madan Musuvathi et al., [“Finding and Reproducing Heisenbugs in Concurrent Programs”](https://www.usenix.org/legacy/event/osdi08/tech/full_papers/musuvathi/musuvathi_html/index.html), OSDI 2008.
 
 [^rr]: Robert O'Callahan et al., [“Lightweight User-Space Record And Replay”](https://arxiv.org/abs/1610.02144), 2016, and the [`rr` project](https://rr-project.org/).
+
+[^rr-firefox]: Mozilla, [“Debugging Firefox with
+    rr”](https://firefox-source-docs.mozilla.org/contributing/debugging/debugging_firefox_with_rr.html).
+    The `rr` project documents its single-core model, system-call coverage, and
+    shared-memory limits on its [project page](https://rr-project.org/).
 
 [^fdb]: FoundationDB documentation, [“Simulation and Testing”](https://apple.github.io/foundationdb/testing.html).
 

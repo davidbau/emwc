@@ -103,35 +103,39 @@ Signing and deployment policy decide which such output may reach users.
 ## Source does not determine the binary
 
 Ken Thompson made the sharpest version of this point in his Turing Award
-lecture, “Reflections on Trusting Trust.” He described a compiler that recognizes
-when it is compiling a login program and inserts a back door. The compiler also
-recognizes when it is compiling its own source and inserts both attacks into the
-new compiler. Once this behavior has been installed in the compiler binary, its
-source can be clean. Reading and recompiling the published compiler source does
-not remove the attack.[^thompson]
+lecture, “Reflections on Trusting Trust.” He began with a self-reproducing
+program: a program that prints its own source. He then transferred the same
+trick into a C compiler. One compiler modification recognized the source of
+the Unix `login` command and inserted a password known to the attacker. A
+second recognized the compiler's own source and inserted both modifications
+into the next compiler binary. After one infected compilation, Thompson could
+delete the malicious source. The binary compiler would reinsert it whenever
+the compiler was rebuilt.[^thompson]
 
-The example is deliberately unnerving. The program text we inspect and the
-program the machine executes can disagree, while an ordinary source-based
-audit sees nothing wrong.
+The login source, compiler source, and ordinary bootstrap build could all look
+clean while the executable still accepted the extra password. Source review
+could not inspect behavior that the build tool manufactured and then taught
+its descendant to manufacture.
 
-It is possible to make a stronger check. David Wheeler's diverse
-double-compiling technique uses a second trusted compiler to construct a path
-from the claimed compiler source, then compares a later result bit for bit with
-the compiler under examination. Under stated assumptions, equality supplies
-evidence that the executable corresponds to its claimed source.[^ddc]
+David Wheeler made this claim testable with *diverse double compiling*. Let
+`A` be the suspect compiler executable and `S` its claimed source. First build
+`S` with a sufficiently compatible compiler `T` of independent provenance,
+producing `B`. Then build `S` again with `B`. If that result is bit-identical
+to `A`, the result supports the claim that `A` corresponds to `S`, subject to
+the stated trust and build assumptions. `T` need not generate the same code as
+`A`; its output only has to be capable of rebuilding `S`. Wheeler proved the
+construction and demonstrated it with a deliberately malicious Lisp compiler
+and with GCC 3.0.4.[^ddc]
 
 The technique does not abolish trust. The second compiler, the comparison, the
 source identity, and the execution environment enter the argument. What it does
 is turn an intuition—“this binary probably came from that source”—into a claim
 with named assumptions and an independent check.
 
-Most projects will not diverse-double-compile their JavaScript bundler. They
-still face the ordinary version of the same problem every day. A developer
-reviews a lock-file change but CI uses an old cache. A generated file is changed
-without changing its schema. A release job tests source and then packages from
-another directory. An agent runs a globally installed formatter whose version
-is absent from the repository. The artifact contains history that source review
-cannot see.
+The ordinary versions appear every day: CI uses a stale cache, a generated file
+no longer matches its schema, a release job tests one directory and packages
+another, or an agent runs an unrecorded global tool. Source review cannot see
+that build history.
 
 ## The undeclared parts of a build
 
@@ -224,18 +228,20 @@ thousands of independently maintained projects, apply distribution patches,
 build on several architectures, assemble packages and installation images, and
 deliver binaries to people who did not run the build.
 
-The Reproducible Builds project, with major work originating in Debian, adopted
+Debian began archive-wide reproducibility work in 2013. The broader
+Reproducible Builds project adopted
 a strict definition: another party given the same source, build instructions,
 and environment should be able to produce bit-identical artifacts.[^rb-paper]
 The bit comparison is intentionally dull. It leaves no room for a human to
 decide that two unexplained binaries look close enough.
 
-Getting there required an ecosystem, not one flag. Package builds were repeated
-under varied conditions. `reprotest` changes environmental dimensions and sees
-whether the outputs change. `disorderfs` can vary filesystem metadata and
-directory enumeration. When two packages differ, `diffoscope` recursively
-unpacks archives and renders binary formats into views a maintainer can
-inspect.[^rb-tools]
+Package builds were repeated under deliberately different conditions:
+different build paths, user names, clocks, locales, and filesystem order.
+`reprotest` varies those dimensions. When two `.deb` files differ,
+`diffoscope` does not stop at their outer hashes. It opens the archives,
+compares members, disassembles executable formats or decompiles Java classes,
+and continues recursively until it reaches a difference a maintainer can
+identify.[^rb-tools]
 
 The work exposed thousands of small assumptions: current timestamps in
 documentation, unstable archive order, build paths in debug records, locale-
@@ -261,19 +267,19 @@ library overwrites the old version. Removing a package may delete a library or
 executable that another package still references. The resulting machine
 reflects a history of commands, not one complete description.
 
-Nix attacked the problem by applying ideas from functional programming to
-software deployment. A derivation describes a build action and its inputs.
-Outputs live in immutable store paths whose identities are derived from build
-information or content. Dependencies refer to their particular store paths,
-so different versions and variants can coexist. A deployment selects a closure
-of immutable objects rather than updating shared files in place.[^nix]
+Eelco Dolstra developed Nix as a research project in the early 2000s by
+applying ideas from functional programming to deployment. A *derivation*
+records a builder, arguments, environment, and store inputs. Its output receives
+a path such as `/nix/store/cj22...-hello-2.10`; the hash prefix changes when a
+declared dependency or build instruction changes. Dependencies contain the
+full store paths of the versions they use, so two incompatible library versions
+can coexist instead of competing for `/usr/lib`.[^nix]
 
-Immutable, dependency-specific store paths change several operations at once.
-A build cannot silently find a
-different library in a conventional global location if the sandbox and
-derivation exclude it. A cache can reuse a known output. A machine can switch
-to a new configuration and retain the old one for rollback. Garbage collection
-can remove store objects only after no live configuration refers to them.
+Profiles are symlinks to selected closures of these immutable objects. An
+upgrade creates a new profile generation rather than overwriting the old
+packages; rollback moves the profile link back. Garbage collection follows
+live profiles and deletes unreachable store paths. Thus rollback and removal
+are consequences of the object graph rather than repair scripts.
 
 The functional analogy is an engineering target, not magic. A build action is
 still an arbitrary process and can read time, use randomness, or exploit an
@@ -297,9 +303,11 @@ should not depend on external services.[^google-release]
 Hermetic action graphs improve both reliability and build speed. Google's
 Blaze build system, released externally as Bazel, decomposes a build into
 actions with declared inputs, output names, commands, and environment. If an
-action's identity fully captures what determines its output, the result can be
-cached and safely reused on another machine. The graph can be executed in
-parallel or remotely.[^bazel]
+action's identity fully captures what determines its output, Bazel can map the
+action hash to result metadata and store the output bytes in a
+content-addressed store. Another developer or a remote worker can reuse those
+bytes without running the action. The graph can be executed in parallel or
+remotely.[^bazel]
 
 Remote caching turns hermeticity from a style preference into an operational
 contract. If a build action reads an undeclared host compiler, two machines can
@@ -312,12 +320,13 @@ where only declared inputs exist. If it fails, the failure reveals an omitted
 edge in the graph. If it succeeds and the action is deterministic, thousands
 of developers can share the result without rerunning it.
 
-The release process carries the identity forward. Google's account describes
-packages with unique hashes and build labels, reports tying releases to source
-changes, tests rerun in the release context, canary deployment, and rollback.
-Continuity is the release invariant: the artifact tested at a revision is the
-artifact packaged, identified, and offered to the deployment system. A green
-source tree is not permitted to stand in for a different release object.
+Google's published Rapid release system carries that identity forward. A
+blueprint names Blaze build and test targets, deployment rules, and owners.
+Rapid gives packages unique hashes and movable labels such as `dev`, `canary`,
+and `production`; moving `canary` selects a particular immutable package for
+the next stage. Tests run in the release context, and role-based access rules
+control who may move the release. A green source revision is not allowed to
+stand in for an unidentified package.[^google-release]
 
 Shared build and release infrastructure requires explicit ownership. Release
 engineers define defaults and policy; product teams declare targets; SREs help
@@ -423,10 +432,8 @@ rebuild. Critical releases may justify archived toolchains, source mirrors, and
 emulated platforms. Other products may retain the exact binary and provenance
 without promising to reconstruct it indefinitely.
 
-These decisions cost storage, build capacity, migration work, and attention.
-They should follow the risk. A classroom service and a pacemaker need different
-assurance. Both need an honest answer to the same basic question: what did we
-run?
+A classroom service and a pacemaker justify different retention costs. Both
+need an answer to the same question: what did we run?
 
 ## Identify the artifact under test
 
