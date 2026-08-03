@@ -295,8 +295,8 @@ A coding agent can add propagation wrappers, schema bindings, and causal
 queries. Boundary tests, a project-owned event catalog, and independent trace
 queries keep its convention from becoming self-certifying.
 
-The payoff is not a prettier waterfall diagram. It is a history whose claims
-survive scrutiny. Once two implementations can emit histories with stable
+Causal edges produce more than a prettier waterfall diagram. They produce a
+history whose claims survive scrutiny. Once two implementations emit histories with stable
 identities and causal edges, the comparison can stop asking, “Why did these
 executions end differently?” and ask, “What is the first event at which their
 causal stories disagree?”

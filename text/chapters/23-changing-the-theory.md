@@ -1,4 +1,4 @@
-# Chapter 29: Changing the Theory
+# Chapter 23: Changing the Theory
 
 Maintenance is often defined as changing delivered code, as though design had
 ended. In a useful system, it has not.
@@ -214,7 +214,7 @@ diet, executable evidence, and architecture before asking for new code.
 Replays, gates, compatibility layers, and migration records make a large change
 inspectable. They do not decide who may reject the old theory, what ought to
 replace it, or who remains responsible after every automated check passes.
-Part VIII returns to those human decisions.
+Part X returns to those human decisions.
 
 ## Notes
 

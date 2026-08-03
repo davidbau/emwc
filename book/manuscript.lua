@@ -1,14 +1,16 @@
 local stringify = pandoc.utils.stringify
 
 local parts = {
-  [2] = { "Reproducibility", "Making the Ground Stay Put" },
-  [5] = { "Observability", "Deciding What to See" },
-  [10] = { "Specification", "Languages for What Matters" },
-  [14] = { "Verification", "Making Wrong Artifacts Unacceptable" },
-  [18] = { "Testing", "Searching for Counterexamples" },
-  [25] = { "Adversaries", "Keeping the Evidence Honest" },
-  [27] = { "Change", "Moving Without Losing the System" },
-  [30] = { "Agency", "What Is Left for the Human" },
+  [2] = { "Reproducibility", "Making Experience Accumulate" },
+  [5] = { "Observability", "Making Mismatches Visible" },
+  [10] = { "Specification", "Giving Intent Durable Form" },
+  [14] = { "Testing", "Generating Cases" },
+  [15] = { "Holdouts", "Evidence the Builder Cannot Shape" },
+  [16] = { "Coverage", "Mapping the Blind Spots" },
+  [17] = { "Simulation", "Constructing Test Worlds" },
+  [18] = { "Verification", "Making Specifications Enforceable" },
+  [21] = { "Change", "Making Improvement Cumulative" },
+  [24] = { "Agency", "Directing the Improvement Process" },
 }
 
 local function latex(s)
@@ -68,7 +70,7 @@ function Header(header)
     return {
       latex("\\cleardoublepage"),
       header,
-      latex("\\markboth{Conclusion: Engineering Evidence}{Conclusion: Engineering Evidence}"),
+      latex("\\markboth{Conclusion: Making Improvement Cumulative}{Conclusion: Making Improvement Cumulative}"),
     }
   end
 
@@ -93,8 +95,6 @@ function CodeBlock(block)
     figure = "figures/agent-memory-resources.tex"
   elseif block.text:match("Deterministic agent harness") then
     figure = "figures/coding-agent-architecture.tex"
-  elseif block.text:match("Variable world") then
-    figure = "figures/reproducibility-boundary.tex"
   else
     return nil
   end

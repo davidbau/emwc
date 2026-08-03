@@ -124,61 +124,59 @@ hundreds of human programmers. The new problem is controlling more
 machine-produced code than the responsible engineers can read.
 
 This book joins the new practice of directing LLM agents with the established
-practice of large-scale software engineering. Directing agents means granting
-authority, supplying context, interpreting their actions, and deciding when
-to intervene. Large-scale engineering means constructing a system that can
-be understood, tested, released, diagnosed, and changed even though no one
-person knows all of its code.
+practice of large-scale software engineering. Agents cannot solve the scaling
+problem merely by reviewing one another, and a person cannot read every line.
+Build gates, ownership boundaries, simulators, type systems, and independent
+tests were invented for systems nobody could read in full. They are no longer
+techniques reserved for unusually large organizations. One engineer can need
+them on the first day of an agent-written project.
 
-Agents cannot solve the scaling problem merely by reviewing one another, and a
-human cannot read every line. Build gates, ownership boundaries, and
-independent tests were invented for projects nobody could read in full. A good
-prompt can improve a candidate change, just as a good sixty-second presentation
-could help a bug fix at the war team. Neither supplies evidence that the change
-is safe.
+When machines write more code than people can read, software engineering keeps
+the resulting explosion of complexity under intentional human control:
+understand the system, express what it should do, expose mismatches, and build
+a process that improves both the system and our understanding of it.
 
-This is only one slice of software engineering. Engineers spend their days
-clarifying needs that arrive disguised as solutions, fitting changes into old
-systems, explaining tradeoffs to people with different responsibilities,
-responding to failures, planning migrations, and finding out which decisions
-they are actually empowered to make. Technical and organizational structure
-cannot be pulled apart cleanly. An invariant without an owner will eventually
-be waived. A test nobody trusts will not settle an argument. A release gate
+This is not a loop of bug reports and patches. A failure can contradict the
+implementation, but it can also contradict the specification, the design, the
+architecture, the observation, or our idea of the problem. The agent will
+usually repair the immediate bug. The engineer must decide what the failure
+has taught and put that discovery into a form that changes future work. A new
+domain distinction may belong in a schema; a recurring misuse in a type or
+static rule; a race in a deterministic simulator; a misunderstood outcome in
+a revised specification. The system improves when its process can retain such
+discoveries rather than rediscover them one patch at a time.
+
+The book begins at the bottom of this process. An experiment must repeat before
+two runs can support a comparison. The system must reveal the state and events
+that distinguish success from failure. Its important decisions need compact,
+durable languages that both people and machines can use. Testing must search
+for cases that contradict the current artifact, while holdouts keep some of
+that evidence outside the builder's reach. Coverage and profiles show where
+the account remains thin; simulation constructs worlds that reach those
+places; verification turns selected parts of the specification into artifact
+constraints. Small changes and checkable architecture let each discovery
+survive the next one.
+
+Human responsibility runs through the entire process. Engineers decide which
+differences deserve names, which promises must hold in every admitted case,
+which uncertainty is acceptable, and which result means that the project has
+misunderstood what it is building. That work cannot be delegated to the system
+whose behavior is in question.
+
+This is only one slice of software engineering. Engineers still clarify needs
+that arrive disguised as solutions, fit changes into old institutions, explain
+tradeoffs, operate services, plan migrations, negotiate authority, and live
+with consequences outside the repository. Technical and organizational
+structure cannot be pulled apart cleanly. An invariant without an owner will
+eventually be waived. A test nobody trusts will not settle an argument. A gate
 that takes three days will be bypassed when the schedule tightens.
-
-The slice examined here is the construction of trustworthy technical evidence:
-how to make an execution repeat, expose the facts that matter, state decisions
-precisely, reject forbidden artifacts, search for counterexamples, and keep
-some judgment independent of the machine that produced the code. These methods
-do not replace communication, operations, product judgment, security, or
-organizational change. They make disputed technical claims explicit and
-testable. A disagreement is easier to resolve when the claim has a name, an
-owner, and a reproducible experiment.
-
-The central requirement is reproducibility. A test result is useful only if
-the same test can be run again. A comparison is useful only if the two sides
-are exposed to the same conditions. A bug can be localized only if the path to
-the bug can be replayed. Software engineering scales because ordinary programs
-repeat their behavior cheaply and because each layer can rely on the layers
-below it to keep doing what they did before.
-
-An LLM does not have this property. Ask it the same question twice and it may
-take two different paths. This unpredictability is useful: it lets the model
-handle cases nobody knew how to specify in advance. But the unpredictability
-must end at the artifact. The tool is unpredictable. The artifact must not be.
-
-Without that boundary, development becomes generate, score, and keep whichever
-sample looked better. This book instead identifies the artifact and execution
-inputs, exposes relevant state, builds executable checks, keeps some evidence
-independent of the producer, and reserves human attention for deciding what
-matters and understanding failures.
 
 In the Internet Explorer lab, I sat beside the queue because one change could
 occupy a roomful of machines before it was permitted to join the product.
 Today's coding agents can fill that queue at a rate we could not have imagined.
-Our task is not to stand behind them and read every line. It is to build a
-system that makes every important claim face evidence before the code is
-allowed through.
+Our task is not to stand behind them and read every line. It is to build the
+technical and human process through which all that code can become one system
+that we continue to understand and deliberately improve.
 
 ## Source notes
 

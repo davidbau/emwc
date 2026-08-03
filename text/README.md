@@ -5,62 +5,62 @@
 - [Introduction: The Second Scaling Problem](front-matter/introduction.md)
 - [Chapter 1: What Is an LLM Agent?](chapters/01-what-is-an-llm-agent.md)
 
-## Part I: Reproducibility — Making the Ground Stay Put
+## Part I: Reproducibility — Making Experience Accumulate
 
 - [Chapter 2: Reproducibility](chapters/02-reproducibility.md)
 - [Chapter 3: Turning the World into Input](chapters/03-turning-the-world-into-input.md)
 - [Chapter 4: Freezing the Artifact](chapters/04-freezing-the-artifact.md)
 
-## Part II: Observability — Deciding What to See
+## Part II: Observability — Making Mismatches Visible
 
 - [Chapter 5: The Screen Is Not the State](chapters/05-the-screen-is-not-the-state.md)
 - [Chapter 6: Events with Meaning](chapters/06-events-with-meaning.md)
 - [Chapter 7: Causality and Consistent Stories](chapters/07-causality-and-consistent-stories.md)
-- [Chapter 8: The First Disagreement](chapters/08-the-first-disagreement.md)
+- [Chapter 8: Comparators and Oracles](chapters/08-comparators-and-oracles.md)
 - [Chapter 9: Watching Without Changing](chapters/09-watching-without-changing.md)
 
-## Part III: Specification — Languages for What Matters
+## Part III: Specification — Giving Intent Durable Form
 
 - [Chapter 10: Programming as Theory Building](chapters/10-programming-as-theory-building.md)
 - [Chapter 11: Languages for What Matters](chapters/11-languages-for-what-matters.md)
 - [Chapter 12: State Machines and Protocols](chapters/12-state-machines-and-protocols.md)
 - [Chapter 13: Specifications That Run](chapters/13-specifications-that-run.md)
 
-## Part IV: Verification — Making Wrong Artifacts Unacceptable
+## Part IV: Testing — Generating Cases
 
-- [Chapter 14: Static Checking](chapters/14-static-checking.md)
-- [Chapter 15: Types, Effects, and Ownership](chapters/15-types-effects-and-ownership.md)
-- [Chapter 16: Rules That Cross the Codebase](chapters/16-rules-that-cross-the-codebase.md)
-- [Chapter 17: Contracts, Models, and Proof](chapters/17-contracts-models-and-proof.md)
+- [Chapter 14: Testing](chapters/14-testing.md)
 
-## Part V: Testing — Searching for Counterexamples
+## Part V: Holdouts — Evidence the Builder Cannot Shape
 
-- [Chapter 18: The Oracle](chapters/18-the-oracle.md)
-- [Chapter 19: Coverage and the Quality of a Test](chapters/19-coverage-and-test-quality.md)
-- [Chapter 20: Generators, Fuzzers, and Solvers](chapters/20-generators-fuzzers-and-solvers.md)
-- [Chapter 21: Simulated Worlds](chapters/21-simulated-worlds.md)
-- [Chapter 22: Replaying and Expanding Real Use](chapters/22-replaying-and-expanding-real-use.md)
-- [Chapter 23: Measuring Time and Space](chapters/23-measuring-time-and-space.md)
-- [Chapter 24: Agents That Test](chapters/24-agents-that-test.md)
+- [Chapter 15: Holdouts](chapters/15-holdouts.md)
 
-## Part VI: Adversaries — Keeping the Evidence Honest
+## Part VI: Coverage — Mapping the Blind Spots
 
-- [Chapter 25: Evidence the Builder Cannot See](chapters/25-evidence-the-builder-cannot-see.md)
-- [Chapter 26: When the Score Becomes the Target](chapters/26-when-score-becomes-target.md)
+- [Chapter 16: Coverage and Profiles](chapters/16-coverage-and-profiles.md)
 
-## Part VII: Change — Moving Without Losing the System
+## Part VII: Simulation — Constructing Test Worlds
 
-- [Chapter 27: Small Steps and Hard Gates](chapters/27-small-steps-and-hard-gates.md)
-- [Chapter 28: Structure for Checkability](chapters/28-structure-for-checkability.md)
-- [Chapter 29: Changing the Theory](chapters/29-changing-the-theory.md)
+- [Chapter 17: Simulation](chapters/17-simulation.md)
 
-## Part VIII: Agency — What Is Left for the Human
+## Part VIII: Verification — Making Specifications Enforceable
 
-- [Chapter 30: Understanding Without Reading Everything](chapters/30-understanding-without-reading-everything.md)
-- [Chapter 31: Recognizing What You Built](chapters/31-recognizing-what-you-built.md)
-- [Chapter 32: Responsibility](chapters/32-responsibility.md)
+- [Chapter 18: Static Rules and Types](chapters/18-static-checking.md)
+- [Chapter 19: Rules That Cross the Codebase](chapters/19-rules-that-cross-the-codebase.md)
+- [Chapter 20: Contracts, Models, and Proof](chapters/20-contracts-models-and-proof.md)
+
+## Part IX: Change — Making Improvement Cumulative
+
+- [Chapter 21: Small Steps and Hard Gates](chapters/21-small-steps-and-hard-gates.md)
+- [Chapter 22: Structure for Checkability](chapters/22-structure-for-checkability.md)
+- [Chapter 23: Changing the Theory](chapters/23-changing-the-theory.md)
+
+## Part X: Agency — Directing the Improvement Process
+
+- [Chapter 24: Understanding Without Reading Everything](chapters/24-understanding-without-reading-everything.md)
+- [Chapter 25: Recognizing What You Built](chapters/25-recognizing-what-you-built.md)
+- [Chapter 26: Responsibility](chapters/26-responsibility.md)
 
 ## Back matter
 
-- [Conclusion: Engineering Evidence](back-matter/conclusion.md)
+- [Conclusion: Making Improvement Cumulative](back-matter/conclusion.md)
 - [Appendix: Starting a New Project](back-matter/appendix-starting-a-new-project.md)

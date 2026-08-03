@@ -1,4 +1,4 @@
-# Chapter 28: Structure for Checkability
+# Chapter 22: Structure for Checkability
 
 Suppose an engineer asks a simple question: can this operation write data after
 the transaction has committed?
@@ -195,7 +195,7 @@ that abstraction itself creates design.
 Good structure preserves a theory of what the system is and where its truths
 live. But that theory eventually becomes wrong: requirements change, old
 boundaries accumulate exceptions, and a once-useful model becomes an obstacle.
-Chapter 29 is about changing it without discarding everything the project has
+Chapter 23 is about changing it without discarding everything the project has
 learned.
 
 ## Notes

@@ -22,8 +22,8 @@ real world deterministic. We need to arrange for its consequential choices to
 cross a boundary where we can record, replay, and vary them.
 
 Doing this may require reshaping production code, building a simulator, or
-maintaining a trace format. The reward is a named execution that can become a
-permanent test.
+maintaining a trace format. The resulting execution has a name, can be replayed,
+and can become a permanent test.
 
 ## The input we forgot to name
 
@@ -269,41 +269,6 @@ aggressively to find faults. In a good system they are one mechanism with two
 settings. Exploration without replay produces anecdotes. Replay without
 exploration preserves only the worlds we have already seen.
 
-## CHESS: making the schedule a test input
-
-Concurrency bugs are commonly attacked with stress tests: run many threads for
-a long time and hope the scheduler eventually produces the bad interleaving.
-The Microsoft Research CHESS project took a different approach. It placed a
-thin wrapper between a program and its concurrency APIs, took control of thread
-scheduling and asynchronous events, and used a search procedure to generate
-interleavings.[^chess]
-
-CHESS made two operations possible. It could write a failing schedule to disk
-and reproduce it. It could also return to a choice point and try a different
-schedule. Since the number of possible schedules grows explosively, it
-prioritized schedules with small numbers of preemptions and avoided some
-equivalent choices.
-
-One case in the CHESS paper began with a concurrency-library test that had hung
-once after months of successful nightly runs. Under the ordinary scheduler the
-isolated test kept passing. CHESS explored 6,737 interleavings and found a
-deadlock in a little over twenty seconds. A second search found the same result,
-and replaying the saved interleaving produced the deadlock immediately. The
-developers could single-step a multithreaded failure whose schedule no longer
-changed under them.[^chess-osdi]
-
-The case is useful because CHESS did not understand the application. It did not
-need a natural-language theory of why the concurrency library should work. It
-owned one narrow choice that the application had previously left to the
-operating system. That leverage turned a months-old rumor into an ordinary
-debugging session.
-
-It also shows the cost of control. CHESS needed accurate wrappers for complex
-concurrency APIs, a clean initial environment, and a search strategy that could
-cope with too many schedules. Missing a source of nondeterminism damages replay;
-misrepresenting an API creates impossible executions. The boundary is a piece
-of serious software, with claims of its own.
-
 ## `rr`: preserving an execution that really happened
 
 Sometimes we do not want to replace the world with a simulator. We want to keep
@@ -320,11 +285,10 @@ deliver asynchronous events at the same instruction during replay. The trace
 becomes a deterministic machine underneath `gdb`: a developer can set a
 watchpoint and run backward to the write that produced a bad value.
 
-`rr` and CHESS control different experiments. CHESS deliberately explores
-schedules within the concurrency behavior it models. `rr` preserves the
-schedule and external results of one execution that occurred. CHESS asks,
-“Which other permitted interleaving should we try?” `rr` asks, “What exactly
-happened in this one?” A mature project may need both questions.
+`rr` preserves the schedule and external results of one execution that
+occurred. It answers “What exactly happened in this one?” A simulator or
+scheduler explorer answers the complementary question, “Which other permitted
+history should we try?” A mature project may need both.
 
 The constraint that makes `rr` practical also bounds its claims. It serializes
 application threads onto one core; highly parallel programs lose their real
@@ -335,49 +299,6 @@ although overhead varies sharply.[^rr-firefox] Traces may contain private
 inputs or credentials, so they need retention, access, sanitization, and
 compatibility policies. A trace nobody is allowed to retrieve is not a
 debugging system.
-
-## FoundationDB: putting a cluster inside the boundary
-
-FoundationDB is a distributed transactional database. A deployment has
-processes, machines, storage devices, clocks, networks, transactions, and
-failures. A rare ordering can corrupt data long after the events that caused it
-have vanished.
-
-The FoundationDB developers built a deterministic simulator that runs an
-entire cluster inside one single-threaded process. It models machines, networks,
-storage, time, workload, and failures. It can delay communication, partition
-networks, reboot machines, degrade hardware, and bring machines back. The same
-workload code can run in simulation and against a live cluster.[^fdb]
-
-Choices are driven by a seeded deterministic generator. A failed run prints
-the seed so it can be repeated. The simulator advances a synchronized virtual
-time, often covering more simulated time than wall-clock time. FoundationDB
-reports tens of thousands of simulations each night and estimates that the
-intensified histories amount to roughly one trillion CPU-hours of simulated
-operation.[^fdb]
-
-The injected histories are harsher than ordinary production. The team's named
-“swizzle-clogging” scenario selects some nodes, fills their disks, kills them,
-wipes part of their state, restarts them, and repeats the process on a new
-subset. One transaction workload arranges key-value pairs in a ring and moves
-values while preserving the ring's integrity. The simulator generates a
-history and checks a small invariant; a seed makes the entire history
-repeatable.[^fdb]
-
-The simulator changed how the software could be designed. FoundationDB's Flow
-language expresses actor-style concurrent code that can run in the deterministic
-simulation. Failure injection is not an afterthought attached to the outside of
-an opaque product. It is part of the development environment.
-
-There are facts outside the boundary. The single-threaded simulation does not
-test real multithreaded behavior. It cannot faithfully represent every
-third-party dependency. It is not the final judge of physical performance.
-FoundationDB supplements it with live performance tests, hardware failure
-testing, and multithreaded client tests.[^fdb-client][^fdb-paper]
-
-This limitation is a strength when it is stated clearly. A simulator does not
-need to be the universe. It needs to be a controlled universe large enough to
-settle important questions, plus a plan for the questions left outside.
 
 ## Teleport: parity as a recorded history
 
@@ -406,11 +327,10 @@ The original trace was the source of resistance. It did not accept the new
 story. Deleting the workaround caused stable regressions at named points. That
 forced the investigation back toward the program's actual event order.
 
-Teleport is smaller in operational scope than FoundationDB simulation and
-larger in semantic detail. We did not simulate a network or a datacenter. We
-captured the choices that define one game and compared a new implementation
-against a reference. The common technique is to turn an unfolding world into
-an input trace that an automated producer cannot talk its way around.
+Teleport did not simulate a network or datacenter. It captured the choices
+that define one game and compared a new implementation against a reference.
+The technique is to turn an unfolding world into an input trace that an
+automated producer cannot talk its way around.
 
 ## Build a replay artifact, not a bug report
 
@@ -493,11 +413,11 @@ need to invent a cause for a changing outcome.
 
 ## Expose consequential choices at interfaces
 
-Seeds and logs cover only choices that cross a controlled boundary. CHESS
-owned scheduling decisions; `rr` recorded the nondeterministic inputs to a real
-execution; FoundationDB put production logic inside a deterministic virtual
-cluster; Teleport made an interactive game an exact cross-language trace. Each
-history could be replayed without the original investigator's intuition.
+Seeds and logs cover only choices that cross a controlled boundary. `rr`
+recorded the nondeterministic inputs to a real execution; Teleport made an
+interactive game an exact cross-language trace. Each history could be replayed
+without the original investigator's intuition. Chapter 17 will extend the same
+boundary into systematic schedule exploration and whole-system simulation.
 
 There is one large input we have deferred. Which program did we run? Source
 files do not uniquely answer that question. Dependencies, generators,
@@ -511,21 +431,11 @@ the executable artifact.
 
 [^quickcheck]: Koen Claessen and John Hughes, [“QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs”](https://www.cis.upenn.edu/~bcpierce/courses/552-2008/resources/icfp-quickcheck.pdf), ICFP 2000.
 
-[^chess]: Madan Musuvathi, Shaz Qadeer, and Thomas Ball, [“CHESS: A Systematic Testing Tool for Concurrent Software”](https://www.microsoft.com/en-us/research/publication/chess-a-systematic-testing-tool-for-concurrent-software/), Microsoft Research, 2007.
-
-[^chess-osdi]: Madan Musuvathi et al., [“Finding and Reproducing Heisenbugs in Concurrent Programs”](https://www.usenix.org/legacy/event/osdi08/tech/full_papers/musuvathi/musuvathi_html/index.html), OSDI 2008.
-
 [^rr]: Robert O'Callahan et al., [“Lightweight User-Space Record And Replay”](https://arxiv.org/abs/1610.02144), 2016, and the [`rr` project](https://rr-project.org/).
 
 [^rr-firefox]: Mozilla, [“Debugging Firefox with
     rr”](https://firefox-source-docs.mozilla.org/contributing/debugging/debugging_firefox_with_rr.html).
     The `rr` project documents its single-core model, system-call coverage, and
     shared-memory limits on its [project page](https://rr-project.org/).
-
-[^fdb]: FoundationDB documentation, [“Simulation and Testing”](https://apple.github.io/foundationdb/testing.html).
-
-[^fdb-client]: FoundationDB documentation, [“Client Testing”](https://apple.github.io/foundationdb/client-testing.html), including the deterministic seeded workload model and the separate multithreaded API tester.
-
-[^fdb-paper]: Jingyu Zhou et al., [“FoundationDB: A Distributed Unbundled Transactional Key Value Store”](https://www.foundationdb.org/files/fdb-paper.pdf), SIGMOD 2021, especially the discussion of the simulator's single-threaded execution and the need to test behavior outside its boundary.
 
 [^teleport]: David Bau, [“The Teleport Contest”](https://mazesofmenace.ai/announcement/), 2026, and the [Teleport Coding Challenge](https://mazesofmenace.ai/).

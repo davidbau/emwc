@@ -1,8 +1,11 @@
-# Chapter 20: Generators, Fuzzers, and Solvers
+# Chapter 14: Testing
+
+The specification and oracle tell us what a test can reject. Testing asks a
+different question: which executions should we try?
 
 Uniformly random bytes are excellent at testing the first three lines of a file
 parser. The magic number is wrong, so the parser rejects the file. Repeat a
-billion times and we have tested the rejection path with unusual confidence.
+billion times and we have tested one shallow path with unusual confidence.
 
 Automated input generation succeeds when it balances three forces:
 
@@ -16,6 +19,12 @@ generate from a model of valid data. Coverage-guided fuzzers mutate examples
 and retain variants that reveal new behavior. Symbolic executors solve path
 conditions to manufacture an input for a chosen route. In a mature test system,
 they exchange seeds and counterexamples.
+
+At the scale of machine-written code, this search is the center of the
+engineering process. People cannot enumerate the cases and agents should not
+grade their own patches. We build a process that generates situations capable
+of contradicting the current artifact, preserves every useful contradiction,
+and turns it into the next, sharper test.
 
 ## Generate from the domain
 
@@ -153,6 +162,41 @@ agent tools. A generator needs to know which operations are available, which
 preconditions make them meaningful, and which state transitions keep future
 actions possible. Otherwise it tests validation wrappers forever.
 
+## Performance claims need generated workloads
+
+Latency, throughput, and resource promises have a case space too. “Make it
+faster” does not define one. State the workload as data: input sizes and shapes,
+read/write mix, concurrency, cache state, dependency delay, skew, and duration.
+Include boundary and adversarial shapes implied by the algorithm. An average
+over tiny arrays cannot expose an accidental quadratic path at a million
+elements.
+
+A useful claim names the consequence and the conditions: p99 latency below 200
+ms at 2,000 requests per second under a specified request mix; peak resident
+memory below 500 MB while importing a named corpus; recovery within 30 seconds
+after one process fails. The benchmark is then an end-to-end test with a
+quantitative oracle.
+
+Construct it so it can disagree with the implementation. Consume the result so
+an optimizer cannot delete the work. Vary inputs enough to expose accidental
+caching. Check correctness during the performance run. State whether startup
+and warm-up are included. For a service, distinguish a closed workload, in
+which a fixed population waits for each response, from open arrivals that
+continue while the system pauses; the former can hide overload by reducing the
+offered rate.
+
+Pin the artifact and machine class, interleave candidates, retain the raw
+observations, and report dispersion rather than a naked speedup. Mytkowicz and
+colleagues changed only environment size or object-file link order and reversed
+apparent optimization results on SPEC CPU2006 programs because memory layout
+altered cache and alignment behavior.[^bias] The response is not to demand
+identical nanoseconds. It is to name the variation and design an experiment
+whose uncertainty is smaller than the decision.
+
+A benchmark establishes that a workload meets or misses a service promise. A
+profile, introduced in Chapter 16, maps where time or space went. Do not use a
+profile as the benchmark or a benchmark as an explanation.
+
 ## Combine the engines
 
 No single search strategy dominates.
@@ -184,10 +228,10 @@ Do not allow generated volume to stand in for search quality. A billion cases
 behind the same parser rejection are one experiment. Reward novel semantic
 states, killed mutants, newly exercised requirements, and distinct failures.
 
-So far the environment has been a passive provider of one input. Many systems
-fail only after clocks advance, packets vanish, processes restart, and actors
-interleave. Chapter 21 turns the environment itself into a generated,
-controllable world.
+Testing improves the artifact visible to its cases. That creates a new danger:
+the builder may learn the entire judge. Chapter 15 reserves some evidence
+outside the optimization loop, so a rising test score can still reveal whether
+the method generalizes.
 
 ## Notes
 
@@ -206,3 +250,7 @@ controllable world.
 [^csmith]: Xuejun Yang, Yang Chen, Eric Eide, and John Regehr, “Finding and
     Understanding Bugs in C Compilers,” *PLDI 2011*,
     <https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf>.
+
+[^bias]: Todd Mytkowicz, Amer Diwan, Matthias Hauswirth, and Peter F. Sweeney,
+    “Producing Wrong Data Without Doing Anything Obviously Wrong!” *ASPLOS
+    2009*, <https://doi.org/10.1145/1508244.1508275>.

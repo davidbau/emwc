@@ -1,4 +1,4 @@
-# Chapter 8: The First Disagreement
+# Chapter 8: Comparators and Oracles
 
 A regression test says that executions of 700,000 and 703,000 events produced
 different final states. The shared prefix may end with one premature increment
@@ -15,7 +15,45 @@ investigate and a concrete transition to explain.
 
 Finding this point is not merely a faster `diff`. We have to decide which
 events correspond, which state is meaningful, and which differences are
-permitted. The comparator is a specification of behavioral equivalence.
+permitted. The comparator is a specification of behavioral equivalence. It is
+also an *oracle*: the mechanism that decides whether an observed execution is
+acceptable.
+
+## An observation becomes evidence only when something judges it
+
+A test supplies a stimulus, observes the execution, and applies an oracle. The
+oracle determines which incorrect behaviors the test can reject. A million
+lines of translated JavaScript may parse, start, and display the first NetHack
+screen. Each observation is useful; none establishes that the translation
+behaves like the C program.
+
+Elaine Weyuker called a program *non-testable* when no oracle exists or checking
+an answer requires extraordinary work. She proposed partial substitutes,
+including an independently written *pseudo-oracle*: disagreement proves that
+at least one implementation is wrong even when nobody can cheaply calculate
+the right answer.[^weyuker]
+
+Oracles draw authority from different places:
+
+- an expected example states a particular answer;
+- a property states something every acceptable answer must satisfy;
+- a reference implementation supplies behavior over a broad input space;
+- a metamorphic relation states how two executions must relate;
+- the runtime reports an implicit failure such as a crash or assertion; and
+- a person judges a consequence that has not yet been reduced to a rule.
+
+Every form is partial. An ordered output is not necessarily a permutation of
+the input. A golden file can preserve an old defect. Two implementations can
+share the same misunderstanding. A person can overlook a difference or change
+their mind. For every oracle, record its authority and the incorrect behavior
+it cannot see.
+
+Expected values deserve special care in an agent-written project. If the same
+session implements a feature and derives its expected outputs, a mistaken
+interpretation can appear twice and agree with itself. An expected value should
+say whether it came from a requirement, a trusted release, an independent
+implementation, or a domain decision. Updating a snapshot changes the judge;
+it is not routine test maintenance.
 
 ## Differential testing
 
@@ -64,6 +102,31 @@ It judges behavior without requiring the judge to understand the generated
 implementation. The builder can replace a subsystem, change languages, or
 reorganize control flow while the comparator stays outside the change. That
 independence makes it harder to satisfy the test by explaining away the code.
+
+## Relations can judge executions without naming an answer
+
+Sometimes no implementation can cheaply produce the correct result, but we
+know how results should relate. A shortest-path solution should retain the same
+cost if vertices are consistently renamed. A compiler should preserve program
+behavior when local variables are renamed. Encoding and decoding through a
+lossless image format should preserve the pixels. These are *metamorphic
+relations*.[^metamorphic]
+
+A metamorphic test specifies a source input, a transformation, two executions,
+and a required relation between their observations. Its preconditions are part
+of the oracle. Reordering inserts preserves a query result only if insertion
+order is irrelevant and ties are resolved deterministically. Scaling an image
+twice may differ from scaling once because of rounding. An agent can generate
+many transformations; the engineer must state which relations the domain
+actually promises.
+
+Human judgment remains an oracle for layout, ranking, language, and other
+consequences not captured by existing mechanisms. Make that judgment specific.
+Show the relevant before and after states and ask whether the purchase button
+is reachable at 320 pixels, or whether a relevant result fell below an
+irrelevant one. Preserve the decision as an example or rule when possible. A
+person should spend attention on the distinction machines cannot yet judge,
+not on rediscovering broken links and known invariants.
 
 ## Choose synchronization boundaries
 
@@ -240,43 +303,6 @@ fear, and other chosen facts. Unrecorded state and uncovered behavior could
 still diverge, but a 130,000-line review became a sequence of exact transition
 questions.
 
-## Discovering candidate invariants
-
-Sometimes we do not yet know which facts should be compared. Existing
-executions can help us form hypotheses.
-
-Daikon instruments procedure entries and exits, observes parameters, returns,
-fields, array slices, and pre-state values, and tests a grammar of candidate
-properties against the resulting trace.[^daikon] In its published stack
-example, it inferred both
-`-1 <= topOfStack < theArray.length` and that array cells above the stack were
-null. It also reported that stack elements were never null. The first two facts
-described the implementation; the third exposed a hole in the tests, which had
-never pushed `null`.
-
-Candidates include constants, bounds, linear relationships, implication,
-containment, and sortedness. A contradicted candidate is discarded; redundant
-ones are suppressed; a null-hypothesis test filters coincidences that lack
-enough observations. These filters reduce noise, but they do not convert a
-surviving property into a theorem.
-
-The result remains limited by the candidate grammar, observed program points,
-and test inputs. An untested property cannot appear; a surviving one may still
-describe only the sample.
-
-Use dynamic invariant discovery as a question generator:
-
-1. mine candidate properties from diverse reference executions;
-2. rank properties by domain importance and by the consequences of violation;
-3. try to falsify them with generated and adversarial inputs;
-4. ask a domain owner whether the surviving property is intentional;
-5. promote an intentional property into an assertion, type, comparator rule,
-   or permanent test.
-
-Do not freeze every correlation the tool finds. If every recorded order happens
-to be under $100, encoding `amount < 100` will make the port faithfully preserve
-the poverty of the sample.
-
 ## A repair loop for agents
 
 The first-disagreement method gives a coding agent a disciplined unit of work:
@@ -314,4 +340,10 @@ to know what the measurement itself did.
 
 [^ch07-zombies]: David Bau, [“Hunting Zombies”](https://davidbau.com/archives/2026/07/16/hunting_zombies.html), 2026. The article includes the two implementations, hidden state at step 42, the public oracle specification, and held-out behavior.
 
-[^daikon]: Michael D. Ernst et al., [“The Daikon System for Dynamic Detection of Likely Invariants”](https://plse.cs.washington.edu/daikon/pubs/daikon-tool-scp2007.pdf), *Science of Computer Programming* 69 (2007), 35–45; [*The Daikon Invariant Detector User Manual*](https://plse.cs.washington.edu/daikon/download/doc/daikon.html).
+[^weyuker]: Elaine J. Weyuker, “On Testing Non-Testable Programs,” *The
+    Computer Journal* 25, no. 4 (1982), pp. 465–470,
+    <https://doi.org/10.1093/comjnl/25.4.465>.
+
+[^metamorphic]: T. Y. Chen et al., “Metamorphic Testing: A Review of
+    Challenges and Opportunities,” *ACM Computing Surveys* 51, no. 1 (2018),
+    <https://doi.org/10.1145/3143561>.

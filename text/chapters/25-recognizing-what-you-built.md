@@ -1,4 +1,4 @@
-# Chapter 31: Recognizing What You Built
+# Chapter 25: Recognizing What You Built
 
 An engineer specifies a system, an agent builds it, and every acceptance test
 passes. Then a user tries it and says, “This is not what I wanted.”
@@ -124,36 +124,26 @@ demo would otherwise conceal.
 An agent can generate counterexamples and histories, but its synthetic “user
 perspective” cannot substitute for people who bear the consequence.
 
-## Therac-25 did not make its failure recognizable
+## Return to Therac-25
 
-Between 1985 and 1987, six known Therac-25 radiation-therapy accidents delivered
-massive overdoses, causing deaths and serious injuries. Leveson and Turner's
-investigation shows interacting technical, human, and organizational causes,
-not one notorious race condition.[^ch30-therac]
+Chapter 2 introduced the Therac-25 through the Tyler race that Fritz Hager and
+the operator learned to reproduce. Return to the case now as a failure of
+recognition. The console displayed cryptic numbered malfunctions that the
+manual did not explain. Many treatment pauses had no harmful consequence, one
+key resumed treatment, and the display could report no dose or an underdose
+after an overdose. Operators had been told that the safety mechanisms made an
+overdose virtually impossible.[^ch30-therac]
 
-The operator interface displayed cryptic numbered malfunctions that manuals did
-not explain. Many pauses had no harmful consequence, and operators were told
-that the machine's safety mechanisms made overdose virtually impossible. One
-key resumed treatment. The display could report no or low dose after an
-overdose. Software inherited from the earlier Therac-20 had operated behind
-independent hardware interlocks; the Therac-25 depended much more heavily on
-the software itself.
-
-Early injuries and operator observations did not fit the accepted theory of the
-machine. At Tyler, Texas, an experienced operator entered an X-ray treatment,
-quickly corrected it to electron mode, and saw “Malfunction 54.” The patient
-reported an electric shock; the console reported no meaningful dose. After a
-second accident, the hospital physicist and operator reconstructed the fast
-editing sequence and reproduced the malfunction. A race between the editing
-and setup tasks could leave the display showing the new mode while treatment
-used stale setup data. A different race contributed to a later Yakima accident;
-the history cannot be reduced to one bug.
-
-Cryptic displays, missing records, frequent harmless alarms, weak reporting
-across sites, and the manufacturer's safety theory made patient and operator
-observations difficult to connect to the machine. A recognizability design for
-such a device needs independent interlocks, traceable dose records, meaningful
-alarms, incident reporting, and authority to stop treatment.
+Patient injuries and operator reports therefore arrived as contradictions to
+the accepted theory of the machine without an observation path strong enough
+to displace it. Reports across sites were weakly connected. The Therac-25 had
+also removed hardware interlocks that protected earlier machines when related
+software failed. Reproduction made one contradiction undeniable, but a system
+designed for recognition would also have recorded delivered dose independently,
+named alarms by consequence, connected incidents across machines, and given
+operators authority to stop treatment. The requirement was not merely that a
+software task set the right mode bit; it was that the treatment system make a
+dangerous disagreement visible and contain its consequence.
 
 ## Make comparison routine
 

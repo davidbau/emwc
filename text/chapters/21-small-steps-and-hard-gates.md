@@ -1,4 +1,4 @@
-# Chapter 27: Small Steps and Hard Gates
+# Chapter 21: Small Steps and Hard Gates
 
 A coding agent can replace an interface, update four hundred callers, migrate a
 schema, rewrite the tests, and revise the documentation before lunch. That is
@@ -95,7 +95,7 @@ manual authorization, and staged production evidence.
 Put the cheapest discriminating checks first. A formatter should fail before a
 forty-minute simulator. Preserve artifacts from later failures so the expensive
 run is not repeated merely to see what happened. Make the gate definition part
-of the repository, but protect changes to it as Chapter 26 described.
+of the repository, but protect changes to it as Chapter 15 described.
 
 Not every warning deserves to block every change. A gate that is routinely
 waived is not hard; it is theater. Assign each gate a claim, scope, owner,
@@ -189,7 +189,7 @@ better experiment than adding another compensating patch.
 
 When the next step cannot be made independently checkable, that is information
 about the design. The system may lack a boundary at which old and new behavior
-can coexist or be observed. Chapter 28 addresses that structural problem.
+can coexist or be observed. Chapter 22 addresses that structural problem.
 
 ## Notes
 

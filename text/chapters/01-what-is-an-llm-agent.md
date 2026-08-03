@@ -919,9 +919,11 @@ assemble context
 ```
 
 Around that sequence sit persistence, compaction, authority, observability,
-and acceptance. Engineering machine-written code does not require the LLM to
-become predictable. It requires a predictable system around what the LLM
-produces.
+and acceptance. The LLM may choose a different action on another run. The
+controller still needs an exact account of the context it supplied, the tool
+call it accepted, the authority it granted, the observation it returned, and
+the artifact left behind. Those records let an engineer reconstruct why an
+action occurred and change the mechanism that will govern the next one.
 
 ## Source note
 

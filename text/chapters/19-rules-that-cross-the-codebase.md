@@ -1,4 +1,4 @@
-# Chapter 16: Rules That Cross the Codebase
+# Chapter 19: Rules That Cross the Codebase
 
 A security rule says that every route which changes an account must first check
 the caller's authority. In one route, the check and the change sit six lines
@@ -224,7 +224,7 @@ artifact for which its model finds a forbidden path, including paths no test
 happens to execute. But some important claims demand a richer specification
 than a source, a sink, or a function summary. We may need to state a
 precondition, prove a loop invariant, exhaust a protocol state space, or connect
-machine code to a mathematical model. Chapter 17 climbs that assurance ladder.
+machine code to a mathematical model. Chapter 20 climbs that assurance ladder.
 
 ## Notes
 

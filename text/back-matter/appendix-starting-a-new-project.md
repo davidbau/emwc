@@ -246,7 +246,7 @@ Containment:
   How is the change limited, monitored, and reversed?
 ```
 
-Chapter 32 calls this record a small release warrant. For a local refactor,
+Chapter 26 calls this record a small release warrant. For a local refactor,
 each answer may be one line. Consequential changes require stronger evidence,
 not more adjectives.
 

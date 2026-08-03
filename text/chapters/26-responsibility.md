@@ -1,4 +1,4 @@
-# Chapter 32: Responsibility
+# Chapter 26: Responsibility
 
 An agent produces a change. The tests pass. A human clicks **Approve**.
 

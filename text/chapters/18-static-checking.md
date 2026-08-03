@@ -1,4 +1,4 @@
-# Chapter 14: Static Checking
+# Chapter 18: Static Rules and Types
 
 Suppose an agent changes a call from
 
@@ -133,6 +133,64 @@ but valid syntax form. Test the diagnostic location and the proposed rewrite.
 Then run the rewritten artifact through the compiler and tests. A generated fix
 is code generation, with the same obligations as any other generator.
 
+## Move an important distinction into the program's vocabulary
+
+A lint rule recognizes a forbidden pattern. A type can prevent the pattern from
+being expressed in ordinary code.
+
+Consider a deployment record with a string `state`, an `approved` Boolean, and
+optional approver and timestamp fields. It admits deployments in state
+`"turnip"`, completed deployments that never started, and unapproved
+deployments with approvers. A tagged union gives the real alternatives
+different representations:
+
+```typescript
+type Deployment =
+  | { state: "draft" }
+  | { state: "approved"; approvedBy: UserId }
+  | { state: "running"; approvedBy: UserId; startedAt: Instant }
+  | { state: "succeeded"; startedAt: Instant; finishedAt: Instant }
+  | { state: "failed"; startedAt: Instant; finishedAt: Instant; error: ErrorId };
+```
+
+This type does not prove that the approver had authority or that the finish
+time follows the start. It excludes broad families of contradictory records
+and makes a new state produce a mechanically discovered list of consumers.
+Use types for distinctions that affect behavior: parsed and unparsed input,
+bytes and milliseconds, user and order identifiers, present and absent values.
+“Make illegal states unrepresentable” is a direction, not a literal promise;
+the world will always contain conditions deeper than a practical type system.
+
+Functions also do more than return values. The type `Bytes -> Document` does
+not say whether parsing can fail, block, read global state, or start work that
+outlives the call. Effect systems, checked exceptions, `Result` types,
+capabilities, and `async` markers put selected obligations in the signature.
+
+The ignored promise from the opening illustrates why propagation is useful. If
+`saveDocument` becomes asynchronous, every caller must await it, return its
+promise, join it under an owning task, or explicitly detach it through a
+facility that handles failure and shutdown. Marking the immediate caller
+`async` moves the obligation outward; its callers now have the same decision.
+A rule such as `no-floating-promises` catches discarded promises, but an
+explicit `void` escape does not handle rejection or alter runtime behavior.
+The desired invariant must name the end state of the whole chain, not merely
+“make the checker pass.”[^floating]
+
+Ownership types capture obligations that must be discharged once. A file must
+close, a lock release, and a transaction commit or abort. Rust moves an owned
+value rather than silently copying its authority; borrows permit temporary
+references under lifetime and aliasing restrictions. When the owner leaves
+scope, `Drop` runs.[^rust-ownership] The same pattern can represent a lock
+guard, transaction token, or capability to write production data. The type
+states not only what the value is, but what remains to be done with it.
+
+No substantial system is typed all the way to reality. Treat network bytes,
+database rows, reflection, foreign interfaces, generated bindings, `any`,
+casts, and `unsafe` as explicit boundaries. Parse and validate once near entry,
+then carry the stronger internal type. Measure those boundaries during a
+migration; adding annotations while untyped values continue to spread does not
+increase the claim.
+
 ## Installing a rule in a living repository
 
 It is easy to announce a new invariant in a new project. Existing systems are
@@ -174,7 +232,7 @@ be to fix the generator or its specification rather than thousands of outputs.
 Excluding generated files from a source-style rule can be sensible; excluding
 them from safety claims requires an argument.
 
-## Static checking as project memory
+## Static rules as project memory
 
 An experienced engineer carries thousands of small warnings: never call this
 API while holding that lock; use the clock passed in by the caller; check the
@@ -207,16 +265,16 @@ rule names and source ranges, so the agent need not infer the problem from a
 page of prose. Require it to surface new suppressions in its summary. Treat a
 suppression as a design decision, never as cleanup.
 
-Static checking does not prove that a system behaves correctly. It excludes a
-class of artifacts before behavior begins. This is its strength: cheap,
+Static rules do not prove that a system behaves correctly. They exclude classes
+of artifact before behavior begins. This is their strength: cheap,
 deterministic rejection accumulates. Once a bad form is forbidden, reviewers
-and tests can spend their attention elsewhere.
+and tests can spend attention elsewhere.
 
-The next question is how much meaning we can move into the language itself.
-Types can make an invalid value unrepresentable. Effect systems can make a
-hidden action visible in a function signature. Ownership systems can reject a
-resource lifetime that no local syntax pattern would recognize. These are also
-static checks, but they change the vocabulary in which programs are written.
+Local rules and types work from bounded representations and summaries. Some
+invariants live along paths through many functions: every untrusted value must
+pass a sanitizer before a shell command, or every request must encounter an
+authorization check. Chapter 19 develops the analyses that carry one rule
+across the repository.
 
 ## Notes
 
@@ -236,3 +294,10 @@ static checks, but they change the vocabulary in which programs are written.
 
 [^google-tools]: Aftandilian et al., “Building Useful Program Analysis Tools,”
     sections III-D and IV.
+
+[^floating]: typescript-eslint, “no-floating-promises,”
+    <https://typescript-eslint.io/rules/no-floating-promises/>.
+
+[^rust-ownership]: Steve Klabnik, Carol Nichols, Chris Krycho, and the Rust
+    community, “What Is Ownership?” in *The Rust Programming Language*,
+    <https://doc.rust-lang.org/stable/book/ch04-01-what-is-ownership.html>.

@@ -642,22 +642,3 @@ and intent.
 **Exit test.** The reader can describe how a project learns from experience,
 preserves what it learns, and turns many local changes into cumulative
 improvement—and identify where that cycle currently breaks.
-
-## Questions to resolve before rewriting
-
-1. Does Observability now carry too much—semantic events, causality,
-   comparators, and oracles—or do those subjects form the intended progression
-   from raw execution to meaningful mismatch?
-2. Can Testing sustain one ambitious chapter organized around generation and
-   search, or does performance and workload testing require a second chapter?
-3. Does *Holdouts* adequately name independent implementations, protected
-   evaluation, and metric gaming, or is a broader section name needed?
-4. Do coverage and profiling make one coherent chapter as unweighted and
-   weighted maps of execution, or does the connection obscure important
-   differences in their use?
-5. Can Simulation responsibly combine synthetic worlds, replay, shadowing, and
-   agent exploration, or should recorded and constructed worlds be taught
-   separately?
-6. Should one recurring system appear across the central sections so readers
-   can watch its oracle, specification, case generator, holdout, coverage map,
-   simulator, and verification rules improve together?

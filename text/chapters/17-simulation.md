@@ -1,4 +1,4 @@
-# Chapter 21: Simulated Worlds
+# Chapter 17: Simulation
 
 A distributed service depends on packets arriving late, clocks moving, disks
 filling, processes pausing, leaders disappearing, and concurrent operations
@@ -11,6 +11,12 @@ storage, scheduling, failure, and recovery—around production code. A seed
 selects choices and a trace records them. This can turn a rare failure into a
 replayable test and compress years of faults into hours, but the simulated
 environment may omit behavior on which production depends.
+
+Simulation has two directions. It can construct worlds from a model, or import
+a world that actually occurred and make it repeat. An adaptive testing agent
+can then act inside either world. All three uses depend on the same boundary:
+the world supplies states and consequences, a policy selects actions, and an
+oracle judges the resulting history.
 
 ## The virtual clock
 
@@ -161,6 +167,74 @@ model contains. Production canaries expose scale and workload assumptions.
 Findings from each regime should become simulator cases whenever the abstraction
 can represent them faithfully.
 
+## Import a world by recording it
+
+Engineers invent orderly scenarios. Users open old documents, change settings
+mid-operation, lose connectivity, retry, and encounter data written by earlier
+versions. A replay corpus preserves those histories as test worlds.
+
+Choose a boundary around the component. Record ordered actions, initial state,
+configuration, consequential clock and scheduling choices, dependency
+responses, identities that connect sessions, the artifact, and the observations
+the oracle will judge. Capturing only an HTTP request is not replay if the
+answer depended on a database, cache, feature assignment, and three downstream
+services.
+
+A replay has four possible outcomes: exact agreement, an accepted difference
+under a declared normalizer, a behavioral disagreement, or failure to recreate
+the world. The fourth is a failure of evidence, not a product pass or failure.
+A harness that silently calls a live dependency has stopped replaying and begun
+operating.
+
+Shadow execution imports current production inputs without giving the candidate
+authority over the result. GitHub used this technique while replacing its
+repository merge implementation. Its Scientist library ran the old control and
+the libgit2 candidate, returned only the control result, and recorded equality
+and duration. The team began with one percent of merge requests; four days of
+comparison found two serious defects in the old implementation as well as three
+performance problems in the candidate. After tens of millions of trials, all
+requests ran through both paths for 24 hours without a mismatch or slow
+candidate before the switch.[^scientist]
+
+Discarding a return value does not make effects harmless. A shadow must not
+charge a card, send an email, consume a queue item, or acquire a lease. Redirect
+effects to isolated stores, compare plans before execution, bound the extra
+load, and provide a kill switch.
+
+Recorded histories can seed new ones. Move values to boundaries, insert delay,
+duplicate a retry, fail a dependency call, delete or substitute an action, or
+splice a suffix onto a compatible semantic state. Preserve causal
+preconditions, then minimize any disagreement back to the smallest replayable
+history. Production traces carry production privacy obligations; collection,
+sanitization, access, retention, and deletion are part of the simulator's
+design.
+
+## Put an adaptive explorer inside the world
+
+A generator usually chooses a case before execution. A testing agent chooses
+the next action after seeing the current state. This makes it useful for games,
+administrative consoles, protocols, and long workflows whose interesting states
+require many valid steps.
+
+Separate explorer from oracle. The agent receives a semantic observation and a
+set of permitted actions; the world supplies consequences; independently
+maintained invariants and comparators decide whether the history is acceptable.
+If the agent both acts and declares success, eloquent play-by-play replaces
+testing.
+
+NetHack exposes the long-horizon problem. Reaching a late dungeon state may
+require navigation, inventory management, combat, prompts, and recovery from
+earlier mistakes. A useful testing agent therefore needs reusable skills and
+goals such as reaching an uncovered action-state pair, exercising an inventory
+transition, or reproducing a recorded prefix and departing from it. A raw
+terminal screen is a poor observation; stable entity identities, inventory,
+status, available actions, and recent semantic events make the world legible.
+
+Preserve the journey, not the agent's memory of it. Store the initial state,
+actions, seeds, world version, observations, and oracle failure. Delete
+irrelevant steps while retaining validity. The minimized journey becomes an
+ordinary replay that no longer requires the explorer which found it.
+
 ## A simulator for machine-written systems
 
 An agent can generate enough code in days for hidden environmental choices to
@@ -180,10 +254,14 @@ feedback. Review changes to the simulator, invariants, and fault distribution
 separately from production changes: making an adapter friendlier changes the
 evidence.
 
-Simulation explores worlds we can describe. The next chapter starts from worlds
-that actually occurred: production traffic, contest sessions, incident traces,
-and user actions. We will replay them, then mutate them without discarding their
-real structure.
+Simulation turns the environment from an excuse into an experimental object.
+It can repeat one observed history, search many constructed histories, and let
+an adaptive explorer find paths no person thought to write. Its limit is
+equally important: every result is conditional on the world model and oracle.
+
+The next part changes the kind of evidence. Tests inspect selected executions.
+Verification turns parts of the specification into obligations over every
+admitted artifact.
 
 ## Notes
 
@@ -200,3 +278,8 @@ real structure.
 [^jepsen]: Jepsen, “Distributed Systems Safety Research,”
     <https://jepsen.io/>; “Research Ethics,”
     <https://jepsen.io/analyses/ethics>.
+
+[^scientist]: Jesse Toth, “Scientist: Measure Twice, Cut Over Once,” GitHub
+    Engineering, December 7, 2015,
+    <https://github.blog/engineering/scientist/>; GitHub,
+    <https://github.com/github/scientist>.

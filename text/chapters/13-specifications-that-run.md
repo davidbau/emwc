@@ -218,10 +218,11 @@ previously valid behaviors have become invalid. A living specification has a
 release process.
 
 The four chapters in this part have moved from tacit theory to vocabulary,
-static structure, temporal models, and executable connections. The next part
-changes direction. Instead of describing what should exist, we build machinery
-that rejects artifacts which cannot satisfy the rules. We begin with the most
-ordinary and scalable form of that machinery: static checking.
+static structure, temporal models, and executable connections. They have not
+established that an implementation follows the specification. The next part
+begins with the most practical way to find out: generate cases capable of
+contradicting it. Verification comes later, after testing, holdouts, coverage,
+and simulation have made the limits of sampled evidence clear.
 
 ## Notes
 

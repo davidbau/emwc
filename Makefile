@@ -12,8 +12,7 @@ BOOK_SUPPORT := \
 	book/pandoc.yaml \
 	book/manuscript.lua \
 	book/preamble.tex \
-	figures/coding-agent-architecture.tex \
-	figures/reproducibility-boundary.tex
+	figures/coding-agent-architecture.tex
 
 .PHONY: all pdf check clean
 

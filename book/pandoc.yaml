@@ -14,7 +14,7 @@ include-in-header:
   - book/preamble.tex
 metadata:
   title: Engineering Machine-Written Code
-  subtitle: Building Predictable Software with Unpredictable Tools
+  subtitle: Keeping Complexity Under Intentional Human Control
   author: David Bau
   date: Draft — August 2026
   lang: en-US

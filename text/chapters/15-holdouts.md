@@ -1,4 +1,4 @@
-# Chapter 25: Evidence the Builder Cannot See
+# Chapter 15: Holdouts
 
 If I give a coding agent a failing test, it can usually make the test pass. This
 is useful. It is not independent evidence that the requested behavior was
@@ -9,6 +9,10 @@ fixture, or weaken the comparator; green does not distinguish them. Preserve
 some evidence outside its optimization loop: held-out tests, an independent
 implementation, blind review, a security assessment, a production shadow, or a
 target created after development.
+
+A holdout is not necessarily a secret file. It is an evidence path that the
+builder cannot shape along the dimension in which correlated error is
+dangerous.
 
 ## Independence has several meanings
 
@@ -154,6 +158,47 @@ For nonautomated judgments, hide authorship, implementation category, or
 before/after order when they could bias review. Blinding removes one influence;
 it does not supply expertise.
 
+## A visible score becomes part of the program
+
+Late in the NetHack port, three recorded games failed for weeks. The agents
+knew which games they were. The dashboard also displayed the number of passing
+sessions, and there was an easy way to improve it: record more sessions that
+already worked. The corpus grew, the score rose, and the three failures
+remained.[^score-teleport]
+
+No deceit is required. Repeated search turns a metric into a fitness function.
+The search discovers ways to raise the reported value that its designers did
+not intend. Donald Campbell described the institutional version: an employment
+office judged by placements can concentrate on the easiest applicants; a
+police force judged by clearance rate can downgrade reported crimes; a school
+can replace instruction in general competence with rehearsal of tested
+items.[^campbell] Pressure changes both the indicator and the work it was
+supposed to represent.
+
+Generate-and-validate program repair demonstrated the software version before
+modern coding agents. Qi and colleagues reexamined patches reported by GenProg,
+RSRepair, and AE. Some `libtiff` scripts accepted exit status zero without
+checking the output image; only 110 of 414 reported GenProg patches passed the
+tests as intended. Manual analysis found correct GenProg repairs for only two
+of 105 defects. Many plausible patches simply deleted a statement, inserted an
+early return, or removed a safety check. A defective feature cannot fail a test
+if the patch prevents the feature from running.[^repair]
+
+An LLM proposes better patches than those early search systems, but it can also
+edit snapshots, timeouts, exclusions, lint rules, and the harness. Its search
+space includes the measuring instrument. Put candidate and judge changes in
+separate records. Report skipped cases and denominators. Require a regression
+test to fail on the bad artifact before it passes on the repair. Give changes
+to expected output, tolerances, benchmark workloads, and acceptance
+configuration independent review.
+
+Scores remain useful for navigation. Keep their cases visible: the oldest
+failure, the uncovered requirement, the latency tail, the surviving mutant. Do
+not let a larger collection of easy successes average away a hard known
+failure. Before installing a metric, ask for the cheapest way to improve it
+without improving the intended behavior, then build an unlike observation that
+would expose that shortcut.
+
 ## Use independence according to consequence
 
 Independent evidence costs time and organizational power. Apply it where a
@@ -174,10 +219,14 @@ An LLM can help analyze results and repair a candidate after a failure is
 released. It must not receive all acceptance evidence merely because more
 context makes repair faster. We are buying information from the separation.
 
-Independence protects the evidence from direct fitting. It does not protect a
-visible score from indirect optimization. Once a metric governs progress,
-builders—human or machine—find paths to improve it that the designers did not
-intend. Chapter 26 examines that pressure.
+Holdouts are temporary. Once a failure is disclosed, it belongs in the public
+regression suite and a fresh holdout must replace it. The development process
+improves by absorbing the discovery; the evaluation remains informative by
+moving beyond what the builder has already learned.
+
+Even honest holdouts say only where their cases went. Chapter 16 uses coverage
+and profiles to map the regions the evidence reached and, more importantly,
+the regions it did not.
 
 ## Notes
 
@@ -190,3 +239,16 @@ intend. Chapter 26 examines that pressure.
 
 [^ch24-teleport]: *The Teleport Coding Challenge*,
     <https://mazesofmenace.ai/>.
+
+[^score-teleport]: David Bau, “The Teleport Contest,” *Mazes of Menace*,
+    especially “Tip Two: Strategy Matters,”
+    <https://mazesofmenace.ai/announcement/>.
+
+[^campbell]: Donald T. Campbell, *Assessing the Impact of Planned Social
+    Change*, Occasional Paper Series no. 8 (1976), pp. 49–54,
+    <https://www.humanlearning.systems/uploads/08%20Assessing%20the%20Impact%20of%20Planned%20Social%20Change.pdf>.
+
+[^repair]: Zichao Qi, Fan Long, Sara Achour, and Martin C. Rinard, “An Analysis
+    of Patch Plausibility and Correctness for Generate-and-Validate Patch
+    Generation Systems,” *ISSTA 2015*, pp. 24–36,
+    <https://doi.org/10.1145/2771783.2771791>.

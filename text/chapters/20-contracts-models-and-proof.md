@@ -1,4 +1,4 @@
-# Chapter 17: Contracts, Models, and Proof
+# Chapter 20: Contracts, Models, and Proof
 
 “Formally verified” is incomplete: which artifact satisfies what proposition,
 under which assumptions?
@@ -231,9 +231,12 @@ the proof files.
 Verification can establish that every artifact inside a model satisfies a
 claim. It cannot tell us whether users will accept the result, whether a picture
 looks right, whether a ranking is useful, or whether an undocumented behavior
-has become important. For those questions we need executions and an oracle.
-Part V turns from rejecting artifacts to searching behavior for
-counterexamples.
+has become important. Its contribution to the improvement process is narrower
+and durable: selected knowledge now constrains artifacts nobody has tested or
+read.
+
+Part IX asks how to change such a system without discarding the knowledge,
+behavior, and control established by the previous change.
 
 ## Notes
 

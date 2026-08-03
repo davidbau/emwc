@@ -1,4 +1,4 @@
-# Chapter 19: Coverage and the Quality of a Test
+# Chapter 16: Coverage and Profiles
 
 Run this test:
 
@@ -19,6 +19,11 @@ of visiting them.
 Coverage is valuable evidence of absence: an unexecuted statement could not
 have been tested by this run. Execution is necessary for a dynamic test to
 observe a defect. It is nowhere near sufficient.
+
+A profile asks a related question with weights. Instead of marking that a
+structure was reached, it estimates how much time, allocation, memory, I/O, or
+another resource accumulated there. Coverage and profiles are maps of
+executions. Neither is a verdict, and neither explains its own pattern.
 
 ## Which structure did we cover?
 
@@ -178,7 +183,41 @@ mapping, merged reports, flaky executions, and confusing generated files.
 Assign an owner and an age. Yesterday's green report for a different binary is
 not today's evidence.
 
-## An agent-facing coverage review
+## A profile is weighted coverage
+
+A benchmark says that a workload met or missed an end-to-end promise. A
+profile projects that execution onto program structures to show where a
+resource accumulated.
+
+A sampling CPU profiler interrupts the program periodically and records its
+stack. Aggregating the stacks estimates the distribution of on-CPU work with
+far less disturbance than tracing every call. A flame graph renders that
+distribution: width represents samples, while vertical position represents
+call-stack ancestry. It is not a timeline. A wide frame is a place to form a
+hypothesis, not proof that the function is wasteful.
+
+Wall-time and off-CPU profiles answer different questions. Waiting for a lock,
+disk, timer, or service consumes little CPU while dominating request latency.
+Allocation profiles measure bytes created; heap profiles measure objects still
+live or retained; peak resident memory includes effects neither view fully
+explains. A program can allocate furiously while retaining little, or allocate
+once and leak everything. “Memory usage” is not one measurement.
+
+Production profiles reveal workloads a laboratory misses. Google-Wide
+Profiling randomly selected machines and sampled hardware counters, kernel
+activity, and stacks for short intervals. Collectors stopped if failures
+crossed a threshold, and symbolization happened off-host. Sampling across both
+machines and time eventually reached nearly every application at less than
+0.01 percent aggregate overhead.[^gwp] The scale did not make one sample
+authoritative; it made neglected cost centers visible.
+
+Interpret every profile with its artifact, workload, sampling mechanism, and
+denominator. A frame containing 30 percent of samples may have become cheaper
+while the rest of the program became much cheaper still. A line correlated
+with cache misses may not cause them. Compare profiles after a controlled
+change, then design an experiment that can isolate the proposed cause.
+
+## Turn a map into the next experiment
 
 When an agent finishes a change, do not ask merely for “tests with good
 coverage.” Ask it to produce a coverage argument:
@@ -196,10 +235,17 @@ line may reveal a missing test, dead code, an infeasible branch, or a design
 that hides too many responsibilities in one function. Each conclusion suggests
 a different repair.
 
-Coverage says where our existing journeys went. The next chapter asks how to
-create better journeys automatically: random generators that shrink failures,
-fuzzers that learn from feedback, and solvers that manufacture inputs for a
-specific path.
+For a profile, ask the corresponding questions: which workload created this
+distribution, which cost is consequential, which stack or wait explains the
+budget, and what controlled change would distinguish the hypothesis from its
+alternatives? Give an agent the raw profile and exact workload, not a screenshot
+of the widest frame. Require it to predict how the profile and end-to-end
+benchmark should change before it edits the code.
+
+The uncovered line, unvisited protocol state, surviving mutant, and unsampled
+production path all state a blind spot. They do not say how to reach it.
+Chapter 17 makes the world itself programmable so the project can construct
+the missing histories.
 
 ## Notes
 
@@ -218,3 +264,8 @@ specific path.
 [^google]: Marko Ivanković, Goran Petrović, René Just, and Gordon Fraser, “Code
     Coverage at Google,” *ESEC/FSE 2019*, pp. 955–963,
     <https://research.google/pubs/code-coverage-at-google/>.
+
+[^gwp]: Gang Ren et al., “Google-Wide Profiling: A Continuous Profiling
+    Infrastructure for Data Centers,” *IEEE Micro* 30, no. 4 (2010), pp.
+    65–79,
+    <https://research.google/pubs/google-wide-profiling-a-continuous-profiling-infrastructure-for-data-centers/>.

@@ -1,4 +1,4 @@
-# Chapter 30: Understanding Without Reading Everything
+# Chapter 24: Understanding Without Reading Everything
 
 No engineer understands a large system by keeping all its code in mind. This
 was true before LLMs. It becomes unavoidable when one person can generate more
