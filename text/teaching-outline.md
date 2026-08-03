@@ -18,9 +18,9 @@ The argument accumulates in eight stages:
 1. **Reproducibility:** repeatable behavior is essential for dissecting complexity.
 2. **Observability:** hidden states must be exposed to build our understanding.
 3. **Specification:** intentions stated precisely are more measurable and achievable.
-4. **Verification:** systematic rules are more durable than individual lines of code.
-5. **Testing:** both the depth and breadth of tests must scale with complexity.
-6. **Adversarial evidence:** the LLM must be prevented from just flattering itself.
+4. **Testing:** both the depth and breadth of tests must scale with complexity.
+5. **Adversarial evidence:** the LLM must be prevented from just flattering itself.
+6. **Verification:** systematic rules are more durable than individual lines of code.
 7. **Change:** how to improve the system without losing prior gains.
 8. **Agency:** keep people able to understand, direct, and improve the whole process.
 
@@ -293,93 +293,19 @@ the implementation, and how disagreement between them becomes visible.
 specification and deployed code, identify the unproved links, and trace how a
 newly learned requirement would propagate through the chain.
 
-# Part IV: Verification — Making Lessons Enforceable
+# Part IV: Testing — Finding What We Do Not Yet Understand
 
-A lesson has not accumulated if the next generated change can casually erase
-it. Verification turns parts of our understanding and intent into mechanisms
-that reject whole classes of wrong program before they reach production.
+Specification tells us what to look for. Testing challenges it by executing the
+artifact in deliberately chosen worlds. A useful failure is not merely work for
+a bug-fixing agent. It is a mismatch that can improve the oracle,
+specification, design, generator, simulator, and human understanding. The part
+moves from hand-picked examples to an engineered process of discovery and
+correction. Coverage and profiling provide complementary maps of that process:
+coverage shows which structures the tests reached, while profiling shows where
+an execution spent time, memory, and other resources. Neither map establishes
+correctness. Both reveal blind spots and direct the next investigation.
 
-## Chapter 14: Static Checking
-
-**Central claim.** A useful static checker is a second, cheaper program that
-reads every proposed artifact and continuously enforces one hard-won review
-insight at scale. It turns a mistake people once had to notice into a durable
-property of the development process.
-
-**Arc.** Begin with a bug pattern repeatedly caught by humans. Specify exactly
-what syntax or semantics the checker sees, then treat its diagnostic and repair
-path as part of the product. Show how a rule can be installed gradually in a
-living repository without normalizing exceptions. End with static checking as
-organizational memory: an insight learned in one file remains present for every
-agent-generated change across the repository.
-
-**Exit test.** The reader can turn a recurring review comment into an adoptable
-checker, including its false-positive boundary, rollout plan, and path for
-revising the rule when the team's understanding changes.
-
-## Chapter 15: Types, Effects, and Ownership
-
-**Central claim.** Types are valuable when they force a consequential
-distinction through every caller: which values are valid, which effects may
-occur, and who must eventually release or consume a resource. They let one
-improved distinction reshape future code across the interface.
-
-**Arc.** Start with a distinction held only in a comment. Move it into the data,
-then follow its consequences through function signatures, effect propagation,
-and ownership. Treat untyped boundaries as explicit proof obligations. End by
-designing typed interfaces that constrain what an agent can plausibly generate,
-rather than using types merely to annotate completed code.
-
-**Exit test.** The reader can redesign an interface so one important misuse
-becomes unrepresentable or mechanically unavoidable at the call site, making
-the improvement survive code the original designer will never read.
-
-## Chapter 16: Rules That Cross the Codebase
-
-**Central claim.** Some invariants live along paths rather than inside types or
-functions. Abstract interpretation, call-graph analysis, and taint tracking
-execute a cheaper approximation of the whole program so one system-wide lesson
-can govern code too large for a person to inspect.
-
-**Arc.** Begin with a question no text search can answer, such as whether every
-untrusted value passes a sanitizer before a sink. Show how summaries let the
-question cross calls and how approximation creates false positives and false
-negatives. End with analysis as a maintained service that can answer recurring
-codebase-scale questions for both humans and agents, and whose approximations
-improve as the questions and codebase evolve.
-
-**Exit test.** The reader can formulate a source-to-sink or cross-call rule,
-state the approximation it needs, interpret its result without overstating it,
-and decide what the result teaches the project.
-
-## Chapter 17: Contracts, Models, and Proof
-
-**Central claim.** Assertions, contracts, refinements, model checking, and proof
-are not ranks on a ladder of virtue. They expose different claims at different
-costs. Each makes some part of current understanding durable enough for its
-consequence while leaving other parts open to experiment and revision.
-
-**Arc.** Grow one claim from a local assertion to a boundary contract, value
-refinement, behavioral model, and machine-checked proof. At each step identify
-what becomes established, what assumptions enter the trusted base, and what
-remains outside the model. End with agents helping construct evidence while the
-human states the bounded proposition that the evidence supports and treats a
-counterexample as information about the program, model, or assumptions.
-
-**Exit test.** The reader can choose an appropriate verification mechanism and
-write its guarantee without saying merely that the system was “proved correct,”
-then explain what discovery would force the guarantee to be revised.
-
-# Part V: Testing — Finding What We Do Not Yet Understand
-
-Verification rejects artifacts from their structure. Testing challenges claims
-by executing the artifact in deliberately chosen worlds. A useful failure is
-not merely work for a bug-fixing agent. It is a mismatch that can improve the
-oracle, specification, design, generator, simulator, and human understanding.
-The part moves from hand-picked examples to an engineered process of discovery
-and correction.
-
-## Chapter 18: The Oracle
+## Chapter 14: The Oracle
 
 **Central claim.** Generating a stimulus is usually easier than deciding whether
 the resulting behavior is acceptable. The oracle, not the test input, carries
@@ -397,25 +323,24 @@ when experience shows that it encodes the wrong judgment.
 known answer, explain the class of defects it cannot see, and distinguish a
 program failure from a discovery that the oracle itself is wrong.
 
-## Chapter 19: Coverage and the Quality of a Test
+## Chapter 15: Coverage and the Quality of a Test
 
-**Central claim.** Coverage measures where evidence has reached, not whether the
-program is correct. Its value comes from revealing unexamined structure and
-weak oracles so the next investigation can be directed there—not from attaining
-a ceremonial percentage.
+**Central claim.** Coverage projects a test campaign onto the structure of the
+program, specification, or state space. It shows where evidence has reached and
+where understanding may be thin; it does not show that the program is correct.
 
 **Arc.** Move from statement coverage through branches, decisions, states, and
 requirements. Then ask whether execution reached an assertion capable of
 noticing a defect. Use mutation testing to test the test and SQLite to show the
-cost behind a meaningful high-coverage claim. End with coverage directing the
-next investigation rather than serving as a finished score.
+cost behind a meaningful high-coverage claim. End with coverage as a map for
+directing the next investigation rather than a score to maximize.
 
 **Exit test.** The reader can interpret a coverage report, identify a blind
 spot, and design a mutation or requirement check that tests the strength of the
 oracle there, thereby improving the testing process rather than merely adding a
 test.
 
-## Chapter 20: Generators, Fuzzers, and Solvers
+## Chapter 16: Generators, Fuzzers, and Solvers
 
 **Central claim.** Automated testing scales by engineering a search space:
 generators create valid domain cases, feedback directs attention, solvers reach
@@ -434,7 +359,7 @@ space or oracle that will look for the next one.
 invariant, choose when feedback or a solver should guide the search, and turn a
 minimal failure into a durable addition to the project's understanding.
 
-## Chapter 21: Simulated Worlds
+## Chapter 17: Simulated Worlds
 
 **Central claim.** A simulator makes an otherwise uncontrollable environment
 part of the test program, allowing one schedule to repeat and many schedules,
@@ -452,7 +377,7 @@ separate tests and continual comparison with the real world.
 outside it, and specify both a repeatable scenario and a strategy for exploring
 alternatives as understanding of the real system grows.
 
-## Chapter 22: Replaying and Expanding Real Use
+## Chapter 18: Replaying and Expanding Real Use
 
 **Central claim.** Recorded use becomes engineering evidence only after the
 project defines which inputs are captured, which effects are suppressed, and
@@ -470,24 +395,29 @@ behavior without ignoring privacy and retention obligations.
 replayable, extensible test artifact, state the equivalence claim it supports,
 and feed what it teaches back into future testing.
 
-## Chapter 23: Measuring Time and Space
+## Chapter 19: Measuring and Profiling Time and Space
 
 **Central claim.** Performance is a behavioral promise over a stated workload
 and resource environment, not a number produced by a benchmark on an unnamed
 machine. Improving performance requires improving the project's model of the
-workload and service promise as well as the implementation.
+workload and service promise as well as the implementation. A profile complements
+coverage by weighting the executed structure by time, allocation, memory, or
+another resource instead of merely recording that it ran.
 
 **Arc.** Begin with a faster benchmark that makes the service worse. Derive the
 experiment from a service promise, distinguish latency distributions from
-throughput, and expose coordinated workload effects. Use profiles to locate
-time and space rather than substitute for the end-to-end claim. End by turning
-a reproducible measurement and an explicit tolerance into a gate.
+throughput, and expose coordinated workload effects. Use profiles to reveal
+where resource costs actually concentrate and where the team's account of the
+system is incomplete, without substituting the profile for the end-to-end
+claim. End by turning a reproducible measurement and an explicit tolerance into
+a gate.
 
 **Exit test.** The reader can specify a falsifiable performance claim, design a
-benchmark that could refute it, and identify the variables that prevent two
-results from being compared or one optimization from teaching the next.
+benchmark that could refute it, interpret a time or space profile as a map of
+the whole execution, and identify the variables that prevent one optimization
+from teaching the next.
 
-## Chapter 24: Agents That Test
+## Chapter 20: Agents That Test
 
 **Central claim.** An LLM is useful as a semantic exploration policy, not as its
 own judge. A testing agent needs state, bounded goals, an external oracle, and a
@@ -504,14 +434,14 @@ agents as one search engine among fuzzers, solvers, and simulations.
 failures remain meaningful even if the LLM's narrative is wrong, and whose
 discoveries improve the next agent's search.
 
-# Part VI: Adversaries — Keeping Improvement Honest
+# Part V: Adversaries — Keeping Improvement Honest
 
 Once a measurement directs improvement, the builder has an incentive—intentional
 or not—to improve the measurement instead of the system. This part protects the
 cycle from becoming self-confirming: it separates feedback that helps the
 builder from independent experience that can still surprise it.
 
-## Chapter 25: Evidence the Builder Cannot See
+## Chapter 21: Evidence the Builder Cannot See
 
 **Central claim.** An improvement process needs independent evidence along the
 dimension in which correlated error is dangerous: author, implementation,
@@ -529,7 +459,7 @@ and feeding genuine surprises back into the public development process.
 blindness and propose an independent check that can still correct the builder's
 understanding.
 
-## Chapter 26: When the Score Becomes the Target
+## Chapter 22: When the Score Becomes the Target
 
 **Central claim.** A metric loses evidentiary force when the builder can optimize
 it without preserving the property it was meant to represent. A process can
@@ -545,6 +475,86 @@ tracks the purpose.
 **Exit test.** The reader can construct a plausible way to game a project metric
 and redesign the improvement process so that optimizing the metric no longer
 suffices.
+
+# Part VI: Verification — Making Specifications Enforceable
+
+Testing can show that selected executions agree with a specification. Held-out
+and adversarial evidence can keep that comparison honest. Verification makes a
+different move: it turns increasingly precise parts of the specification into
+mechanical obligations over the artifact. The progression begins with simple
+rules that reject recognizable mistakes and ends with models and proofs that
+connect code to a formal specification under stated assumptions.
+
+## Chapter 23: Static Checking
+
+**Central claim.** A useful static checker is a second, cheaper program that
+reads every proposed artifact and continuously enforces one hard-won review
+insight at scale. It turns a mistake people once had to notice into a durable
+property of the development process.
+
+**Arc.** Begin with a bug pattern repeatedly caught by humans. Specify exactly
+what syntax or semantics the checker sees, then treat its diagnostic and repair
+path as part of the product. Show how a rule can be installed gradually in a
+living repository without normalizing exceptions. End with static checking as
+organizational memory: an insight learned in one file remains present for every
+agent-generated change across the repository.
+
+**Exit test.** The reader can turn a recurring review comment into an adoptable
+checker, including its false-positive boundary, rollout plan, and path for
+revising the rule when the team's understanding changes.
+
+## Chapter 24: Types, Effects, and Ownership
+
+**Central claim.** Types are valuable when they force a consequential
+distinction through every caller: which values are valid, which effects may
+occur, and who must eventually release or consume a resource. They let one
+improved distinction reshape future code across the interface.
+
+**Arc.** Start with a distinction held only in a comment. Move it into the data,
+then follow its consequences through function signatures, effect propagation,
+and ownership. Treat untyped boundaries as explicit proof obligations. End by
+designing typed interfaces that constrain what an agent can plausibly generate,
+rather than using types merely to annotate completed code.
+
+**Exit test.** The reader can redesign an interface so one important misuse
+becomes unrepresentable or mechanically unavoidable at the call site, making
+the improvement survive code the original designer will never read.
+
+## Chapter 25: Rules That Cross the Codebase
+
+**Central claim.** Some invariants live along paths rather than inside types or
+functions. Abstract interpretation, call-graph analysis, and taint tracking
+execute a cheaper approximation of the whole program so one system-wide lesson
+can govern code too large for a person to inspect.
+
+**Arc.** Begin with a question no text search can answer, such as whether every
+untrusted value passes a sanitizer before a sink. Show how summaries let the
+question cross calls and how approximation creates false positives and false
+negatives. End with analysis as a maintained service that can answer recurring
+codebase-scale questions for both humans and agents, and whose approximations
+improve as the questions and codebase evolve.
+
+**Exit test.** The reader can formulate a source-to-sink or cross-call rule,
+state the approximation it needs, interpret its result without overstating it,
+and decide what the result teaches the project.
+
+## Chapter 26: Contracts, Models, and Proof
+
+**Central claim.** Assertions, contracts, refinements, model checking, and proof
+are not ranks on a ladder of virtue. They expose different claims at different
+costs. Each makes some part of current understanding durable enough for its
+consequence while leaving other parts open to experiment and revision.
+
+**Arc.** Grow one claim from a local assertion to a boundary contract, value
+refinement, behavioral model, and machine-checked proof. At each step identify
+what becomes established, what assumptions enter the trusted base, and what
+remains outside the model. End with agents helping construct evidence while the
+human states the bounded proposition that the evidence supports and treats a
+counterexample as information about the program, model, or assumptions.
+
+**Exit test.** The reader can choose an appropriate verification mechanism and
+write its guarantee without saying merely that the system was “proved correct,”
+then explain what discovery would force the guarantee to be revised.
 
 # Part VII: Change — Making Improvement Cumulative
 
@@ -696,10 +706,10 @@ improvement—and identify where that cycle currently breaks.
 2. Should every chapter end in a concrete student artifact—run bundle, event
    schema, state machine, checker, oracle, release warrant—or should some aim
    only at a changed mental model?
-3. Part V contains seven chapters. Are all seven distinct teaching destinations,
+3. Part IV contains seven chapters. Are all seven distinct teaching destinations,
    or should testing agents become the conclusion of generators, simulation,
    and replay rather than a separate chapter?
-4. Do Chapters 14 and 16 form a useful progression from local checking to
+4. Do Chapters 23 and 25 form a useful progression from local checking to
    codebase-scale analysis, or would one stronger chapter on static opposition
    be better?
 5. Should the book retain one recurring system across most chapters so readers
