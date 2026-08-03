@@ -4,11 +4,8 @@ An agent produces a change. The tests pass. A human clicks **Approve**.
 
 What did that click mean?
 
-It cannot mean that the reviewer wrote the code. It probably cannot mean that
-the reviewer read all of it. With a sufficiently large generated change, even
-the author of the prompt may not understand every mechanism in the resulting
-system. Yet the approver is about to expose users, money, data, or physical
-equipment to its behavior.
+The reviewer probably did not read every line, yet is about to expose users,
+money, data, or equipment to the change.
 
 Responsibility is not a claim of complete knowledge. It is the duty to decide
 which claims must be true, obtain evidence proportionate to their consequences,
@@ -26,10 +23,8 @@ risks. If major risks appear, they must be reported. If future risk cannot be
 predicted reliably, the system requires repeated reassessment in use or should
 not be deployed.[^acm-code]
 
-These codes do not require omniscience. They require honest professional
-judgment. “The agent wrote it” no more removes that duty than “the compiler
-translated it” or “the contractor supplied it.” Delegation changes how evidence
-is obtained. It does not make consequences ownerless.
+“The agent wrote it” no more removes that duty than “the compiler translated
+it” or “the contractor supplied it.”
 
 A useful approval therefore names the proposition being approved:
 
@@ -41,11 +36,13 @@ A useful approval therefore names the proposition being approved:
 That statement can be questioned. “Looks good to me” cannot.
 
 Safety engineering has developed a more elaborate version of this idea: the
-assurance case. An assurance case connects a claim to evidence through an
-explicit argument. It records context and assumptions and invites challenges
-to the reasoning. It does not turn judgment into proof; indeed, good guidance
-on assurance cases concentrates on misleading evidence, confirmation bias, and
-possible defeaters.[^assurance]
+assurance case. It connects a claim to evidence through an explicit argument
+and records the context and assumptions under which the inference is supposed
+to hold. Rushby's guidance emphasizes *defeaters*: plausible facts or arguments
+that would defeat a claim, an inference, or the relevance of its evidence.
+Searching for defeaters counteracts the confirmation bias of merely collecting
+support.[^assurance] An assurance case organizes judgment; it does not turn the
+judgment into proof.
 
 Most software changes do not need a wall-sized Goal Structuring Notation
 diagram. They do benefit from a small *release warrant*:
@@ -58,15 +55,10 @@ diagram. They do benefit from a small *release warrant*:
 5. **Containment.** How will deployment be limited, observed, and reversed?
 6. **Decision.** Who accepts the residual risk, and who can stop the system?
 
-This can be six lines in a pull request for an ordinary change. It may be a
-maintained argument with independent assessment for software that controls a
-medical dose. The form matters less than making claims and authority visible.
+This can be six lines in a pull request, or a maintained argument with
+independent assessment for software that controls a medical dose.
 
 ## Match evidence to consequence
-
-Not every claim deserves the same burden of evidence. A misspelled internal
-label and a migration that can lose customer records should not wait in the
-same approval queue.
 
 Classify a change by consequence and reversibility before choosing its checks.
 A local, reversible presentation change may need examples, accessibility
@@ -107,11 +99,9 @@ Permissions are part of the engineering design, not a pop-up to click through.
 Use narrow credentials and bounded environments so that an agent's operational
 power does not exceed the evidence available to judge its work.
 
-The agent can propose the relevant claims, generate an assurance argument, run
-checks, identify missing evidence, and challenge a release. It cannot decide
-whose interests count, conceal an unresolved risk on our behalf, or accept a
-consequence for a person who never gave it that authority. Those are normative
-decisions, even when the supporting investigation is technical.
+The agent can propose claims, run checks, identify missing evidence, and
+challenge a release. It cannot decide whose interests count or accept a
+consequence for someone who never gave it that authority.
 
 A generic “human in the loop” is a poor control unless that person receives
 information in a form they can understand, enough time and competence to
@@ -129,18 +119,23 @@ impact is made to bear the force produced elsewhere.[^crumple]
 
 The 2018 fatal crash of an Uber developmental automated vehicle in Tempe shows
 why the analysis must extend beyond either “the computer did it” or “the human
-was responsible.” The National Transportation Safety Board found that the
-vehicle operator failed to monitor the road because she was distracted by her
-phone. It also identified contributing failures by Uber's Advanced
-Technologies Group: inadequate safety risk assessment, ineffective operator
-oversight, no adequate mechanism for automation complacency, and an inadequate
-safety culture. State oversight was also insufficient.[^uber]
+was responsible.” The driving system detected the pedestrian about 5.6 seconds
+before impact but repeatedly reclassified her as a vehicle, bicycle, or other
+object and did not predict her path. Uber had disabled automatic emergency
+braking during autonomous operation to avoid erratic maneuvers, disabled the
+Volvo production system that might brake independently, and provided no alert
+asking the operator to intervene.[^uber]
 
-The operator had a real duty, and the finding does not erase it. But assigning
-a fallback human did not discharge the organization's responsibility to design
-a credible fallback. Supervision of automation is itself a system: workload,
-interface, monitoring, training, procedures, safeguards, incentives, and
-management attention all affect whether intervention is possible.
+The National Transportation Safety Board found that the operator, distracted
+by her phone, failed to monitor the road. It also found inadequate risk
+assessment, ineffective operator oversight, no adequate mechanism for
+automation complacency, an inadequate safety culture, and insufficient state
+oversight. The program had previously used two safety operators and later
+assigned the monitoring and fallback work to one.
+
+The operator had a real duty. Assigning a fallback human still required Uber to
+design a credible fallback: workload, interface, monitoring, training,
+safeguards, and management all affected whether intervention was possible.
 
 The same pattern appears at lower stakes in agentic development. A team permits
 an agent to merge sweeping changes, keeps no intelligible record of its
@@ -157,13 +152,13 @@ an entry in a spreadsheet.
 
 ## Sometimes the technical answer is no
 
-In 1985, David Parnas resigned from the Strategic Defense Initiative's panel on
-computing for battle management. His argument was not that software research
-was worthless. It was that the proposed strategic-defense system had
-properties that prevented adequate assurance: unprecedented size, changing and
+In 1985, David Parnas resigned from a nine-member Strategic Defense Initiative
+panel on battle-management computing. The panel was paid to identify research
+that might make the proposed missile-defense system feasible. Parnas separated
+useful research from the promised system: unprecedented size, changing and
 partly unknown components, hard real-time demands, an intelligent adversary,
-and no realistic opportunity to test the complete system under the conditions
-of its first use.[^ch31-parnas]
+and no realistic test of the complete system under the conditions of its first
+use prevented an adequate trustworthiness claim.[^ch31-parnas]
 
 Parnas examined the promised remedies—better methods, artificial intelligence,
 automatic programming, and program verification—and argued that none closed
@@ -171,11 +166,9 @@ the gap between useful research progress and the stated trustworthiness claim.
 In particular, a proof that a program meets a specification cannot establish
 that an untrustworthy specification captures an incompletely known world.
 
-His conclusion remains useful precisely because our tools have improved. An
-LLM may make a previously unaffordable implementation quite easy. It may help
-construct models, tests, and proofs. That does not imply that the system-level
-claim has become knowable. “We can produce the program” and “we can establish
-that it is fit for this use” are different statements.
+An LLM may make an unaffordable implementation easy and help construct models,
+tests, and proofs. “We can produce the program” and “we can establish that it
+is fit for this use” remain different statements.
 
 Refusing to certify an unsupported claim is engineering work. So is narrowing
 the claim: limit the operating domain, remove an irreversible action, retain a
