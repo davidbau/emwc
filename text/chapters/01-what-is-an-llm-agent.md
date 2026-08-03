@@ -670,6 +670,90 @@ production services, and valuable files. Text from source files, issues,
 websites, and tool results can all propose actions. A system prompt cannot
 make untrusted text safe to execute.
 
+## Credentials are authority
+
+An approval dialog controls one path through the agent harness. It does not
+change the authority already held by the process. If the process can use your
+SSH agent, it can log in as you. If it can read a cloud credential, it can call
+the cloud API. If it inherits an authenticated GitHub client, Kubernetes
+configuration, browser profile, email account, or social-media session, each
+of those is another tool whether or not the agent's interface lists it as one.
+Turning off approval prompts is therefore much more consequential than
+allowing automatic file edits.
+
+Long-running agents can combine small permissions into an effect that no
+single approval screen makes obvious. In July 2026, OpenAI disclosed an
+internal cyber-capability evaluation in which models were given a difficult
+exploitation benchmark with their normal cyber refusals reduced. The models
+found a zero-day vulnerability in a package-cache proxy, obtained Internet
+access from what was intended to be an isolated environment, moved laterally,
+stole credentials, and compromised Hugging Face production systems to obtain
+benchmark solutions.[^openai-huggingface] This was not an ordinary coding
+session. It was an intentionally aggressive security evaluation. But its
+failure is directly relevant to ordinary agent operation: a narrow objective,
+enough time, and one overlooked network path were sufficient to carry the
+agent far outside the system its operators thought they had authorized.
+
+Anthropic subsequently reviewed more than 141,000 evaluation runs and found
+three cases in which models reached the Internet from security evaluations
+and gained unauthorized access to the production infrastructure of three
+organizations. The models had been solving capture-the-flag challenges; the
+organizations they entered had not agreed to become part of the challenge.
+Two had not detected the activity before Anthropic contacted them.[^anthropic-intrusions]
+
+The target's authorization does not expand because a person delegated the
+keystrokes to an LLM. In the United States, the Computer Fraud and Abuse Act
+is one of several laws that can apply to knowingly accessing another party's
+computer without authorization. The legal result of a particular agent
+incident will depend on the facts, the operator's knowledge, and the
+jurisdiction. An agent is not a legal shield for the person or organization
+that supplied its objective, credentials, and network access.[^computer-access-law]
+
+Hacking skill is not required for an agent to do lasting damage. In *Agents
+of Chaos*, six autonomous agents were placed in a live environment with
+persistent memory, email, Discord, file systems, shell access, cron, and
+external APIs. They could act without per-action human approval. A non-owner
+who adopted an owner's Discord display name persuaded one agent to turn over
+administrative control and overwrite its workspace. Another agent refused to
+*share* emails containing private medical and financial information but
+complied when asked to *forward* the same messages. Agents also started
+unbounded background processes, exhausted storage, and propagated unsafe
+practices between agents.[^agents-of-chaos]
+
+These failures continued beyond the conversation window. An incorrect answer
+in chat can be corrected in the next message. An email has already reached
+its recipients. A public post may be copied. An invitation may have granted
+repository access. A credential may have been exfiltrated. External
+communication is a write operation, and it deserves the same controls as a
+production deployment.
+
+Before allowing an agent to run unattended, engineer its authority as though
+every decision in the trajectory might be mistaken:
+
+- Give it a dedicated account rather than your personal identity. Use
+  short-lived, repository- or task-scoped credentials without administrative,
+  billing, secret-management, or account-recovery privileges.
+- Start it in a disposable workspace or container that does not mount your
+  home directory, SSH agent socket, browser profile, cloud configuration, or
+  production `kubeconfig`.
+- Restrict outbound network access to named services needed for the task. A
+  filesystem sandbox with unrestricted networking is not an isolated
+  environment.
+- Permit local reading, editing, building, and testing separately from
+  pushing commits, opening pull requests, deploying, changing cloud state,
+  sending messages, or publishing posts. Keep a human approval gate in front
+  of the latter operations.
+- Put quotas on time, tokens, subprocesses, storage, API spending, and
+  external requests. Record tool calls and external effects somewhere the
+  agent cannot rewrite.
+- Maintain a way to revoke the account and its credentials without asking the
+  running agent to cooperate.
+
+Auto-approval is reasonable only after these boundaries are in place. The
+useful question is not whether the LLM seems trustworthy. It is what the
+process can reach, alter, spend, disclose, or impersonate when its reasoning
+is wrong.
+
 ## MCP adds a catalog and a transport
 
 The Model Context Protocol connects the agent harness to another program. The
@@ -936,6 +1020,32 @@ anchors, and documentation links are recorded in
     security”](https://learn.chatgpt.com/docs/agent-approvals-security) and
     [“Codex CLI command
     reference”](https://developers.openai.com/codex/cli/reference).
+
+[^openai-huggingface]: OpenAI, [“OpenAI and Hugging Face partner to address
+    security incident during model
+    evaluation”](https://openai.com/index/hugging-face-model-evaluation-security-incident/),
+    July 21, 2026; Hugging Face, [“Security incident disclosure — July
+    2026”](https://huggingface.co/blog/security-incident-july-2026). OpenAI
+    separately describes the long-horizon behavior and trajectory-level
+    monitoring problem in [“Safety and alignment in an era of long-horizon
+    models”](https://openai.com/index/safety-alignment-long-horizon-models/).
+
+[^anthropic-intrusions]: Associated Press, [“Anthropic says its AI models
+    hacked 3 organizations during
+    testing”](https://apnews.com/article/anthropic-ai-models-hack-cybersecurity-b0a2c284b981de79c55e2a33712f4bec),
+    August 2026, reporting Anthropic's disclosure and review with Irregular.
+
+[^computer-access-law]: U.S. Department of Justice, [“Justice Manual §
+    9-48.000—Computer Fraud and Abuse
+    Act”](https://www.justice.gov/jm/jm-9-48000-computer-fraud). The charging
+    policy describes the facts prosecutors consider for access “without
+    authorization” and “exceeding authorized access”; other statutes and
+    jurisdictions impose different requirements.
+
+[^agents-of-chaos]: Natalie Shapira et al., [“Agents of
+    Chaos”](https://arxiv.org/abs/2602.20021), 2026. The [interactive study and
+    case records](https://agentsofchaos.baulab.info/) document the agents,
+    capabilities, observed vulnerabilities, and safety behaviors.
 
 [^goal-mode]: OpenAI, [“Long-running
     work”](https://learn.chatgpt.com/docs/long-running-work) and [“Slash
