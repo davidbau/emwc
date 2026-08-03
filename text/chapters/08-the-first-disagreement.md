@@ -1,18 +1,10 @@
 # Chapter 8: The First Disagreement
 
-A regression test says that two executions produced different final states.
-One execution contains 700,000 events. The other contains 703,000. Their shared
-prefix ends when a counter is incremented too soon, an object receives the
-wrong identity, or one execution draws an extra random number. By the end,
-almost every later state differs.
-
-“Final states differ” is evidence of a bug. It is poor directions to the bug.
-
-The final failure is often far from the first mistake. A wrong position changes
-the next collision. That changes a branch, consumes a different random number,
-and produces a different object. Soon the executions have little in common.
-An LLM agent given the final diff will search the code near the visible symptom
-and produce a plausible repair. Sometimes it will repair the symptom.
+A regression test says that executions of 700,000 and 703,000 events produced
+different final states. The shared prefix may end with one premature increment
+or extra random draw; by the end, almost every state differs. “Final states
+differ” is evidence of a bug and poor directions to it. An agent given only the
+final diff is likely to repair the visible symptom.
 
 A much better diagnostic is the earliest point at which the executions make a
 meaningfully different claim. At input step 913, both implementations agree on
@@ -30,10 +22,22 @@ permitted. The comparator is a specification of behavioral equivalence.
 The basic technique has a long history. Run two or more comparable systems on
 the same input and treat a disagreement as a candidate failure. William
 McKeeman described a mature version used for C compilers at Digital and Compaq
-in 1998.[^mckeeman] A generator made programs, multiple compilers processed
-them, and the harness separated timeouts, abnormal exits, and output
-differences. It then reduced interesting programs so a developer could confront
-a small case rather than a heap of random syntax.
+in 1998.[^mckeeman] Its stochastic grammar progressed from lexical C to
+syntactically correct, type-correct, and finally *dynamically conforming*
+programs: it regenerated suspicious arithmetic expressions with checks for
+division by zero, invalid shifts, and other undefined behavior, then discarded
+cases that tripped a check. Several compilers ran each surviving program. The
+harness filed compiler crashes, compile-time loops, abnormal program exits, and
+output differences separately.
+
+Generated tests were often 500 to 600 lines. A reducer repeatedly tried 23
+transformations—remove a statement, replace a constant with `1`, delete an
+`if` clause—and retained each deletion that preserved the failure. Spending
+10,000 compilations to obtain a few-line report was considered a good exchange
+of machine time for developer time. The reports included such cases as a crash
+on `1E1000`, a twenty-minute compilation of `1 >> INT_MAX`, and an illegal
+instruction generated for a short expression. During active use, the system
+found new compiler bugs daily.[^mckeeman]
 
 No implementation had to predict the correct answer in advance. Agreement
 supplied a provisional oracle. This makes differential testing especially
@@ -212,11 +216,9 @@ with the fewest differences.
 
 ## Hidden game state exposes a false port
 
-The Teleport project supplies a compact example of the method at large scale.
-The task was to reproduce NetHack's C behavior in JavaScript. The public
-evaluation replayed fixed keystrokes and compared the 80-by-24 terminal after
-each input. It also followed random-number calls. Those observations were
-powerful, but they did not cover the game state hidden behind the screen.
+The Teleport project reproduced NetHack's C behavior in JavaScript. Its public
+oracle replayed fixed keystrokes and compared each 80-by-24 screen and the
+random-number calls, but not hidden game state.
 
 In one recorded game, a pony bit a kobold zombie and destroyed it. Two ports
 drew the correct screen. One went through general combat logic: it rolled
@@ -233,34 +235,34 @@ JavaScript port emit the same schema. His comparator stopped at the first
 differing entity and field and included the nearby C call site. At step 42 the
 two screens could no longer conceal the two histories.
 
-Telling the agent “Do not hardcode” would have been too weak to test. Changing
-the objective forced agreement on hit points, entity state, position, tameness,
-fear, random-number position, and other selected facts. A shallow imitation had
-to become a causal implementation to pass.
-
-The case also states its own limit. Unrecorded state could still diverge. The
-reference could contain bugs. The chosen sessions could miss behaviors. But
-the method converted a 130,000-line review problem into a sequence of exact
-questions about individual transitions. It made the evidence scale better than
-line-by-line reading.
+The new oracle forced agreement on hit points, entity state, position, tameness,
+fear, and other chosen facts. Unrecorded state and uncovered behavior could
+still diverge, but a 130,000-line review became a sequence of exact transition
+questions.
 
 ## Discovering candidate invariants
 
 Sometimes we do not yet know which facts should be compared. Existing
 executions can help us form hypotheses.
 
-Daikon observes values at program points and reports properties that held over
-the samples: bounds, equalities, relationships among variables, sortedness, and
-other patterns.[^daikon] A detected property might say that a return value is
-nonnegative, a list is sorted, or an output equals twice an input plus three.
-Running such analysis on the reference system can expose regularities that its
-documentation never stated.
+Daikon instruments procedure entries and exits, observes parameters, returns,
+fields, array slices, and pre-state values, and tests a grammar of candidate
+properties against the resulting trace.[^daikon] In its published stack
+example, it inferred both
+`-1 <= topOfStack < theArray.length` and that array cells above the stack were
+null. It also reported that stack elements were never null. The first two facts
+described the implementation; the third exposed a hole in the tests, which had
+never pushed `null`.
 
-These are *likely* invariants, not proofs. A property can be an accident of the
-sample. More executions may eliminate it as overfitting. A true property may
-not appear because the relevant program point was not covered or because there
-were too few samples. The candidate grammar limits what can be discovered, and
-trace volume grows quickly with observed variables.
+Candidates include constants, bounds, linear relationships, implication,
+containment, and sortedness. A contradicted candidate is discarded; redundant
+ones are suppressed; a null-hypothesis test filters coincidences that lack
+enough observations. These filters reduce noise, but they do not convert a
+surviving property into a theorem.
+
+The result remains limited by the candidate grammar, observed program points,
+and test inputs. An untested property cannot appear; a surviving one may still
+describe only the sample.
 
 Use dynamic invariant discovery as a question generator:
 
@@ -296,15 +298,10 @@ diff. “Set `hp` to zero” reproduces one result. “Apply rolled damage throu
 general combat path, whose death transition removes the defender and updates
 the attacker” describes the mechanism that should generalize.
 
-The comparator needs an owner independent enough to resist convenient
-normalization. Changes to its schema and equivalence rules deserve review like
-changes to a public API. Store comparator version, reference artifact, and
-normalization policy with each result. Otherwise an agent can make progress by
-moving the ruler.
-
-Differential evidence should become cumulative. Every resolved discrepancy
-adds a replay, a field, an invariant, or a better alignment rule. Each fix
-should improve the project's ability to notice the next one.
+Review comparator schemas and equivalence rules like public APIs. Store the
+comparator version, reference artifact, and normalization policy with each
+result. Each resolved discrepancy should add a replay, field, invariant, or
+alignment rule rather than move the ruler.
 
 There is one complication we have postponed. The act of recording all this
 state can change the execution. Events may be dropped, buffered, sampled, or
@@ -313,7 +310,7 @@ to know what the measurement itself did.
 
 ## Notes
 
-[^mckeeman]: William M. McKeeman, [“Differential Testing for Software”](https://www.cs.swarthmore.edu/~bylvisa1/cs97/f13/Papers/DifferentialTestingForSoftware.pdf), *Digital Technical Journal* 10, no. 1 (1998), 100–107.
+[^mckeeman]: William M. McKeeman, [“Differential Testing for Software”](https://www.cs.tufts.edu/comp/150FP/archive/bill-mckeeman/DifferentailTesting.pdf), *Digital Technical Journal* 10, no. 1 (1998), 100–107. Besides the generator and reducer, McKeeman records the organizational reception: developers with existing backlogs did not necessarily welcome a robot that produced more bugs.
 
 [^ch07-zombies]: David Bau, [“Hunting Zombies”](https://davidbau.com/archives/2026/07/16/hunting_zombies.html), 2026. The article includes the two implementations, hidden state at step 42, the public oracle specification, and held-out behavior.
 

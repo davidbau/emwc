@@ -34,16 +34,25 @@ system to reveal them before they become visible damage.
 
 ## Observability belongs to a system and its measurements
 
-The word *observability* comes from control theory. In the state-space setting
-developed by Rudolf Kálmán, a dynamical system has internal state, receives
-inputs, evolves, and produces measured outputs. The system is observable when
-its internal state can be recovered from the known inputs and outputs over
-time.[^kalman]
+The word *observability* comes from control theory. Rudolf Kálmán gave it a
+precise form for a linear system whose state evolves as
 
-The mathematical definition is narrower than modern software usage, but it
-preserves an important idea: observability is not a synonym for collecting lots
-of data. It is a relationship among a system, its dynamics, and the measurements
-we have chosen.
+\[
+x_{t+1}=Ax_t+Bu_t, \qquad y_t=Cx_t.
+\]
+
+Here \(x_t\) is the hidden state, \(u_t\) the known input, and \(y_t\) the sensor
+reading. After subtracting the known inputs, successive readings reveal
+\(Cx_0, CAx_0, CA^2x_0,\ldots\). For an \(n\)-dimensional state, the system is
+observable exactly when the matrix formed by stacking \(C\) through
+\(CA^{n-1}\) has rank \(n\). No two initial states can then produce the same
+output history under the same inputs.[^kalman]
+
+The mathematical definition is narrower than modern software usage. Its useful
+lesson is that another sensor is valuable only if it distinguishes states the
+existing sensors cannot. Observability is a relationship among a system, its
+dynamics, and the measurements we have chosen, not a synonym for collecting
+lots of data.
 
 Put the idea into the execution model from Chapter 2. Let an execution produce
 a trace \(\tau\). An observation is a projection
@@ -302,10 +311,9 @@ events. Chapter 7 handles causality in distributed histories. Chapter 8 builds
 first-disagreement tools. Chapter 9 deals with the fact that observation has
 cost and can change the execution.
 
-For now, the important discipline is to resist both extremes. A screen is not
-enough merely because it is easy to compare. A heap dump is not enough merely
-because it contains everything. The right view is the smallest stable view that
-distinguishes the states relevant to the claim.
+Reject both extremes. A screen is not enough merely because it is easy to
+compare. A heap dump is not enough merely because it contains everything. Use
+the smallest stable view that distinguishes the states relevant to the claim.
 
 ## Observability for machine-written code
 

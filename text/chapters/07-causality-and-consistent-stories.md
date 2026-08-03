@@ -10,22 +10,11 @@ machines record these events:
 10:00:00.057  order service: payment job published
 ```
 
-Sorted by time, the decline happened before the customer asked to buy. We know
-that story is impossible. The worker's clock was ahead, the front end's clock
-was behind, or telemetry waited in a buffer. The exact failure does not matter.
-The timestamps did not contain the relationship we wanted them to contain.
-
-The same clock problem appears inside ordinary applications. A browser talks to
-a server. A program submits work to a thread pool. A build starts subprocesses. A
-coding agent launches tests, receives partial output, and starts another tool.
-As soon as work crosses an asynchronous boundary, there may be no single clock
-whose readings explain the computation.
-
-We still need to answer causal questions. Which request created this job? Which
-configuration did the worker observe? Did a retry follow a timeout, or did two
-independent operations happen to overlap? Which input could have influenced the
-bad result? A timeline ordered by wall clock offers an attractive picture and,
-at precisely the interesting boundary, may tell a false story.
+Sorted by time, the decline preceded the click. The worker's clock was ahead,
+the front end's behind, or telemetry waited in a buffer. Once work crosses an
+RPC, queue, subprocess, or thread-pool boundary, no single clock may explain
+the computation. Yet we still need to know which request created a job, which
+configuration it saw, and whether a retry followed a timeout.
 
 The cure is to record relationships directly. Time tells us when an observation
 was made. Causal structure tells us what could have led to what.
@@ -193,32 +182,43 @@ thousands of machines and many services owned by different teams. An engineer
 looking at overall latency might not even know every service that participated,
 much less understand its internals.
 
-Dapper represented an activity as spans connected by parent relationships and
-a shared trace ID. The system recorded RPC timing and allowed application
-annotations, but its decisive engineering choice was where the basic context
-propagation lived. Google put it in a small set of common RPC, threading, and
-control-flow libraries. An RPC carried trace and span identities across the
-network. A scheduled callback retained the context of its creator and restored
-it when invoked.
+Dapper represented an activity as a tree of spans connected by parent IDs and
+a shared 64-bit trace ID. One span usually represented one RPC and contained
+the client-send, server-receive, server-send, and client-receive annotations;
+thus the common span itself contained records from two machines. Applications
+could add bounded text or key-value annotations, but could not crowd the four
+structural facts out of the record.[^dapper]
 
-This placement made tracing close to transparent for application teams. The
-paper reported that nearly every production process could support tracing,
-while only a small fraction of applications required manual propagation. That
-coverage was not achieved by asking every product engineer to remember to add
-logging at every call site. It came from owning the few boundaries through
-which most work passed.
+Its decisive engineering choice was where context propagation lived. Google
+put it in a small set of common RPC, threading, and control-flow libraries. An
+RPC transmitted the trace and span IDs. The callback library captured the
+creator's thread-local trace context and restored it on whichever worker later
+ran the callback.
 
-Dapper also had to stay on. Rare production behavior cannot be investigated by
-instrumentation added after the event. The design therefore treated low
-overhead, sampling, robustness, and prompt collection as requirements. Core
-structural information could not be displaced by overenthusiastic application
-annotations. Payload data was not collected by default because its diagnostic
-value did not outweigh the security and privacy problem.
+This placement made tracing close to transparent. In 2010 the runtime
+instrumentation was under 1,000 lines of C++ and 800 lines of Java, plus about
+500 lines for annotations. Google estimated that nearly every production
+process could be traced; only 40 C++ and 33 Java applications, among thousands,
+needed manual propagation. A daemon installed in the standard server image
+pulled local span logs into regional Bigtable repositories, where one row held
+one trace and columns held its spans.[^dapper]
 
-Even Dapper's timestamps needed causal constraints. A client send must precede
-the server receive, and a server send must precede the client receive. The
-analysis tools used those known relationships to bound server-side times in the
-presence of clock skew.[^dapper]
+Dapper also had to stay on. Tracing every web-search request increased mean
+latency by 16.3 percent in the paper's experiment; sampling one request in
+1,024 put latency and throughput changes inside measurement error. A complete
+sampled trace was kept or dropped by hashing its trace ID. Each stored span
+averaged 426 bytes, and collection consumed less than 0.01 percent of Google's
+production network traffic. Dapper recorded RPC method names but no payloads;
+application owners had to opt in to any sensitive annotation.[^dapper]
+
+The resulting graph supported questions that clocks and per-process logs could
+not. A critical-path analyzer for Universal Search showed that momentary
+network degradation appeared on the critical path of most slow traces and
+exposed expensive interactions between services owned by different teams.
+Dapper also inferred live service dependencies and traced application-level
+causes of inter-cluster traffic. Its clock-skew correction relied on the causal
+facts already present: client send precedes server receive; server send precedes
+client receive.[^dapper]
 
 The modern W3C Trace Context standard generalizes one part of this practice for
 HTTP. Its `traceparent` field carries a trace ID, parent ID, and flags;
@@ -263,25 +263,17 @@ raw event identities through collection and transformation. Record telemetry
 drops and sampling decisions. A missing span must remain distinguishable from a
 span that never occurred.
 
-Ownership matters. A platform team can own propagation libraries, wire formats,
-and collectors. Domain teams must own the semantic meaning of spans and events.
-Security and privacy owners decide what context may cross a trust boundary.
-Service owners need a supported escape hatch for unusual control flow and a
-way to test that escape hatch. If everyone owns tracing, the holes between teams
-will own it.
-
-Retrofitting context into a living system is a migration. Begin at a
-high-value entry point and its common transports. Measure continuity. Add
-bridges for legacy correlation IDs rather than rewriting every component at
-once. Version the context rules when semantics change. Do not claim end-to-end
-causality until the path is actually covered.
+The platform team should own propagation libraries, wire formats, and
+collectors; domain teams own span and event meanings; security owners decide
+what crosses a trust boundary. When retrofitting a system, begin at a valuable
+entry point, instrument its common transports, measure continuity, and bridge
+legacy correlation IDs. Do not claim end-to-end causality beyond the measured
+path.
 
 ## Give the agent the graph
 
-An LLM can read far more log text than a person, which makes it tempting to use
-volume as a substitute for structure. The model will happily compose a story
-from adjacent timestamps. Fluency makes the unsupported ordering difficult to
-notice.
+An LLM can compose a fluent but unsupported story from adjacent timestamps.
+Give it structure, not merely more log text.
 
 Instead, retrieve the causal neighborhood of the failure:
 
@@ -301,12 +293,9 @@ send? Where did the operation fork? Did the successful attempt descend from
 the configuration change? Only after the evidence establishes the history
 should the model explain why that history produced the result.
 
-A coding agent is well suited to adding propagation through repetitive
-wrappers, generating schema bindings, and building causal queries. It is also
-well suited to creating a consistent but wrong instrumentation convention in a
-day. Acceptance tests at the boundaries, a project-owned event catalog, and
-independent queries over the trace keep the convention from becoming
-self-certifying.
+A coding agent can add propagation wrappers, schema bindings, and causal
+queries. Boundary tests, a project-owned event catalog, and independent trace
+queries keep its convention from becoming self-certifying.
 
 The payoff is not a prettier waterfall diagram. It is a history whose claims
 survive scrutiny. Once two implementations can emit histories with stable

@@ -6,11 +6,20 @@ The statement takes a lock in the logging library, allocates memory, fills a
 buffer, or gives another thread time to run. The program that failed and the
 program that explained the failure are no longer the same experiment.
 
-This family of faults acquired the name *Heisenbug* because observation seems
-to change the result. Jim Gray used the term in his 1985 account of software
-failures at Tandem. He contrasted faults that repeat solidly under ordinary
-debugging with intermittent faults that may vanish when a bug catcher perturbs
-the environment.[^gray]
+Jim Gray's 1985 Tandem report made *Heisenbug* part of the systems vocabulary.
+The paper was not chiefly about debugging: it asked why a commercial
+fault-tolerant computer stopped and how it could recover. Gray called a
+repeatable fault a *Bohrbug*. The faults left after reviews, testing, and long
+production use were more often races, exhausted resources, lost interrupts,
+and other rare conjunctions. Resetting the process and retrying changed enough
+state that many disappeared; a debugger could do the same accidentally.[^gray]
+
+Gray checked the claim against spooler logs from several dozen Tandem systems.
+When a fail-fast spooler process stopped, its paired process retried the work.
+Only one of 132 observed software faults failed again and qualified as a
+Bohrbug. This was evidence for recovery by retry, not a prevalence estimate for
+all software: the sample contained mature production code and faults detected
+by that particular process-pair design.[^gray]
 
 There is no quantum mystery here. Instrumentation is code. It executes on a
 processor, occupies cache, allocates memory, writes bytes, competes for locks,
@@ -80,11 +89,15 @@ recent aftermath but can erase its causes. Sampling reduces normal volume but
 may omit the only rare execution we care about. Spilling moves the limit and
 adds another failure mode.
 
-The Linux kernel tracing ring buffer makes the choice explicit. In
+The Linux kernel tracing ring buffer makes the choice explicit. It keeps a
+separate page ring per CPU so ordinary writers do not contend across CPUs. An
+interrupt may preempt a writer on the same CPU, but nested writers finish in
+stack order—the interrupt's record commits before the interrupted writer
+continues. A reader swaps a private page with a page in the ring. In
 producer/consumer mode, a full buffer refuses new writes and loses recent
-events. In overwrite mode, new writes advance over old data and lose the oldest
-events.[^ring] The data structure cannot manufacture infinite capacity. Its API
-lets the user choose which history to sacrifice.
+events; in overwrite mode, the writer advances the head and loses the oldest
+events.[^ring] Lock freedom removes one source of perturbation. It does not
+remove the capacity decision.
 
 Choose this policy separately for classes of evidence. A short flight recorder
 may overwrite old detail continuously and freeze when a trigger fires. A count
@@ -101,9 +114,8 @@ hole is incomplete evidence. A trace that hides the hole is false assurance.
 
 ## Sampling is a measurement design
 
-Sampling is often introduced as a storage setting: keep one request in a
-thousand. It is actually a rule about which claims the retained evidence can
-support.
+Sampling is a rule about which claims the retained evidence can support, not
+merely a storage setting.
 
 A probability sample chosen at the root can estimate ordinary distributions if
 the selection probability is known and the sample is representative. A
@@ -118,24 +130,17 @@ retain all errors and a fraction of successes. Adaptive sampling can protect a
 system during load, but then the rate of missing evidence is correlated with
 the overload being investigated.
 
-For every sampler, preserve:
-
-- where and when the decision was made;
-- the policy and its version;
-- the inclusion probability when it has one;
-- whether descendants followed the decision;
-- whether later limits dropped part of a selected trace;
-- which classes, such as security failures, bypass ordinary sampling.
+Preserve where the decision was made, the policy version and inclusion
+probability, whether descendants followed it, and whether later limits dropped
+part of a selected trace. State which classes bypass sampling.
 
 Do not use a sampled trace population to state a rate unless its selection
 process supports that calculation. “Seventy percent of retained traces failed”
 may mean the tail sampler was configured to retain failures.
 
-During deterministic testing, sampling is usually the wrong bargain. Record
-all semantic events needed by the oracle, using bounded workloads and local
-storage. In production, keep an inexpensive always-on spine—operation outcome,
-causal identities, artifact version, and loss counters—and enable heavier
-detail selectively.
+In deterministic tests, record every semantic event needed by the oracle. In
+production, keep an inexpensive spine—outcome, causal identities, artifact
+version, and loss counters—and enable detail selectively.
 
 ## Cardinality is a resource bound
 
@@ -146,10 +151,8 @@ unbounded. Prometheus explicitly warns that every unique label combination
 creates a new series and advises against high-cardinality values such as user
 IDs and email addresses.[^prometheus]
 
-Put bounded dimensions in metrics. Put per-operation identities in events and
-traces designed for indexed retrieval. Put bulk payloads in a store with a
-retention and access policy. These are different structures because they answer
-different questions at different costs.
+Put bounded dimensions in metrics, per-operation identities in indexed events
+and traces, and bulk payloads in a store with retention and access rules.
 
 Review a telemetry schema with approximate arithmetic:
 
@@ -159,25 +162,32 @@ metric names × product of label cardinalities × replicas
 selected traces/second × average spans/trace × bytes/span
 ```
 
-The estimate will be wrong. It will still reveal whether a proposed field turns
-ten thousand series into ten billion. Set budgets for CPU, allocation, wire
-bytes, storage, and query fan-out. Test the limits under peak and failure load,
-when exception strings and retries often multiply volume.
+This estimate reveals whether a field turns ten thousand series into ten
+billion. Budget CPU, allocation, wire bytes, storage, and query fan-out, then
+test peak and failure load.
 
 ## Dynamic instrumentation and the DTrace case
 
-Permanent detailed probes are not the only design. DTrace, introduced in
-Solaris, placed many safe probe points through the operating system and allowed
-an operator to enable predicates and actions dynamically.[^dtrace] Disabled
-probes were designed to have zero effect. Enabled probes ran a constrained
-language with safety rules, aggregation, and speculative tracing so useful
-questions could be asked on production systems without rebuilding the target.
+Permanent detailed probes are not the only design. DTrace, developed at Sun for
+Solaris, named a probe by provider, module, function, and event. Its function
+boundary provider could instrument entry and return for more than 25,000 kernel
+functions on even a small system, but patched in those probes only when enabled.
+Predicates and actions ran in the safe D language inside the kernel; per-CPU
+buffers, associative-array aggregations, and speculative records reduced the
+data sent to user space.[^dtrace]
 
-The case is important for more than one particular tool. It separates the
-availability of an observation point from the continuous collection of every
-possible value. It also makes the query a bounded program. Aggregating “count
-calls by stack” near the source can be far cheaper than shipping every call to
-a database and rediscovering the count later.
+The original paper follows an investigation on a 10-CPU Sun Ray server used by
+about 170 people. A four-line aggregation attributed excessive cross-CPU calls
+to the X servers. Successive probes connected them to thousands of `munmap`
+calls, then pixmap allocation, then six instances of a desktop stock-ticker
+applet that created and destroyed an X graphics context every ten milliseconds.
+Stopping those six processes cut cross-CPU calls by 64 percent and system CPU
+time by 27 percent. The applets themselves appeared cheap in a process monitor;
+their work occurred in the X server and kernel.[^dtrace]
+
+The case separates available probe points from continuous collection. A bounded
+query such as “count calls by stack” aggregates near the source instead of
+shipping every call to a database.
 
 Dynamic probes still have an enabled cost. Some questions are too expensive.
 Production safety requires limits on memory, execution, recursion, destructive
@@ -199,10 +209,9 @@ use.
 
 ## Privacy and security are semantic limits
 
-More observation is not always better. Request bodies, filenames, prompts,
-source snippets, database keys, and exception messages can contain credentials,
-personal information, customer code, or strategic data. Trace context itself
-can correlate activity across services.
+Request bodies, prompts, source snippets, keys, and exception messages can
+contain credentials, personal information, or customer code. Trace context can
+itself correlate activity.
 
 The W3C Trace Context recommendation treats this as part of the protocol. It
 forbids personally identifiable information in `tracestate`, warns that trace
@@ -211,11 +220,9 @@ defensive parsing of incoming headers.[^trace-privacy] A caller controls bytes
 that enter many tracing systems; an attacker may use them for information
 exposure, injection, storage amplification, or denial of service.
 
-Classify fields when the schema is defined. Specify whether a field may cross a
-process, tenant, region, or company boundary. Prefer stable opaque identities to
-raw personal values, while remembering that stable identifiers can themselves
-be identifying. Apply redaction before data leaves the trust boundary. Test the
-redactor with adversarial inputs and make its failure mode explicit.
+Classify fields in the schema and state which process, tenant, region, or company
+boundaries they may cross. Opaque IDs can still identify people. Redact before
+the trust boundary and test the redactor adversarially.
 
 An LLM agent creates an additional consumer. Sending a trace to a model may
 move data into a different retention, access, or contractual regime. Retrieval
@@ -227,20 +234,15 @@ prompt telling the model to ignore a secret it has already received.
 Instrumentation usually escapes ordinary tests because its failures do not
 change the application's result. That is exactly why it needs direct tests.
 
-Build synthetic executions whose event graph is known. Verify field types,
-units, identities, parent links, ordering constraints, and schema versions.
-Force the buffer full and confirm the documented loss policy. Kill a process
-without a graceful flush. Disconnect the collector. Slow it down. Send an
-oversized attribute, a malformed trace header, and a value that would create
-unbounded cardinality. Check that the application remains within its own
-latency and resource limits.
+Build a synthetic execution with a known event graph. Check fields and links;
+fill the buffer; kill a process without flushing; disconnect and slow the
+collector; send an oversized attribute, malformed trace header, and unbounded
+label. The application must remain within its own resource limits.
 
-Measure perturbation by comparing instrumented and uninstrumented builds under
-the same controlled workload. Report CPU, allocation, throughput, and latency
-distributions, not one average. For concurrent bugs, run with multiple
-instrumentation levels and under schedule control. If the failure frequency
-changes sharply when a probe is enabled, that change is evidence about the
-experiment, not grounds to discard the failure.
+Compare instrumented and uninstrumented builds under one controlled workload,
+reporting CPU, allocation, throughput, and latency distributions. For a race,
+vary instrumentation under schedule control; changed failure frequency is
+evidence about the experiment.
 
 Plant sentinel events end to end. A collector that reports itself healthy but
 silently loses one tenant, schema version, or service is not healthy. Reconcile
@@ -250,16 +252,12 @@ they are auditing.
 
 ## Do not let the agent log its way out
 
-An LLM agent confronted with a difficult failure tends to add logging wherever
-it has a hypothesis. After several rounds, the hot path contains formatted
-object dumps, production metrics contain request IDs, and tests pass because
-the new timing hides the race. Each addition looked locally reasonable.
+An agent can turn successive hypotheses into object dumps on hot paths,
+request IDs in metrics, and a race hidden by logging overhead.
 
-Give the agent an instrumentation budget and a schema, not unrestricted calls
-to a logger. Require it to state the question each probe answers, the event
-rate, the fields and privacy classes, the overload behavior, and the removal or
-promotion plan. Prefer an existing semantic event to a new prose line. Put
-temporary probes behind an expiry or a tracked diagnostic configuration.
+Give it a schema and budget. For each probe require the question, rate, privacy
+class, overload behavior, and removal or promotion plan. Expire temporary
+probes.
 
 When the agent uses the evidence, include loss and sampling metadata in its
 context. “No matching receive was observed” has three possible meanings: no
@@ -277,7 +275,7 @@ intend the system to preserve.
 
 ## Notes
 
-[^gray]: Jim Gray, [“Why Do Computers Stop and What Can Be Done About It?”](https://pages.cs.wisc.edu/~remzi/Classes/739/Papers/gray85-easy.pdf), Tandem Computers Technical Report 85.7 (1985).
+[^gray]: Jim Gray, [“Why Do Computers Stop and What Can Be Done About It?”](https://www.andrew.cmu.edu/course/15-440-sp15/assets/READINGS/gray1985.pdf), Tandem Computers Technical Report 85.7 (1985). Gray's larger proposal combined fail-fast processes, process pairs, and transactions; the Heisenbug discussion supplied the failure model for retry on the backup.
 
 [^ring]: Steven Rostedt, [“Lockless Ring Buffer Design”](https://www.kernel.org/doc/html/latest/trace/ring-buffer-design.html), Linux kernel documentation, 2009.
 

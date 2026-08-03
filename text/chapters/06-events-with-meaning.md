@@ -6,18 +6,10 @@ At 03:17 a service writes this line:
 Something went wrong processing request
 ```
 
-It has a timestamp. It may have a severity. A logging system can index it,
-count it, retain it, and display it in three colors. Yet it does not say which
-request, what operation was attempted, which entity was changed, whether the
-operation committed, what the service expected, or what happened next.
-
-The system emitted text. It did not preserve an event an engineer can use.
-
-This failure becomes expensive when an LLM agent is asked to diagnose the
-service. The agent searches for the sentence, finds it in twelve code paths,
-reads nearby source, and invents the most plausible story. A human does much the
-same thing, more slowly. The log volume may be enormous, but the decisive facts
-were discarded before the first byte reached the collector.
+It has a timestamp and severity, but no request identity, attempted operation,
+changed entity, commit outcome, or next state. An agent can find the sentence
+in twelve code paths and invent a plausible story; the decisive facts were
+discarded before the first byte reached the collector.
 
 An event records a domain occurrence in the vocabulary of the system. It has
 an identity, a type, a subject, a source, and enough context to
@@ -37,12 +29,20 @@ parsing prose, while the application retains fields for domain-specific facts.
 Mixing the two into
 one string gives both layers less than they need.
 
-CloudEvents, a current vendor-neutral specification, defines an occurrence as
-the capture of a fact during a system's operation and an event as a data record
-expressing the occurrence and its context. Its small common envelope includes a
-source, an ID unique within that source, a type, and a specification version;
-optional attributes identify the subject, occurrence time, data format, and
-schema.[^cloudevents]
+CloudEvents, a vendor-neutral specification developed in the Cloud Native
+Computing Foundation, defines an occurrence as the capture of a fact during a
+system's operation and an event as a data record expressing it. A minimal JSON
+event looks like this:
+
+```json
+{"specversion":"1.0", "source":"/payments/gateway-3", "id":"8f3c",
+ "type":"com.example.payment.captured", "data":{"amount_cents":1200}}
+```
+
+The required pair `source` and `id` identifies the event; `type` selects its
+meaning. Optional attributes identify the subject, occurrence time, payload
+format, and schema. The same event can travel as structured JSON or be bound to
+protocol metadata such as HTTP headers without changing those semantics.[^cloudevents]
 
 CloudEvents does not decide what your program means by `payment.captured`. It
 defines the interoperable envelope. Generic infrastructure owns that envelope;
@@ -291,16 +291,29 @@ Telemetry events are observations of state. In an event-sourced architecture,
 the event journal goes further: the ordered events are the authoritative history
 from which current state is derived.
 
-The LMAX trading platform is an ambitious example. Its business-logic processor
-accepts input events sequentially, updates an in-memory model, and produces
-output events. Input messages are durably journaled and replicated. A new
-processor can load a snapshot and replay the later journal to reconstruct state;
-replicas process the same stream for rapid failover.[^lmax]
+The LMAX retail trading platform is an ambitious example. Its team first tried
+an actor architecture, then found by measurement that one well-tuned thread
+could run all trading logic without locks or database transactions. The
+business-logic processor accepts one input event at a time, mutates an in-memory
+Java model, and emits output events. Slow work is forbidden in that thread: a
+credit check, for example, must leave as a request event and return later as
+another input event. On a 3 GHz Nehalem server, a synthetic benchmark reached
+six million input events per second; the number was processor capacity, not a
+claim about production trade volume.[^lmax]
 
-The same design supports diagnosis. When unexpected behavior occurs, developers
-can copy the input sequence into a development environment and replay it. They
-can also run a separate model over the history to answer expensive analytical
-questions without interfering with the live processor.[^lmax]
+Durability sits around this deterministic core. Before an input reaches it,
+parallel consumers of a Disruptor ring buffer unmarshal, journal, and replicate
+the input. Multiple processors consume the same ordered journal, but only the
+active one's outputs are used. LMAX took nightly snapshots; Fowler reported
+that starting a JVM, loading a snapshot, and replaying a day's journal took less
+than a minute. A failed active processor could therefore be replaced by an
+already-current replica.[^lmax]
+
+The journal was also a diagnostic artifact. Developers could copy the exact
+input sequence into a plain test process; because the core made no external
+calls and processed no concurrent business operations, replay reconstructed the
+same model. A separate processor could consume the history to answer analytical
+questions without slowing the live one.[^lmax]
 
 LMAX should not be read as advice to event-source every application. If the
 journal is authoritative, event semantics and compatibility become permanent
@@ -315,20 +328,11 @@ alternative views of state. A prose log line supports almost none of these.
 
 ## Events have audiences and costs
 
-The same record may be useful to several audiences, but their requirements
-differ.
-
-An operator needs enough context to act during an incident. A test comparator
-needs stable deterministic fields. A security auditor needs tamper resistance,
-actor identity, access records, and retention. A product analyst may need
-aggregated behavior but should not receive secrets. A debugger may need a
-detailed payload that is too expensive or sensitive to retain in production.
-
-Do not solve this by putting every field into one global event stream. Classify
-fields and routes. Separate public operational attributes from restricted
-diagnostic payloads. Minimize personal data. Redact before data leaves the
-process where possible, and test the redaction. Decide retention by purpose.
-Control who can change audit instrumentation and who can read its output.
+An operator needs actionable context; a comparator needs stable deterministic
+fields; an auditor needs actor identity, tamper resistance, and retention. Do
+not put all three into one global stream. Classify fields and routes, separate
+restricted diagnostics, redact before data leaves its trust boundary, and
+control both readers and writers of audit records.
 
 Cardinality is a cost dimension. Request and user IDs are excellent in event
 records and traces; using each value as a metric label can make a metric system
@@ -336,11 +340,10 @@ unusable. Events preserve individual occurrences. Metrics aggregate populations.
 Choose the signal according to the question rather than asking one storage
 system to do every job.
 
-NIST's log-management guidance treats logging as an organizational process:
-infrastructure, analysis, storage, retention, roles, and security all need
-management.[^nist-logs] The technology has changed since that guidance was
-published, but logs still fail when everybody can emit them and nobody owns
-their meaning, budget, or response.
+NIST's log-management guidance treats infrastructure, analysis, storage,
+retention, roles, and security as one organizational process.[^nist-logs] Logs
+fail when everybody can emit them and nobody owns their meaning, budget, or
+response.
 
 ## Make the schema part of the agent's environment
 
@@ -352,16 +355,11 @@ changes visible in review separately from ordinary code changes.
 A productive workflow is:
 
 1. Begin with a failure hypothesis or invariant.
-2. Name the occurrence that would distinguish the relevant histories.
-3. Reuse or extend the project vocabulary rather than inventing a local log
-   shape.
-4. Emit through a typed helper at the semantic transition, not in a distant
-   error handler.
-5. Test the event's presence, fields, and absence on paths where it must not
-   occur.
-6. Verify that the event can be connected to the artifact, operation, entity,
-   and causal predecessor.
-7. Show the resulting event to the people and tools expected to use it.
+2. Name the occurrence that distinguishes the histories.
+3. Reuse the catalog and emit a typed record at the semantic transition.
+4. Test its fields, its absence on other paths, and its connection to the
+   artifact, operation, entity, and causal predecessor.
+5. Show the result to the people and tools expected to use it.
 
 Instrumentation is not correct because it compiles. An event can lie. It may be
 emitted before the transaction commits, report stale values, attach the wrong
@@ -403,6 +401,6 @@ actually have happened.
 
 [^process-mining]: Wil van der Aalst et al., [“Process Mining Manifesto”](https://www.win.tue.nl/ieeetfpm/lib/exe/fetch.php?media=shared:process_mining_manifesto-small.pdf), 2011; IEEE Task Force on Process Mining, [“Event Data”](https://www.processmining.org/event-data.html), describing XES and the case/activity/time model.
 
-[^lmax]: Martin Fowler, [“The LMAX Architecture”](https://martinfowler.com/articles/lmax.html), 2011, based on a detailed walkthrough by Martin Thompson and Dave Farley. The account documents the journaled input stream, in-memory business model, snapshots, replicas, replay, and diagnostic copies.
+[^lmax]: Martin Fowler, [“The LMAX Architecture”](https://martinfowler.com/articles/lmax.html), 2011, based on a detailed walkthrough by Martin Thompson and Dave Farley; LMAX, [*Disruptor User Guide*](https://lmax-exchange.github.io/disruptor/user-guide/). Fowler documents the production design and benchmark conditions; the guide shows the journal-replicate-process dependency graph used around the ring buffer.
 
 [^nist-logs]: Karen Kent and Murugiah Souppaya, [NIST SP 800-92: *Guide to Computer Security Log Management*](https://csrc.nist.gov/pubs/sp/800/92/final), 2006.
