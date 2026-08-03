@@ -15,14 +15,21 @@ build a process that improves both the system and our understanding of it.
 
 The argument accumulates in eight stages:
 
-1. **Reproducibility:** repeatable behavior is essential for dissecting complexity.
-2. **Observability:** hidden states must be exposed to build our understanding.
-3. **Specification:** intentions stated precisely are more measurable and achievable.
-4. **Testing:** both the depth and breadth of tests must scale with complexity.
-5. **Adversarial evidence:** the LLM must be prevented from just flattering itself.
-6. **Verification:** systematic rules are more durable than individual lines of code.
-7. **Change:** how to improve the system without losing prior gains.
-8. **Agency:** keep people able to understand, direct, and improve the whole process.
+1. **Reproducibility:** repeatable executions let us dissect complexity one
+   difference at a time.
+2. **Observability:** relevant internal state must be exposed before behavior
+   can be understood.
+3. **Specification:** precise language turns intention into something we can
+   inspect and enforce.
+4. **Testing:** systematic exploration must scale with the system's behavioral
+   complexity.
+5. **Adversarial evidence:** the builder must not control all the evidence used
+   to judge its work.
+6. **Verification:** mechanically check increasingly strong parts of the
+   specification against the code.
+7. **Change:** improvements must accumulate without destroying prior gains.
+8. **Agency:** people must remain able to understand and direct the entire
+   process.
 
 These are not eight independent tools and they do not end in a single act of
 acceptance. They form a continuing cycle. Each pass gives people a better
