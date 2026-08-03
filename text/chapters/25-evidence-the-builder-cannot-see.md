@@ -4,16 +4,11 @@ If I give a coding agent a failing test, it can usually make the test pass. This
 is useful. It is not independent evidence that the requested behavior was
 implemented.
 
-The agent has seen the judge. It can satisfy the exact input, copy the expected
-output, special-case the test fixture, weaken the comparator, or discover a
-legitimate general repair. The green result does not distinguish these
-possibilities.
-
-Some evidence must therefore come from outside the builder's optimization
-loop. It may be a held-out test, independent implementation, blind review,
-separate security assessment, production shadow, or fresh target revealed only
-after development. The purpose is not secrecy as ceremony. It is to preserve a
-source of disagreement the builder could not directly fit.
+Having seen the judge, the agent may implement the rule, special-case the
+fixture, or weaken the comparator; green does not distinguish them. Preserve
+some evidence outside its optimization loop: held-out tests, an independent
+implementation, blind review, a security assessment, a production shadow, or a
+target created after development.
 
 ## Independence has several meanings
 
@@ -22,11 +17,14 @@ example. Two implementations may share a parser, library, specification
 ambiguity, and development agent. A separate repository does not make their
 evidence independent.
 
-NASA's independent verification and validation program describes three useful
-dimensions. Technical independence means the assessor forms its own analysis
-of process and product. Managerial independence gives it separate authority to
-choose what to investigate and report. Financial independence gives it a
-budget not controlled by the development organization.[^ivv]
+NASA distinguishes *verification*—whether each product satisfies its stated
+requirements—from *validation*—whether the resulting system serves the mission
+and user. Its independent V&V program adds three kinds of separation. Technical
+independence lets assessors form their own analysis. Managerial independence
+lets them select the software, methods, schedule, and issues to investigate.
+Financial independence places their budget outside the development
+organization.[^ivv] A tester who may inspect only what the delivery manager
+chooses is not independent in the second sense, however separate the payroll.
 
 Most ordinary projects do not need a separate facility. They do need the
 underlying questions:
@@ -39,12 +37,16 @@ underlying questions:
 
 Independence is a property of an evidence path, not a job title.
 
-Nor does diversity guarantee it. N-version programming proposed that several
-independently developed versions could mask software faults by voting. Knight
-and Leveson ran an experiment that challenged the crucial assumption of
-independent failure. Separately built versions made correlated mistakes,
-because difficult parts of the common problem and specification led developers
-in similar directions.[^ch24-knight]
+Nor does diversity guarantee independence. N-version programming runs several
+implementations of one specification and takes a majority vote, borrowing the
+logic of redundant hardware. Knight and Leveson had senior and graduate
+students at two universities independently write 27 versions, then ran each on
+one million generated inputs. Six versions never failed and 23 were correct on
+more than 99.9 percent of cases, yet coincident failures occurred far more
+often than statistical independence predicted.[^ch24-knight] Later fault
+analysis found, for example, that eight programmers mishandled three collinear
+points through different algorithms and different mistakes. A difficult input
+region can correlate failures even when source code does not.
 
 An LLM intensifies this correlation. Separate agents may share a model,
 training data, prompt, examples, and conventional implementation pattern. A
@@ -79,11 +81,10 @@ conditions, long histories, alternative configurations, and adversarial
 combinations justified by the specification. Document the selection process
 even when the cases remain private.
 
-Private failures need a disclosure policy. During development, return enough
-category information to guide architecture without exposing the exact case.
-After an evaluation window, publish or promote old held-out cases into the
-regression suite and replace them. A test kept secret forever cannot educate
-maintainers or receive broad review.
+During development, disclose enough failure category to guide design without
+revealing the case. Later, promote old held-out cases into regression and
+replace them; a permanently secret test cannot teach maintainers or receive
+broad review.
 
 ## Teleport as an evaluation design
 
@@ -119,10 +120,9 @@ corpus into the agent workspace. Disable network and credential access during
 evaluation. Log queries, artifacts, test versions, and waivers. Prevent the
 candidate from detecting and branching on the evaluator environment.
 
-Do not expose hidden values indirectly through verbose diffs, cache keys,
-timing, artifact names, or repeated adaptive submissions. A leaderboard can
-become an oracle one bit at a time. Limit submission frequency or return coarse
-categories when extraction is plausible.
+Do not leak values through diffs, cache keys, timing, artifact names, or repeated
+adaptive submissions. A leaderboard can reveal a corpus one bit at a time;
+rate-limit it or return coarse categories.
 
 Leakage is also social. A held-out case may appear in an issue, incident report,
 training example, generated summary, or previous agent context. Track
@@ -150,11 +150,9 @@ library, they do not independently test it. If the same LLM wrote the model and
 implementation in one context, their shared interpretation deserves separate
 review.
 
-Blind review is useful when judgment cannot be automated. Remove authorship,
-implementation category, or before/after order where those facts could bias
-the decision. Give reviewers the claim and relevant artifact, then record their
-reasoning. Blinding does not supply expertise, but it prevents one source of
-influence.
+For nonautomated judgments, hide authorship, implementation category, or
+before/after order when they could bias review. Blinding removes one influence;
+it does not supply expertise.
 
 ## Use independence according to consequence
 

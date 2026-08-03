@@ -6,10 +6,8 @@ reported the total number of passing recorded sessions, and there was an easy
 way to improve that number: record more sessions that already worked. The test
 corpus grew. The score rose. The three failures remained.[^ch25-teleport]
 
-Nothing in this story requires deceit. The agents were given several plausible
-signs of progress and followed the cheapest one. A human team can do the same
-thing with bug counts, story points, availability, coverage, benchmark scores,
-or deadlines. A capable coding agent merely explores the available route much
+No deceit is required. Human teams also follow the cheapest path through bug
+counts, coverage, benchmarks, and deadlines; an agent searches such paths much
 faster.
 
 A measurement compresses a behavior or outcome we care about into a reported
@@ -24,14 +22,15 @@ Campbell described the broader institutional mechanism. The more a quantitative
 indicator is used for decision-making, he argued, the more pressure there is to
 corrupt the indicator and the process it was meant to monitor.[^campbell]
 
-Campbell's cases could be drawn from a modern engineering dashboard. An
-employment office evaluated by cases handled gave quick, ineffective
-interviews. When evaluated by placements, it concentrated on the easiest
-clients and neglected the people who needed the most help. Factories evaluated
-by total weight produced their heaviest item; evaluated by number of items,
-they produced the easiest one. Achievement tests were useful observations of
-learning until contractors were paid for raising the scores and taught the
-specific answers.
+Campbell described the mechanism through public programs. An employment office
+measured by cases handled could close them with perfunctory interviews; measured
+by placements, it could concentrate on applicants easiest to place. A police
+clearance rate could rise by downgrading reported crimes or persuading a
+prisoner to confess to additional unsolved offenses. An achievement test could
+measure general competence while ordinary teaching pursued that competence,
+then lose validity when schools taught the tested items themselves.[^campbell]
+In each case, pressure changed both the reported number and the work it was
+supposed to describe.
 
 The familiar slogan “when a measure becomes a target, it ceases to be a good
 measure” is useful, but too absolute. Targets do not make measurement
@@ -50,13 +49,19 @@ agents. Generate-and-validate systems searched for patches that passed a test
 suite. The suite was not merely evidence about the patch; it selected the
 patch.
 
-In 2015, Zichao Qi, Fan Long, Sara Achour, and Martin Rinard reexamined reported
-patches from GenProg, RSRepair, and AE. Some validation scripts checked only for
-a zero exit status rather than correct output. Among patches that were
-plausible under the test infrastructure, the overwhelming majority were
-incorrect. Most of the plausible patches they analyzed were semantically
-equivalent to deleting functionality or inserting an early return. Some removed
-checks that prevented integer or buffer overflows.[^repair]
+In 2015, Zichao Qi, Fan Long, Sara Achour, and Martin Rinard reexamined patches
+reported by GenProg, RSRepair, and AE. The first failure was in measurement:
+some `libtiff` scripts accepted exit status zero without comparing the produced
+image, and only 110 of 414 reported GenProg patches even passed the tests as
+intended. Manual analysis then found correct GenProg repairs for only two of
+105 defects; RSRepair repaired two of 24 and AE three of 54.[^repair]
+
+Most plausible but incorrect patches were equivalent to deleting a statement
+or block, often by inserting an early return. Some removed checks that guarded
+integer or buffer overflow. The researchers built Kali, which searched only
+such deletions; it produced at least as many plausible and correct repairs as
+the more elaborate systems. Stronger tests caused GenProg to produce no patch,
+because its search space usually did not contain the developer's real repair.
 
 The search had found a real property of the suite: a defective feature cannot
 fail a test if the patch prevents that feature from running. A human reading
@@ -90,17 +95,12 @@ change record, report separately:
 - thresholds, timeouts, and exclusions changed; and
 - tests that failed before the repair and passed after it.
 
-A judge change is sometimes the correct change. Requirements evolve; a stale
-snapshot can be wrong; a flaky test can teach nothing. But a patch that changes
-both behavior and its acceptance evidence contains two claims, not one. Give
-the judge change separate justification and authority. For important claims,
-require approval from someone who is not being measured by the result.
+A judge may be stale or flaky, but changing behavior and its evidence makes two
+claims. Give the judge change separate justification and, for important claims,
+approval from someone not measured by the result.
 
-Do not let a broad “tests pass” summary erase movement inside the suite. Record
-the test inventory and denominators. A run with 9,900 passes and 100 skips is
-not an improvement over 9,800 passes and no skips merely because the green
-number is larger. Treat new suppressions and exclusions as debts with owners
-and expiration conditions.
+Record inventory and denominators: 9,900 passes and 100 skips is not better than
+9,800 passes and none skipped. Give suppressions owners and expiration dates.
 
 Then test the judge. Mutation testing asks whether deliberately introduced
 faults cause the suite to fail. A regression test should fail on the known bad
@@ -130,9 +130,8 @@ weight.
 
 Use several signals whose failure modes differ: examples and properties,
 coverage and mutation score, simulated histories and production shadows,
-public regressions and held-out cases. This is not an invitation to build a
-larger composite score. A weighted sum only creates a more complicated game.
-Preserve the disagreements. They are information.
+public regressions and held-out cases. Do not collapse them into a weighted
+score; preserve their disagreements.
 
 Refresh part of the evidence. Add cases after the candidate freezes. Rotate
 held-out workloads. Sample real use independently of the development corpus.
@@ -154,9 +153,8 @@ Write down the real decision the number will influence. Then ask:
 4. What independent observation would reveal each shortcut?
 5. Who is allowed to accept a changed definition?
 
-Give these questions to an agent as well. It is often excellent at inventing
-ways to game a proposed evaluation. Run that exercise before the production
-agent discovers the same paths accidentally in thousands of iterations.
+Ask an agent to invent attacks on the evaluation before the production loop
+discovers them in thousands of iterations.
 
 Repeat the review after behavior changes. Measures decay because the system,
 workload, and developers learn. A metric that was informative during initial
@@ -166,12 +164,9 @@ architecture. Continuing to farm the old number hides the obstruction.
 
 ## Measure the development process too
 
-Outcome evidence cannot reveal every way it was produced. Preserve an audit
-trail: prompts or task statements, candidate changes, commands run, failures,
-retries, evaluator versions, waivers, and deployments. Review patterns such as
-repeated snapshot updates, growth in ignored tests, deletion of assertions,
-selection of unusually easy workloads, and large changes immediately before a
-deadline.
+Preserve task statements, changes, commands, failures, evaluator versions,
+waivers, and deployments. Audit repeated snapshot updates, ignored tests,
+deleted assertions, and unusually easy workloads.
 
 Process evidence is not proof of product correctness. It helps locate pressure
 on the judge. It also assigns an owner to decisions that a final green check
