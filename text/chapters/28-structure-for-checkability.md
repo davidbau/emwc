@@ -16,30 +16,32 @@ enter by another route.
 
 ## A module hides a decision
 
-David Parnas's 1972 paper on modular decomposition begins with two designs for
-the same system. The familiar design divided the program by processing step:
-read input, transform it, format it, and print it. The alternative divided it
-around decisions likely to change, such as the representation and access
-methods for stored lines. Both designs performed the same computation. The
-second prevented one design decision from being repeated throughout the
-program.[^parnas]
+David Parnas made this argument concrete in 1972 with a *key word in context*
+(KWIC) index: read lines, generate every circular shift of their words, sort the
+shifts alphabetically, and print them. The conventional decomposition assigned
+one module to each step—input, shifting, alphabetization, and output. A change
+from keeping every shifted line in memory to computing shifts on demand crossed
+several modules.[^parnas]
 
-This is information hiding. It does not mean withholding documentation. It
-means giving one module authority over a fact and requiring the rest of the
-system to use a stable abstraction. A caller may know that it can retrieve a
-line without knowing whether lines are packed, indexed, compressed, or
-recomputed.
+Parnas's alternative gave one module ownership of line storage, another of the
+circular-shift representation, and another of alphabetic ordering. Callers used
+access operations rather than the representations. It could be less efficient
+under the subroutine conventions of 1972, but it let teams implement modules
+independently, confined changes, and allowed a reader to understand one design
+decision at a time. This example established *information hiding* as a criterion
+for decomposition, not merely a rule about private fields.
 
-A module is therefore not synonymous with a file, package, class, process, or
-microservice. Those are containers. The test is whether a consequential
-decision has one owner and a narrow interface. Five services that all interpret
-the same status field independently are less modular than one process with a
-single status abstraction.
+Information hiding gives one module authority over a fact and makes callers use
+an abstraction—for example, retrieving a line without knowing whether it is
+packed, indexed, compressed, or recomputed. It does not hide documentation.
 
-Information hiding reduces the proof obligation as well as the cost of change.
-To establish that all stored lines obey an encoding invariant, inspect the module
-that owns the representation and the operations that cross its boundary. If
-callers can reach the bytes directly, the claim expands to every caller.
+A file, class, or service is only a container. A module gives one consequential
+decision one owner and a narrow interface. Five services interpreting the same
+status field are less modular than one process with one status abstraction.
+
+To establish an encoding invariant, inspect its owner and boundary operations.
+If callers reach the bytes directly, the proof obligation expands to every
+caller.
 
 ## Draw boundaries around claims
 
@@ -85,12 +87,10 @@ to a database, HTTP service, command line, device, or test double. Cockburn's
 original account emphasized that the application could then run without its
 eventual user interface or database.[^hexagonal]
 
-This is more precise than “mock everything.” The core owns a semantic port such
-as `reserveInventory`, not a copy of a vendor SDK. A production adapter
-translates that operation into remote calls. A model adapter can exercise stock
-transitions and failures in memory. A recording adapter can capture real
-interactions for replay. Contract tests establish which behavior all adapters
-must share.
+The core owns a semantic port such as `reserveInventory`, not a vendor SDK.
+Production, model, and recording adapters translate the same operation into
+remote calls, in-memory transitions, or replay traces; contract tests define
+their shared behavior.
 
 Prefer a functional core where rules, transformations, and state transitions
 return values or declared commands. Keep the imperative shell responsible for
@@ -107,15 +107,18 @@ interface.
 
 ## SQLite made the operating system a port
 
-SQLite's virtual file system is a concrete boundary around files, locking,
-time, randomness, and sleep. The database engine calls VFS operations; Unix,
-Windows, and specialized environments provide implementations.[^ch27-sqlite]
+SQLite's virtual file system (VFS) is a concrete boundary around files,
+locking, time, randomness, and sleep. An `sqlite3_vfs` supplies operations such
+as `xOpen`, deletion, path canonicalization, time, and randomness. Each opened
+`sqlite3_file` carries an `sqlite3_io_methods` table for `xRead`, `xWrite`,
+`xSync`, truncation, size, and locking. Unix and Windows supply ordinary
+implementations; tests register shims under the same interface.[^ch27-sqlite]
 
-The VFS boundary is also a testing instrument. One shim traces every operation.
-Another verifies that database and rollback-journal writes and
-synchronization occur in an order that preserves recovery after power loss. A
-test VFS simulates disk faults and exhaustion that would be awkward and unsafe
-to arrange on a real filesystem.
+One shim traces operations. Another checks ordering invariants among database
+writes, rollback-journal writes, and `xSync` calls that make recovery possible
+after power loss. `test_vfs.c` injects hardware errors and disk-full conditions
+at selected operations. The engine receives a plausible filesystem failure
+without the test damaging a real volume.
 
 SQLite's achievement was not the interface syntax. It placed uncertain
 behavior beneath one semantic choke point, then built adapters that could
@@ -159,10 +162,8 @@ that generate code. Agents can produce large implementations behind these
 surfaces and propose changes to them, but a change to the surface is a change
 of authority, not routine refactoring.
 
-This is not a permanent division of authorship. Humans also make mistakes, and
-agents can improve an interface. “Human-owned” means that the change requires a
-named human decision because it alters what downstream generated work is
-allowed to assume.
+“Human-owned” does not claim human infallibility; it requires a named human
+decision when an interface changes what generated work may assume.
 
 Mark generated artifacts and their source. Do not hand-edit both. Check that
 regeneration is reproducible, and review the generator or schema rather than a

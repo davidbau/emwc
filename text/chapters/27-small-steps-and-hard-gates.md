@@ -4,15 +4,12 @@ A coding agent can replace an interface, update four hundred callers, migrate a
 schema, rewrite the tests, and revise the documentation before lunch. That is
 an impressive amount of work. It is also a poor unit of evidence.
 
-If the final system fails, which change caused it? If it passes, which old
-behavior was accidentally removed? Can we deploy part of it, compare old and
-new behavior, or return to the last known state? A large correct-looking diff
-often answers none of these questions.
+The result cannot say which edit caused a failure, which old behavior vanished,
+or whether part can be deployed, compared, and reversed.
 
-The right size for a change is not a fixed number of lines. It is the amount of
-change the available evidence can localize and the operating environment can
-safely expose. Ten lines in a lock-free algorithm may be enormous. Ten thousand
-lines of generated tables may be one mechanically checked step.
+Change size is the amount available evidence can localize and production can
+safely expose. Ten lock-free lines may be enormous; ten thousand generated
+table lines may be one checked step.
 
 ## Choose the check before the change
 
@@ -34,12 +31,13 @@ Each step has a check and a state that can live in the repository. A halfway
 converted call chain that neither builds nor runs is not a smaller step. It is
 a fragment of a large step hidden in several commits.
 
-Frequent valid commits and automated gates predate LLMs. Continuous integration
-joined frequent mainline integration to an automated build so that integration
-errors appeared near the work that caused them.[^ci] Version control made every
-accepted state a named point. `git bisect` can locate the revision that changed
-any reproducible property by binary search—but only if intermediate revisions
-build and the property can be tested.[^bisect]
+Continuous integration originally meant that every developer integrated to the
+shared mainline at least daily and every integration triggered an automated,
+self-testing build.[^ci] Its short interval confines an integration failure to
+recent work. `git bisect` exploits the same structure retrospectively: given a
+reproducible good/bad command, it checks revisions halfway through the history
+until it finds the first change—but only if intermediate revisions build and
+the command can judge them.[^bisect]
 
 A commit should therefore be an experiment another engineer can rerun. It has
 one principal claim, the implementation needed for that claim, and its
@@ -111,12 +109,13 @@ from a moving dependency set after approval breaks the evidence chain.
 
 ## Deployment is another experiment
 
-Passing predeployment tests does not establish behavior under the production
-workload. Expose a change in stages. A canary is a partial, time-limited
-deployment evaluated against a control before wider rollout. Its value is not
-that a small population is representative by magic. The population, duration,
-metrics, stop conditions, and rollback must be chosen for the failure being
-sought.[^canary]
+Passing predeployment tests does not establish production behavior. A canary is
+a partial, time-limited deployment compared with a control before wider
+rollout.[^canary] Observe canary and control separately: a release failing 20
+percent of requests on a five-percent canary raises the service-wide error rate
+by only one percentage point and can disappear in an aggregate graph. Choose
+population, duration, metric interval, stop condition, and rollback for the
+failure being sought.
 
 Start with failures that need little traffic to reveal: crashes, corrupt
 responses, resource explosions, and violated invariants. Later stages can
@@ -134,17 +133,21 @@ the actual mechanism before relying on it.
 
 ## Knight Capital crossed every boundary at once
 
-In August 2012, Knight Capital deployed code for a new New York Stock Exchange
-program to its automated equity router. A technician copied the new code to
-seven of eight servers. On the eighth, a repurposed flag activated old,
-defective “Power Peg” code that had been left in the system.
+In August 2012, Knight Capital modified SMARS, its automated equity-order
+router, for the New York Stock Exchange's new Retail Liquidity Program. The new
+code reused a flag that had once selected an old feature called Power Peg.
+Power Peg remained callable even though Knight had stopped using it in 2003;
+after its share-counting logic moved elsewhere in 2005, nobody retested it.
+A technician deployed the replacement to seven of eight servers, leaving Power
+Peg behind on the eighth.
 
-The discrepancy was not caught by an automated deployment check or a second
-technician. Before the market opened, an internal system generated 97 error
-emails, but they were not treated as operational alerts. Once trading began,
-the router sent more than four million orders while trying to fill 212 customer
-orders. In 45 minutes Knight accumulated unwanted positions and lost more than
-$460 million.[^ch26-knight]
+No automated check or second technician compared the eight artifacts. Before
+the market opened, the failed deployment caused 97 error emails, but Knight had
+not defined them as alerts requiring action. When routed to the old server, 212
+customer orders triggered millions of child orders without a working filled-
+quantity limit. In 45 minutes they produced four million executions in 154
+stocks, leaving approximately $3.5 billion long and $3.15 billion short. Closing
+those positions cost more than $460 million.[^ch26-knight]
 
 The SEC did not identify one clever algorithmic bug. Its order describes a
 broken chain: dormant code, manual inconsistent deployment, inadequate test
@@ -162,9 +165,8 @@ external effect.
 
 ## A working protocol for coding agents
 
-Cheap production creates a temptation to ask for the whole migration and judge
-the result afterward. Use the agent's speed to complete more verified steps,
-not to enlarge the leap.
+Use the agent's speed to complete more verified migration steps, not one larger
+leap.
 
 For each step, require a short change contract:
 
@@ -176,10 +178,9 @@ For each step, require a short change contract:
 - rollback or forward-repair procedure; and
 - evidence needed before the next step begins.
 
-Set limits on semantic breadth: number of subsystems, public contracts, data
-representations, and independently observable behaviors changed at once. A
-line limit is only a crude alarm. Generated code and mechanical renames may
-cross it harmlessly; a one-line permission change may deserve its own release.
+Limit subsystems, public contracts, data representations, and observable
+behaviors changed at once. Line count is crude: a generated table may be large,
+while a one-line permission change deserves its own release.
 
 After every coherent step, run the gate and commit the evidence. Do not let an
 agent stack repairs on top of an unexplained failure. If a gate fails, first

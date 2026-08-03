@@ -1,21 +1,21 @@
 # Chapter 29: Changing the Theory
 
-Maintenance is often described as changing code after it has been delivered.
-That definition makes it sound like janitorial work performed after the real
-design is over. In a useful system, the design is never over.
+Maintenance is often defined as changing delivered code, as though design had
+ended. In a useful system, it has not.
 
 Users build practices around the software. Data accumulates. Other systems
 depend on behavior that was once an implementation detail. Laws change.
 Attackers learn. Hardware and libraries move. The program changes the world in
 which its next version must operate.
 
-Lehman's studies of software evolution focused on programs embedded in a
-real-world activity and judged by how well they fit it. He observed continuing
-pressure to change and increasing complexity unless work is done to reduce it.
-The evolution process is a feedback system, not a sequence of isolated feature
-requests.[^lehman] These were empirical claims with a defined scope, not laws
-that every repository must obey. They remain a good description of why a
-successful system cannot be frozen.
+Lehman called software that models and changes a real activity an *E-type*
+program, distinguishing it from a program that simply implements a formal
+specification. His first two laws said that an E-type program must continually
+change or become less useful, and that repeated change increases complexity
+unless work deliberately reduces it.[^lehman] These were statistical
+observations of established systems and organizations, not laws of every
+repository. They describe evolution as feedback among code, users, practices,
+management, and the changing world—not a queue of isolated feature requests.
 
 ## The maintained object is larger than the code
 
@@ -24,17 +24,13 @@ programmers: an account of how the problem maps into execution, why this
 mapping was chosen, and how to answer new questions about it. Program text and
 documentation are products of that theory, not complete containers for it.[^ch28-naur]
 
-When maintenance is easy, the requested change fits the existing theory. Add a
-new payment method behind the payment interface. Add another token to the
-parser's declared grammar. Extend a state machine with a transition whose
-meaning is already clear.
+Easy maintenance fits the existing theory: add a payment method behind its
+interface or a declared transition to a state machine.
 
-When maintenance is hard, the request contradicts the theory. Perhaps an
-“account” was modeled as one person but must now represent an organization.
-Perhaps ordering was assumed local but is now distributed. Perhaps an offline
-game loop was spread through the code and must now wait for asynchronous input.
-Patches can disguise the contradiction for a while. Each patch makes the next
-one harder because two explanations of the system are now present.
+Hard maintenance contradicts it: an “account” modeled as one person must become
+an organization; local ordering becomes distributed; an offline game loop must
+wait for input. Patches can conceal the conflict while leaving two explanations
+in the code.
 
 The maintained object includes at least:
 
@@ -63,10 +59,8 @@ stages, and completion criteria. A theory change requires a human decision
 about which old behaviors cease to be authoritative. A rewrite needs a source
 of truth outside the implementation being discarded.
 
-Large projects often pretend a theory change is a repair because “bug fix” is
-easier to approve. They pretend a rewrite is a behavior-preserving migration
-while adding new features. Name the change honestly. Otherwise the tests keep
-enforcing old meaning while the implementation quietly pursues new meaning.
+Calling a theory change a bug fix leaves tests enforcing the old meaning while
+implementation pursues the new one. Name the change honestly.
 
 ## A migration is an inventory plus a closing argument
 
@@ -89,13 +83,21 @@ Then define the closing argument. The old path can be removed when:
 - compatibility and rollback obligations have expired; and
 - the owning teams accept the result.
 
-Google's 32-bit-to-64-bit identifier migration illustrates the scale of this
-work. A 2025 report describes 39 migrations completed by three migration
-engineers through 595 code changes, involving 306 reviewers in 149 teams across
-12 time zones. Static infrastructure located and categorized references; an
-LLM generated many edits; validations ran from cheap checks to regression
-tests; developers investigated the results; code owners accepted them. The two
-largest migrations received slower production rollouts.[^ch28-google]
+Google's migration of identifiers from 32 to 64 bits illustrates the scale.
+A nightly analysis found direct and indirect references, categorized them, and
+repeated until no unmigrated references remained. An LLM proposed edits in
+Java, C++, Python, and other languages; cheap validation rejected irrelevant or
+malformed edits before regression tests. Developers inspected every change and
+sent it to the owning team through normal code review.[^ch28-google]
+
+Over twelve months, three migration engineers completed 39 identifier
+migrations through 595 submitted changes, involving 306 reviewers in 149 teams
+and 12 time zones. The LLM touched 74.45 percent of submitted changes and made
+69.46 percent of measured edits; the developers estimated a 50 percent time
+reduction. Large files exceeded the context window, Dart support was weaker,
+and hallucinated reformatting or comments required manual work. The two widest
+migrations still needed slow, owner-managed production rollouts that the tool
+did not automate.
 
 The reported automation is substantial, but the organizational structure is
 the case study. The LLM did not make ownership, validation, or rollout vanish.
@@ -109,12 +111,13 @@ routed. Intercept an event, introduce an adapter, add a versioned read path, or
 place a facade in front of the old system. Move one capability or population at
 a time and compare behavior.
 
-Fowler used the growth of a strangler fig as a metaphor for replacing a legacy
-application gradually around its edges. The alternative to a single cutover is
-valuable because it delivers partial results and supplies evidence before the
-old system disappears.[^strangler] The metaphor is not a complete method. Data
-ownership, cross-system transactions, latency, and duplicated policy can make
-the coexistence period harder than either endpoint.
+Fowler's 2004 *strangler fig* essay proposed growing a replacement around the
+edges of a legacy application instead of waiting for one cutover. Event
+interception routes one capability at a time to the new system, so each release
+can deliver value and produce evidence while the old behavior remains
+available.[^strangler] The essay was deliberately a metaphor, not a complete
+method: data ownership, cross-system transactions, latency, and duplicated
+policy can make coexistence harder than either endpoint.
 
 Give that period a design. State which system is authoritative for each entity
 and operation. Avoid unbounded two-way synchronization. Record how discrepancies
@@ -139,11 +142,9 @@ Look for these symptoms:
 - agents repeatedly rediscover a prohibited design because the code itself
   teaches it.
 
-Do not infer from one exception that the architecture must be replaced. First
-instrument the disagreement and test a simpler theory on a narrow path. But set
-a stop condition. If a bounded investigation repeatedly finds that the
-compatibility mechanism carries the domain's real behavior, promote that
-behavior into the model or change the model.
+Instrument exceptions and test a simpler theory on a narrow path. If the
+compatibility mechanism repeatedly carries the domain's real behavior, promote
+that behavior into the model or replace the model.
 
 Cleanup is part of the change, not optional polish. Remove obsolete flags,
 dual writes, adapters, translations, suppressions, names, and documentation.
@@ -163,13 +164,14 @@ stages. Consider a rewrite when the central representation or execution model
 is wrong, every change pays pervasive translation cost, safe seams cannot be
 created, and strong evidence exists outside the code.
 
-FoundationDB's team reports that deterministic simulation gave it confidence
-to perform ambitious ground-up rewrites of major subsystems.[^ch28-fdb] The
-simulator did not prove the new design equivalent in every respect. It preserved
-a severe environment, randomized histories, assertions, recovery conditions,
-and reproducible failures while implementation changed. The rewrite therefore
-retained an executable failure environment instead of relying only on a blank
-editor and a feature list.
+FoundationDB's team reports that simulation made ground-up subsystem rewrites
+practical.[^ch28-fdb] Early FoundationDB relied on ZooKeeper for coordination;
+after real fault injection exposed two independent ZooKeeper defects around
+2010, the team replaced it with a new Paxos implementation in its own simulated
+Flow runtime. The simulator did not prove equivalence, but it preserved
+randomized histories, assertions, recovery conditions, and reproducible faults
+while the implementation changed. No production defect in the replacement had
+been reported when the 2021 account was written.
 
 The cost calculation should include parallel operation, data movement, hidden
 compatibility, retraining, operational procedures, incident risk, and the time
@@ -200,10 +202,9 @@ Call this **distill and reboot**. Distillation should produce concrete assets:
 6. a thin executable skeleton that demonstrates the new architecture; and
 7. an explicit list of old behavior that will not be preserved.
 
-Keep the old repository available for archaeology, but do not let generated
-summaries silently turn every old behavior into a requirement. Some behavior
-was a bug; some was an epicycle; some was a compatibility promise. A person
-with authority must decide which is which.
+Keep the old repository for archaeology, but do not let a summary make every
+old behavior a requirement. An authorized person must distinguish bugs,
+epicycles, and compatibility promises.
 
 LLMs make rebooting newly plausible because implementation can be regenerated
 quickly. They also make it newly dangerous because the same prompt and examples
