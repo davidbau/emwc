@@ -105,34 +105,26 @@ student-section pair and excludes misspelled states. It does not enforce
 schedule compatibility, represent wait-list order, or preserve a history of
 state changes. Those omissions are now visible design questions.
 
-E. F. Codd's relational model was ambitious precisely because it separated a
-logical language of relations from machine storage.[^codd] Users and programs
-could reason about data without following tree and pointer layouts. Internal
-representation could change while logical queries and constraints remained.
-Generated implementation code needs the same separation between stable
-domain relations and changeable storage or control mechanisms.
+In 1970, IBM researcher E. F. Codd objected that database users had to navigate
+the storage system's trees and pointer networks. He represented a fact as a
+tuple in an *n*-ary relation: rows and columns identified by values rather
+than physical position. Relational operations could then select, project, and
+combine facts while the system changed indexes or layouts underneath.[^codd]
+Codd called this *data independence*. Generated code needs the same separation
+between stable domain relations and changeable storage mechanisms.
 
-Types provide the same leverage inside a program. A sum type can exclude
-contradictory combinations. A distinct `StudentId` prevents an arbitrary
-integer from being used as one. Units distinguish seconds from milliseconds.
-A class hierarchy can express a taxonomy and inherited behavior when the
-domain actually has a stable substitutability relation.
-
-Class hierarchies are also dangerous specification surfaces. The first agent
-may decide that `Instructor` and `Student` are disjoint subclasses of `Person`,
-although graduate instructors can be both. Inheritance then turns a temporary
-organizational role into an identity claim. Before accepting a hierarchy, ask
-whether each “is a” relationship remains true in all contexts, which variations
-are roles or capabilities, and which future case would force multiple
-inheritance or a type test.
+Types provide the same leverage. A sum type excludes contradictory states; a
+`StudentId` excludes arbitrary integers; units distinguish seconds from
+milliseconds. Use inheritance only for a stable substitutability relation.
+Making `Instructor` and `Student` disjoint subclasses of `Person`, for example,
+misrepresents a graduate instructor who is both: temporary roles are not
+identities.
 
 ## Tables and diagrams
 
-Some rules are easiest to inspect as a table. A decision table can cross
-account state, authorization, and requested action, showing combinations that
-paragraphs tend to omit. A truth table can reveal that two policy clauses
-overlap. A compatibility matrix can make versions and migration directions
-explicit.
+Some rules are easiest to inspect as tables. A decision table crosses account
+state, authorization, and action; a compatibility matrix makes version and
+migration direction explicit.
 
 A traditional software engineering course often teaches UML here. UML offers
 class, state, sequence, component, deployment, and other diagrams under a
@@ -140,10 +132,9 @@ standard notation.[^uml] Any one of them may answer a useful question. A class
 diagram can expose ownership. A sequence diagram can reveal an ordering
 assumption. A state diagram can make an illegal transition obvious.
 
-Knowing the notation does not select the question. A diagram containing every
-class is often less useful than a six-box picture showing authority and data
-flow. An informal sequence diagram may help a design conversation but cannot
-serve as an acceptance boundary once it drifts from the code.
+Notation does not select the question. A diagram of every class may convey less
+than six boxes showing authority and data flow. An informal sequence diagram
+also ceases to be evidence when it drifts from the code.
 
 For every diagram, state:
 
@@ -205,10 +196,12 @@ privacy.
 
 FHIR `StructureDefinition` records describe resources and data types,
 extensions, constraints, cardinalities, terminology bindings, derivation from
-base definitions, versions, publishers, and intended jurisdictions.[^fhir]
-Profiles constrain the general standard for a particular use. Machine-readable
-names and structure support validators, comparison tools, documentation, and
-code generation.
+base definitions, versions, publishers, and jurisdictions.[^fhir] A profile
+might narrow an optional element from `0..*` to `1..1`, bind a coded field to a
+named value set, and require support for selected fields; it may not contradict
+the base resource. Each definition has a canonical URL, so a data instance can
+name the profile it claims to satisfy. Validators, comparison tools,
+documentation, and code generators consume the same artifact.
 
 The difficulty is not serializing a medical record as JSON. It is deciding
 which concepts can be shared, which variation must remain open, and how a local
@@ -224,10 +217,20 @@ engineers must still decide whether the categories describe their world.
 
 ## Cedar: a small language at a consequential boundary
 
-Cedar takes the opposite scope. It isolates authorization. A policy names a
-principal, action, resource, and context. A schema names the entity and action
-types against which policies can be validated. The application asks whether a
-particular request is allowed and receives a decision.[^cedar]
+Cedar takes the opposite scope. It isolates authorization. A policy can say:
+
+```cedar
+permit(principal in Group::"instructors",
+       action == Action::"changeGrade",
+       resource is CourseRecord);
+```
+
+For one request, Cedar evaluates every policy. Any matching `forbid` overrides
+all matching `permit` rules; with no matching permit, the default is deny. The
+result includes the policies that determined it and any evaluation errors.[^cedar]
+A schema supplies the legal principal, action, resource, context, attributes,
+and entity relationships for static validation; it is not consulted during the
+authorization decision.
 
 Without such a surface, generated authorization checks may be scattered across
 routes, UI controls, queries, and middleware. A reviewer has to reconstruct the
@@ -259,10 +262,8 @@ specification surface cannot be. A useful surface is:
 - **owned by someone with authority to decide.**
 
 A generated specification that nobody examines only moves machine-written code
-up one level. The agent may draft the schema, policy, examples, validator, and
-documentation. The engineer must identify the consequential distinctions,
-review their semantics, and keep independent evidence that the generated
-implementation honors them.
+up one level. The engineer must choose its distinctions, review their semantics,
+and keep independent evidence that the implementation honors them.
 
 Use the agent to search for candidate concepts and contradictory usages. Ask it
 for alternate models and minimal cases that separate them. Once a choice is
@@ -286,4 +287,4 @@ protocols.
 
 [^fhir]: HL7, [FHIR R5 `StructureDefinition`](https://hl7.org/fhir/R5/structuredefinition.html). The resource describes FHIR resources, data types, extensions, and constraints and records machine-facing and governance metadata.
 
-[^cedar]: Cedar Policy Language, [reference guide](https://docs.cedarpolicy.com/), “What is Cedar?” and schema documentation.
+[^cedar]: Cedar Policy Language, [reference guide](https://docs.cedarpolicy.com/), especially [authorization](https://docs.cedarpolicy.com/auth/authorization.html) and [schema validation](https://docs.cedarpolicy.com/policies/validation.html). Cedar's validation implementation and its soundness theorem were developed together using a verification-guided process.

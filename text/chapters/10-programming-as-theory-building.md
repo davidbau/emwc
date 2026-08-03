@@ -32,10 +32,11 @@ not primarily the production of text. It is the construction of a theory.[^naur]
 
 ## What Naur meant by a theory
 
-Naur did not mean a formal theory written as axioms. He meant knowledge held by
-programmers: an understanding of how some activity in the world is mapped into
-the program, why the mapping was chosen, and how to respond when the world
-changes.
+Naur borrowed the sense of *theory* from philosopher Gilbert Ryle: not a list
+of propositions, but knowing how to act and being able to support the action
+with explanations, justifications, and answers to questions. For a programmer,
+that means understanding how an activity in the world maps into the program,
+why this mapping was chosen, and how it should change when the world changes.
 
 A programmer who possesses the theory can do at least three things:
 
@@ -58,22 +59,20 @@ design.
 
 ## The compiler that could not teach itself
 
-Naur described a compiler built by one group and inherited by another. The
-second group received the complete program, annotated text, extensive design
-discussion, and personal advice. It was highly motivated and technically
-capable. Yet when it proposed extensions, the original programmers repeatedly
-saw that the proposals ignored facilities already inherent in the compiler's
-structure. The inheritors added patches where the designers saw a simple use
-of the existing machinery.[^naur]
+Naur's first case concerned a compiler for language *L* on computer *X*.
+A second group used it to implement the modestly extended language *L+M* on
+computer *Y*. They received annotated source, extensive design discussion,
+and personal advice. Yet their proposed extensions repeatedly ignored
+facilities documented in the existing structure. They proposed patches where
+the original group immediately saw a simple use of the existing machinery.[^naur]
 
-The important facts were in the documentation. The inheritors could read them.
-They did not yet recognize when those facts applied.
+The documentation stated the relevant facilities, but the inheritors did not
+recognize when to use them.
 
-Years later, without continued contact with the original group, the compiler's
-powerful structure remained visible but had been buried under additions that
-made it ineffective. Each patch worked locally while bypassing facilities that
-could have served several cases. The system lost the economy that made the
-parts one design.
+After about ten years without the original group's guidance, that structure was
+still visible but had been made ineffective by what Naur called “amorphous
+additions.” Each local patch bypassed machinery that could have served several
+cases; the compiler retained the parts but lost the design.
 
 Naur's second case was a real-time system for monitoring industrial production,
 about 200,000 lines at each installation. The programmers who had designed and
@@ -248,7 +247,7 @@ can inspect and machines can enforce.
 
 ## Notes
 
-[^naur]: Peter Naur, [“Programming as Theory Building”](https://gwern.net/doc/cs/algorithm/1985-naur.pdf), 1985, later collected in *Computing: A Human Activity*. The compiler-transfer and industrial-system accounts appear in the essay's opening sections.
+[^naur]: Peter Naur, [“Programming as Theory Building”](https://gwern.net/doc/cs/algorithm/1985-naur.pdf), 1985, later collected in *Computing: A Human Activity*. Naur presents the compiler and industrial-system cases as firsthand or reported firsthand experience, but deliberately anonymizes the organizations and systems.
 
 [^sicp]: Harold Abelson and Gerald Jay Sussman with Julie Sussman, [preface to *Structure and Interpretation of Computer Programs*](https://lfe.gitbooks.io/sicp/content/fm/preface-1.html), first edition.
 

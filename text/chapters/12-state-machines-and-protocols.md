@@ -1,24 +1,18 @@
 # Chapter 12: State Machines and Protocols
 
-A payment request reaches its deadline without receiving a reply. The service
-sets the payment state to `Failed` and retries. The first request had already
-committed at the provider; only its reply was lost. The retry commits again.
-
-Every object in this story may satisfy its schema. The amount is valid, the
-account exists, and both provider responses are well formed. The error is in
-the sequence. A timeout was interpreted as a business result. Two locally
-reasonable actions created a globally unreasonable history.
+A payment request times out, so the service marks it `Failed` and retries. The
+first request committed; only its reply was lost. Every object satisfies its
+schema, yet the payment occurs twice. A timeout was mistaken for a business
+result.
 
 Schemas give names to things. State machines give names to situations and to
 the events that may move one situation into another. Protocols describe what
 happens when several state machines exchange messages in a world that can
 delay, duplicate, reorder, or lose them.
 
-Generated systems acquire these temporal rules quickly. An agent adds a retry,
-a background worker, a cancellation path, and a webhook. Soon the real
-protocol is scattered across handlers and queues. Drawing two happy-path
-arrows after the code exists will not recover it. We need a language in which
-the permitted histories are smaller and clearer than their implementation.
+An agent can scatter a protocol across retries, workers, cancellation handlers,
+and webhooks in an afternoon. Specify the permitted histories before the
+implementation becomes their only description.
 
 ## A state is a summary of history
 
@@ -148,12 +142,15 @@ familiar `ESTABLISHED` state is surrounded by `SYN-SENT`, `SYN-RECEIVED`,
 `FIN-WAIT-1`, `FIN-WAIT-2`, `CLOSE-WAIT`, `CLOSING`, `LAST-ACK`, and
 `TIME-WAIT`.
 
-These are not implementation decorations. They distinguish what each endpoint
-has sent, received, and acknowledged. Closing the two directions independently
-creates a half-closed connection. Both users can close simultaneously. Old
-duplicate segments can outlive a prior incarnation, which is one reason an
-active closer remains in `TIME-WAIT`. Sequence and acknowledgment numbers let
-an endpoint recognize what data and control messages a peer has observed.
+These states distinguish what each endpoint has sent, received, and
+acknowledged. After one endpoint sends `FIN`, it enters `FIN-WAIT-1`; after the
+peer acknowledges that `FIN`, it enters `FIN-WAIT-2`, while the peer may remain
+in `CLOSE-WAIT` and continue sending in the still-open direction. If both ends
+send `FIN` before either is acknowledged, both enter `CLOSING`. The endpoint
+that actively closes must remain in `TIME-WAIT` for twice the maximum segment
+lifetime, acknowledge a retransmitted remote `FIN`, and restart that timer.
+This both helps the peer finish closing and prevents delayed segments from an
+old incarnation contaminating a new connection.[^tcp]
 
 The RFC includes a state diagram, textual event processing, normative
 requirements, and examples of normal and simultaneous close. It also notes
@@ -189,17 +186,24 @@ inspectable.
 
 ## AWS: model the design before multiplying it
 
-Engineers at Amazon Web Services used TLA+ and PlusCal to model replication,
-concurrency, failure, and recovery in systems including S3 and DynamoDB.[^aws]
-They wanted a level between ambiguous prose and executable code overwhelmed by
-detail: a few hundred precise lines describing the possible behaviors that
-matter.
+Starting in 2011, AWS engineers used TLA+ and its pseudocode-like PlusCal syntax
+to model replication, concurrency, failure, and recovery in S3, DynamoDB, EBS,
+and internal services.[^aws] They wanted a level between ambiguous prose and
+executable code overwhelmed by detail: a few hundred precise lines describing
+the relevant behaviors. Engineers from entry level through principal reported
+learning enough to get useful results in two or three weeks.
 
-The TLC model checker explored combinations of actions and returned
-counterexample traces when an invariant failed. One DynamoDB model exposed a
-data-loss design error whose shortest trace contained 35 high-level steps. It
-had survived extensive design reviews, code reviews, and testing. S3 models
-found bugs in algorithms and in proposed fixes and optimizations.
+For DynamoDB, the engineer had already written informal correctness proofs,
+run long stress tests, and injected network loss, duplication, and reordering.
+He then wrote a 939-line TLA+ model and ran distributed TLC on ten 8-core EC2
+instances. TLC found three bugs in replication and group membership. One could
+lose data only when failures and recovery interleaved with normal work; its
+shortest counterexample contained 35 high-level steps.[^aws]
+
+An 804-line PlusCal model found two bugs in a proposed S3 network algorithm and
+rejected further proposed optimizations. Another S3 model reproduced in seconds
+a bug that had taken months of conventional testing to expose, then showed
+that the first reviewed fix still failed along a different trace.[^aws]
 
 The specification did not prove the production implementation was a refinement
 of the model. The AWS account states that boundary plainly. The models instead
@@ -214,7 +218,7 @@ spreads.
 
 ## A protocol workflow for coding agents
 
-Before asking an agent to implement asynchronous behavior:
+Before implementing asynchronous behavior:
 
 1. Name the participants, durable identities, local states, messages, and
    channel assumptions.
@@ -224,20 +228,16 @@ Before asking an agent to implement asynchronous behavior:
 5. Explore the model manually, by simulation, or with a model checker.
 6. Turn model states and transitions into implementation types, events, and
    assertions.
-7. Generate tests from counterexample and boundary traces.
-8. Make production traces name the model transition they claim to perform.
+7. Turn counterexamples and boundary traces into tests, and make production
+   traces name the model transition they claim to perform.
 
-The agent can extract a candidate machine from existing handlers, enumerate
-empty transition-table cells, translate examples into a model, and implement
-the chosen protocol. Do not let it infer requirements and validate its own
-inference without an independent owner. A compact wrong model is easy to
-replicate too.
+An agent can extract a candidate machine from handlers, enumerate empty table
+cells, translate examples, and implement the chosen protocol. An independent
+owner must decide the requirements; a compact wrong model is easy to replicate.
 
-Compare runtime behavior to the model at semantic boundaries. Assert that each
-observed transition is admitted and that its causal event exists. Track model
-coverage: which states, transitions, and important pairs have appeared in
-tests. A model that never reaches a recovery state has not justified the
-recovery code generated from it.
+At semantic boundaries, assert that each observed transition is admitted and
+has a causal event. Track which model states and transitions tests reach; an
+unreached recovery state has not justified its generated recovery code.
 
 Finally, version the protocol. Rolling deployment means old and new machines
 interact. Model the mixed-version interval, message compatibility, and rollback

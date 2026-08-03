@@ -55,13 +55,10 @@ runtime can execute the state-machine definition. The distance between
 specification and behavior is small: the interpreter's semantics are the main
 connection.
 
-Direct interpretation keeps specification and execution close when the
-language is narrow and runtime cost is acceptable. It also creates a critical
-trusted component. The interpreter, parser, evaluator,
-version selection, and input mapping must be tested and, for consequential
-decisions, independently analyzed. If application code performs half the
-authorization before calling the policy engine, the apparent single source is
-not the effective policy.
+This creates a critical trusted component: parser, evaluator, version
+selection, and input mapping need independent tests. If application code
+performs half the authorization before calling the policy engine, the policy
+source is not authoritative.
 
 ### Generate the implementation
 
@@ -69,15 +66,12 @@ A schema can generate types, serializers, validators, database migrations, and
 API clients. An instruction definition can generate a simulator. Generation
 eliminates repetitive hand translation and makes regeneration cheap.
 
-The generated files are not the source of authority. Pin the generator and its
-dependencies, record their identities in the build, and test the generator
-against known inputs and outputs. Review changes to the specification and the
-generator separately. When regeneration produces a giant diff, summarize the
-semantic change and verify that no hand edits are being overwritten.
+Generated files are not authoritative. Pin and identify the generator, test it
+on known cases, review source and generator changes separately, and summarize
+the semantic change hidden by a large regenerated diff.
 
-Generation works best when the mapping is structural. It becomes harder when
-the target requires domain decisions the source language cannot express. Do
-not hide those decisions in generator hooks no one reviews.
+Generation works best for structural mappings. Do not hide unexpressed domain
+decisions in generator hooks.
 
 ### Test conformance
 
@@ -86,17 +80,12 @@ specification. Independent implementations can run the same suite. The suite
 also makes disputed wording concrete: a small example can show exactly which
 result a clause requires.
 
-Tests are finite. Passing every case does not imply conformance outside the
-cases, and two implementations can share the same misunderstanding. Track each
-test to a specification clause or named requirement. Include negative cases,
-boundary values, invalid inputs, and interactions among features. Measure
-coverage of requirements and model transitions, not only lines in one
-implementation.
+Tests are finite and implementations can share a misunderstanding. Link each
+test to a named requirement; cover negative cases, boundaries, invalid inputs,
+and feature interactions; measure requirement and transition coverage.
 
-Keep the suite independent enough that a candidate cannot rewrite its judge.
-Changes to expected results require specification review. A failing new test
-may expose an implementation bug, a test bug, or an ambiguity in the standard;
-the process needs a way to resolve all three.
+Keep candidates from rewriting their judge. Treat changed expected results as
+specification review: the fault may be in the implementation, test, or standard.
 
 ### Prove refinement
 
@@ -121,13 +110,13 @@ The web platform could not rely on one reference browser. Its value depends on
 independent engines agreeing closely enough that the same pages work across
 them.
 
-The ECMAScript specification defines syntax, abstract operations,
-specification-only types, and algorithms in precise pseudocode. Test262 is its
-implementation conformance suite.[^test262] The suite aims to cover observable
-behavior in the standard and, as of May 2025, reported more than 50,000 test
-files. Its maintainers also say plainly that coverage is incomplete and tests
-may contain omissions or errors. Mature new language proposals require tests
-before advancing.
+The ECMAScript specification defines syntax and algorithms using abstract
+operations and specification-only values such as Completion Records. Test262
+turns individual normative claims into small programs with metadata naming the
+language feature, edition, flags, and expected positive or negative outcome.[^test262]
+At repository revision `b363f29d3c43` (July 31, 2026), its `test` tree held
+53,869 JavaScript files. The maintainers still say coverage is incomplete and
+tests can be wrong; proposals need tests before advancing to maturity.
 
 HTML and related web standards combine definitions, algorithms, state
 machines, security rules, and decades of compatibility behavior. Web Platform
@@ -177,7 +166,9 @@ The project constructed a high-level abstract specification of kernel behavior,
 an executable specification, and a C implementation, then used machine-checked
 proofs to establish that the implementation followed the abstract behavior.[^sel4]
 The reported C implementation was 8,700 lines, with another 600 lines of
-assembler.
+assembler. Constructing its functional-correctness proof took about twenty
+person-years over four years and produced roughly 200,000 lines of Isabelle
+proof script—a useful scale comparison with the kernel being proved.[^sel4-effort]
 
 The original result explicitly assumed correctness of the compiler, assembly,
 hardware, and boot code. Later translation-validation work extended the chain
@@ -234,7 +225,7 @@ ordinary and scalable form of that machinery: static checking.
 
 ## Notes
 
-[^test262]: TC39, [*ECMAScript Language Specification*](https://tc39.es/ecma262/) and [Test262](https://github.com/tc39/test262), the official ECMAScript conformance suite.
+[^test262]: TC39, [*ECMAScript Language Specification*](https://tc39.es/ecma262/) and [Test262](https://github.com/tc39/test262/tree/b363f29d3c43), the official ECMAScript conformance suite. The file count is for `.js` paths under `test` at the pinned revision, not a claim that each file corresponds to one requirement or one runtime case.
 
 [^wpt]: WHATWG, [*HTML Living Standard*](https://html.spec.whatwg.org/); [Web Platform Tests documentation](https://web-platform-tests.org/) and [results](https://wpt.fyi/).
 
@@ -243,3 +234,5 @@ ordinary and scalable form of that machinery: static checking.
 [^sel4]: Gerwin Klein et al., [“seL4: Formal Verification of an Operating-System Kernel”](https://trustworthy.systems/publications/nictaabstracts/Klein_AEHCDEEKNSTW_10.abstract), *Communications of the ACM* 53, no. 6 (2010), 107–115.
 
 [^sel4-binary]: Thomas Sewell, Magnus Myreen, and Gerwin Klein, [“Translation Validation for a Verified OS Kernel”](https://trustworthy.systems/publications/nictaabstracts/Sewell_MK_13.abstract), *PLDI* (2013), 471–481.
+
+[^sel4-effort]: Gerwin Klein et al., [“Comprehensive Formal Verification of an OS Microkernel”](https://pmc.ncbi.nlm.nih.gov/articles/PMC5597727/), *ACM Transactions on Computer Systems* 32, no. 1 (2014), retrospective effort figures discussed in the authors' later analysis.
