@@ -1,9 +1,7 @@
 # Chapter 17: Contracts, Models, and Proof
 
-The phrase “formally verified” is grammatical camouflage. It omits the most
-important parts of the sentence.
-
-Who verified which artifact, against what proposition, under which assumptions?
+“Formally verified” is incomplete: which artifact satisfies what proposition,
+under which assumptions?
 
 A sort routine may be proved to return an ordered permutation of its input. A
 replication protocol may be checked never to acknowledge a write that can later
@@ -12,11 +10,8 @@ compiler may be proved to preserve the observable behavior of source programs
 through its verified passes. Each is a substantial result. None says “the
 software is correct” without qualification.
 
-Verification is the construction of a chain between an artifact and a claim.
-The chain can be as short as a runtime assertion or as ambitious as a
-machine-checked proof from a security property to executable binary. The right
-method depends on the consequence of failure, the stability of the artifact,
-the tractability of the property, and who will maintain the evidence.
+Verification connects an artifact to a claim. Choose the method by consequence,
+artifact stability, tractability, and ownership of the evidence.
 
 ## Assertions: make the assumption executable
 
@@ -87,11 +82,18 @@ type Index(n) = { i: Int | 0 <= i && i < n }
 ```
 
 A function accepting `Index(length(xs))` may index `xs` without a separate
-bounds check in its proof. The verifier collects constraints from the code and
-asks an automated solver whether they follow. Liquid Haskell demonstrated this
-approach on properties of real libraries, using refinement types and SMT
-solving to verify relationships ordinary Haskell types could not conveniently
-express.[^liquid]
+bounds obligation. Liquid Haskell writes such refinements in comments, lowers
+Haskell through GHC to Core, generates logical constraints, and sends them to
+an SMT solver. Its introductory division contract requires a nonnegative
+dividend and positive divisor and promises a nonnegative result no larger than
+the dividend; satisfying it excludes divide-by-zero.[^liquid]
+
+The 2014 evaluation checked more than 10,000 lines from `bytestring`, `text`,
+`containers`, `vector-algorithms`, `xmonad`, and other libraries. It expressed
+totality, termination, memory bounds, and data-structure invariants—not merely
+toy arithmetic. Invalid constraints were mapped back from Core to source
+locations, because a proof obligation that developers cannot locate is not a
+usable checker.[^liquid]
 
 Refinements sit between ordinary types and full program proofs. They preserve
 a programming language's functions and modules while admitting arithmetic
@@ -100,10 +102,9 @@ when the property fits the solver's logic. It drops sharply when reasoning
 requires arbitrary induction, complex heaps, floating-point behavior, or
 opaque libraries.
 
-The solver result inherits a trusted base: translation from source to logical
-constraints, the logic and its theories, any declared axioms, and the solver or
-proof checker. An annotation such as `assume valid(x)` closes an obligation by
-adding trust, not by adding evidence. Count such assumptions.
+The result inherits a trusted base: source-to-constraint translation, logic,
+theories, axioms, and solver or proof checker. `assume valid(x)` closes an
+obligation by adding trust, not evidence. Count such assumptions.
 
 ## Model checking: search all the modeled behaviors
 
@@ -128,14 +129,10 @@ property depends. Conversely, a large state space can omit the one transition
 that reality contains. Exhaustive exploration of the wrong model is exhaustive
 only in typography.
 
-AWS provides the important industrial case. Beginning in 2011, engineers used
-TLA+ and its model checker to examine designs for critical distributed
-services. Their report describes subtle errors found in algorithms that testing
-and conventional review had not made convincing, along with a second benefit:
-writing the model made the design precise enough to communicate.[^ch16-aws] They did
-not attempt to translate entire production implementations into TLA+. They
-modeled the difficult protocols, then carried the resulting design back into
-code and tests.
+Beginning in 2011, AWS engineers used TLA+ on the difficult protocols inside
+critical services, not entire implementations. As Chapter 12 described, TLC
+found failure traces that stress tests and review had missed, while the model
+gave reviewers one precise design to discuss.[^ch16-aws]
 
 That bridge remains an obligation. Record which code states correspond to model
 states, which events implement transitions, which implementation details were
@@ -168,12 +165,16 @@ were selected partly to make the claims tractable. Adding a proof after an
 unconstrained million-line system is built is usually not the same project at a
 higher quality setting. It is a redesign.
 
-The trusted base never reaches zero. The proof assistant has a kernel. The
-formal semantics interprets source and target languages. Hardware must behave
-according to a model. Loaders, assemblers, and generators may sit outside the
-proved chain. CompCert's documentation is exemplary here: it states a semantic
-preservation theorem for the verified compiler stages and names preprocessing,
-assembly, linking, and other parts beyond that theorem.[^compcert]
+The trusted base never reaches zero. CompCert states its boundary with unusual
+precision. Its theorem starts with a CompCert C abstract syntax tree *after*
+preprocessing, parsing, type checking, and elaboration, and ends with an
+assembly abstract syntax tree *before* assembly and linking. If compilation
+succeeds, the target's observable behavior must be one allowed by—or an
+improvement of—the source behavior.[^compcert] “Observable” includes I/O,
+volatile accesses, termination, divergence, and runtime error, but excludes
+time and memory consumption. Thus the verified passes preserve any source
+property defined over those behaviors; the preprocessor, parser, assembler,
+linker, and hardware remain separate obligations.
 
 ## Choose the narrowest strong claim
 

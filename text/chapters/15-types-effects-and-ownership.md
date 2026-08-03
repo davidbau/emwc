@@ -1,7 +1,5 @@
 # Chapter 15: Types, Effects, and Ownership
 
-The easiest bad value to debug is the one that cannot be constructed.
-
 A type system can exclude malformed values before the program runs. A parser
 can return either a validated configuration or a structured error, instead of
 returning a configuration-shaped object with half its fields missing. A
@@ -11,11 +9,12 @@ file handle can become unusable after it is closed. The program's vocabulary
 rules out some mistakes before any test is run.
 
 Types are sometimes presented as labels on storage: integer, string, pointer.
-That account is too small for engineering. A type describes a set of values and
-the operations admitted on them. A type checker then rejects programs for which
-it cannot establish the required relationships. Robin Milner's famous result
-for ML gave precise content to the slogan that well-typed programs do not “go
-wrong”—within the operations and semantics of the formal language.[^milner]
+A type instead describes admitted values and operations. Robin Milner's 1978
+paper formalized polymorphic procedures, gave the compile-time inference
+algorithm W, and proved two links: W accepts only well-typed programs, and
+well-typed programs cannot “go wrong” under the paper's formal semantics. A
+version already ran in ML, the metalanguage of the Edinburgh LCF theorem
+prover.[^milner]
 
 The qualification matters. A well-typed program can erase a database, reveal a
 secret, or compute the wrong invoice. Type soundness means that certain classes
@@ -65,11 +64,9 @@ for bytes, milliseconds, user identifiers, and percentages. Do not represent
 absence with a sentinel value that otherwise looks valid. Use a sum type such
 as `Option<T>` or `T | null`, then require callers to handle the absent case.
 
-This is sometimes summarized as “make illegal states unrepresentable.” Taken
-literally, that goal is impossible. The world can always violate a deeper
-condition than the type system expresses. The economic question is which
-invalid states are common or costly enough to exclude from the program's
-ordinary vocabulary.
+“Make illegal states unrepresentable” cannot be literal: the world can violate
+a deeper condition than the type system expresses. Exclude the common or costly
+invalid states from the program's ordinary vocabulary.
 
 Types also carry a representation invariant through change. If a dozen Boolean
 fields are replaced by a closed set of states, the compiler identifies code
@@ -151,24 +148,23 @@ borrowing: one part of a program owns a value, while other parts may receive
 restricted temporary references. The restrictions make questions about
 lifetime and aliasing decidable enough for a compiler to check.
 
-Rust is the prominent industrial example. A value has an owner; transferring
-it normally makes the old binding unusable; references borrow without taking
-ownership; and the borrow checker prevents a referenced value from being
-destroyed while the reference remains usable.[^rust-ownership] When an owned
-value goes out of scope, its `Drop` implementation runs. The resource may be
-memory, a file descriptor, a socket, or an application-defined resource.[^drop]
+Rust is the prominent industrial example. After `let b = a`, an owned value
+such as a `String` has moved to `b`, so another use of `a` is a compile error.
+References borrow without taking ownership, and the borrow checker prevents a
+value from being destroyed while a usable reference to it remains.[^rust-ownership]
+When the owner leaves scope, its `Drop` implementation runs; the resource may
+be memory, a file descriptor, a socket, or an application-defined value.[^drop]
 
-This does not make Rust programs bug-free, and `unsafe` code deliberately opens
-a boundary where the compiler relies on programmer-established invariants. It
-does move common use-after-free, double-free, and cross-thread aliasing errors
-out of the set of ordinary accepted programs. Google's Android security team
-reported that the share of memory-safety vulnerabilities in Android fell from
-76 percent to 24 percent over six years while new development shifted toward
-memory-safe languages.[^android] This is an observational industrial result,
-not a controlled experiment; toolchains, coding practices, and the codebase
-changed over those years. It still
-shows the ambition of changing the admitted language rather than finding each
-memory defect after it ships.
+`unsafe` code opens a boundary where the compiler relies on programmer-held
+invariants, but ordinary Rust excludes use-after-free, double-free, and many
+cross-thread aliasing errors. Android announced Rust as a C/C++ alternative for
+new platform code in 2021. By 2025, its security team reported about five
+million lines of Rust and one potential memory-safety defect, found before
+release, versus a historical C/C++ density near 1,000 such vulnerabilities per
+million lines; memory-safety defects had fallen below 20 percent of Android
+vulnerabilities.[^android] The comparison is observational—language choice,
+code age, tools, and development practice all differ—but it demonstrates the
+scale of excluding a defect class at the language boundary.
 
 Ownership is broader than memory. A transaction token can require consumption
 by either `commit` or `abort`. A lock guard can release a lock on scope exit. A
@@ -195,28 +191,29 @@ decodeDeployment : Bytes -> Result<Deployment, DecodeError>
 The alternative—casting bytes to `Deployment` and hoping—does not remove
 uncertainty. It hides where the uncertainty entered.
 
-The same issue appears during migration. Dropbox introduced mypy into a Python
-backend with millions of existing lines. The migration used optional
-annotations, incremental and cached checking, stricter requirements for new
-code, coverage reporting, library stubs, and project-specific plugins. It
-reached almost four million typed lines in about three years.[^dropbox] The
-team's account is valuable because it describes the holes as well as the
-success. Modules outside the checked build arrived as `Any`; separate typed
-islands sometimes proved incompatible when connected; dynamic library idioms
-needed custom modeling.
+Dropbox first tried mypy during a 2014 Hack Week, then assigned three engineers
+to it in late 2015. The obstacle was not annotation syntax but a Python checker
+repeatedly traversing millions of lines. Mypy cached each module's interface;
+when an implementation changed without changing that interface, importers did
+not need rechecking. A stale developer machine downloaded a repository-wide
+cache snapshot and checked only its delta.[^dropbox]
 
-Type coverage is therefore not the percentage of lines containing colons. Ask
-which boundaries are unchecked, how far imprecise types propagate, which casts
-and unsafe blocks were added, and whether new code is held to a stronger rule
-than the legacy baseline. The difficult unit is often an interface, not a line.
+Typed coverage grew from 420,000 lines at the end of 2016 to almost four
+million in about three years. Dropbox gradually required annotations in new
+files, sent teams weekly coverage reports, contributed third-party stubs, and
+reported unchecked `Any` sources. Separate typed islands sometimes disagreed
+when joined, and dynamic library idioms required new type-system features such
+as `TypedDict`. The migration measured holes, not colons.[^dropbox]
+
+Measure unchecked boundaries, propagation of imprecise types, casts and unsafe
+blocks, and whether new code meets a stronger rule than the baseline. The
+difficult unit is often an interface, not a line.
 
 ## Types as an agent interface
 
-A good type signature is compact enough to fit in an agent's context and precise
-enough to constrain thousands of implementation choices. It provides verified
-documentation, completion candidates, and immediate feedback. When an agent
-changes a central type, the errors reveal a mechanically discovered work list
-across the repository.
+A type signature fits easily in agent context while constraining many
+implementation choices. Changing a central type produces a mechanically
+discovered work list across the repository.
 
 Use that leverage deliberately:
 
@@ -230,11 +227,9 @@ Use that leverage deliberately:
 - after a type migration, search for adapters that preserve the old ambiguity
   under a new name.
 
-Types work best when they make the right program easier to express. A system
-that demands elaborate proofs for ordinary values will accumulate escape
-hatches. A type that represents no domain distinction becomes annotation
-noise. The owner of the type system must balance exclusion power, inference,
-diagnostic quality, build time, and the cost of changing existing interfaces.
+Elaborate proofs for ordinary values produce escape hatches; a type representing
+no domain distinction produces noise. Balance exclusion power against
+inference, diagnostics, build time, and interface migration cost.
 
 Even a rich type system remains mostly compositional: it checks a function or
 module using summaries of other parts. Some invariants do not fit in those
@@ -263,9 +258,11 @@ is the subject of the next chapter.
 [^drop]: Rust Project, “Trait `Drop`,”
     <https://doc.rust-lang.org/stable/core/ops/trait.Drop.html>.
 
-[^android]: Jeff Vander Stoep, Alex Rebert, and Lars Bergstrom, “Eliminating
-    Memory Safety Vulnerabilities at the Source,” Google Security Blog,
-    September 25, 2024,
+[^android]: Jeff Vander Stoep, “Rust in Android: Move Fast and Fix Things,”
+    Google Security Blog, November 13, 2025,
+    <https://blog.google/security/rust-in-android-move-fast-fix-things/>;
+    see also Jeff Vander Stoep, Alex Rebert, and Lars Bergstrom, “Eliminating
+    Memory Safety Vulnerabilities at the Source,” September 25, 2024,
     <https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html>.
 
 [^dropbox]: Jukka Lehtosalo, “Our Journey to Type Checking 4 Million Lines of

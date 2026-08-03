@@ -19,11 +19,8 @@ production, the process sometimes exits before the save completes.
 A reviewer might notice. A test might arrange the unlucky timing. A static
 checker can reject the change every time.
 
-Static checking turns a fact about a program into a gate on the program
-artifact. It does not need to reproduce the failing
-execution because it does not run the program at all. It reads the source, or
-some representation derived from the source, and decides whether the artifact
-belongs to an allowed set.
+Static checking turns a fact about a program into an artifact gate. It reads
+source, or a representation derived from it, without reproducing an execution.
 
 The word *static* can make this sound more powerful than it is. A checker knows
 only what its representation and analysis expose. It may know that a call
@@ -34,11 +31,14 @@ explicit.
 
 ## A second reader for the program
 
-The ancestor of modern lint tools was Stephen Johnson's `lint`, written at Bell
-Laboratories for C. The C compiler's job was to produce an executable quickly.
-`lint` could take a slower and wider look: it compared declarations across
-separately compiled files, enforced type rules more strictly, and reported
-constructions that were legal C but suspicious or nonportable.[^lint]
+Stephen Johnson wrote `lint` at Bell Laboratories while C and Unix were being
+moved among machines. The command `lint file1.c file2.c` compared declarations
+across separately compiled files, which the fast C compilers did not. Its `-p`
+option imposed portable C restrictions; `-h` reported wasteful or error-prone
+constructions that remained legal C.[^lint] Johnson called the analyzer's
+slower, global pass a “more leisurely view” of the program. He also stated the
+product constraint plainly: speculative warnings are useful only in proportion
+to the real bugs they uncover, or they obscure the better messages.
 
 This division remains useful. A language compiler answers whether a program is
 admissible under the language. A project checker answers whether it is
@@ -46,25 +46,25 @@ admissible *here*. The language may permit an ignored return value, an unbounded
 retry loop, a direct dependency on an internal package, or a call to the system
 clock from business logic. A particular system may forbid each one.
 
-There is no deep technical boundary between a compiler error and a lint error.
-Both are programs making claims about another program. Governance separates
-them. The language designers own one set of claims. The project owns the other.
-When a local convention carries real correctness weight, calling it “style” is
-a way to evade the decision.
+Compiler and lint errors are both claims about another program. The language
+designers own one set; the project owns the other. A local convention with
+correctness weight is not merely style.
 
-At Google, the Error Prone project made this point concrete. Its authors added
-checks to the Java compiler pipeline, after parsing, type attribution, and flow
-analysis had already produced the program representation they needed. Findings
-selected for enforcement appeared as ordinary compiler errors. The early set
-included self-assignment, an exception object constructed but never thrown, and
-arguments reversed in a common null-checking function. These were small
-patterns. Across a huge repository, they found real defects that had survived
-testing and review.[^errorprone]
+Google's Error Prone reused OpenJDK's `javac` trees, symbols, types, and flow
+information, then emitted selected findings as compiler errors. Consider
+Guava's `checkNotNull(reference, message)`: reversing the two arguments makes
+the check test a string literal that cannot be null. The early checker matched
+the fully qualified method, verified that its first argument was a literal,
+and proposed swapping the arguments.[^errorprone]
 
-The scale is part of the lesson. A human reviewer can recognize
-`this.value = value` as sensible and miss that the parameter was actually named
-`vaule`. A checker is unimpressed by plausible appearance. It asks the same
-literal question on the millionth file that it asked on the first.
+Six early checks found and repaired 302 instances in Google's Java repository:
+9 empty `if` statements, 22 exceptions constructed but not thrown, 26
+self-comparisons, 103 autoboxing mistakes in `checkNotNull`, 82 reversed
+`checkNotNull` arguments, and 60 self-assignments.[^errorprone] These narrow
+patterns had survived review and tests because each looked locally plausible.
+
+A human reviewer can read `this.value = value` as sensible and miss that the
+parameter was actually named `vaule`. The checker compares the symbols.
 
 ## What the checker sees
 
@@ -103,11 +103,8 @@ we know which analysis, which inputs, and which assumptions.
 
 ## A diagnostic is a product
 
-A checker that is right 98 percent of the time may be useless. If it produces
-hundreds of false alarms per week, engineers learn to skim its output, add
-suppressions, or disable it. The true findings then disappear into the same
-noise. False positives are not an academic blemish. They consume attention and
-destroy the institution that the checker was meant to create.
+A checker that produces hundreds of false alarms teaches engineers to skim,
+suppress, or disable it. True findings then disappear in the same output.
 
 For a finding that blocks a build, the standard should be demanding:
 
@@ -157,11 +154,13 @@ A workable migration is a ratchet.
 6. Make suppressions local and accountable.
 7. Promote the rule to a repository-wide gate when the baseline is gone.
 
-Google used this pattern for Java dependency checks. Targets that already had
-correct dependencies promoted the warning to an error while cleanup continued
-elsewhere. Error Prone used a complementary method: attach a suggested fix,
-apply it across the repository, and then enable the compiler error so the defect
-could not return.[^google-tools]
+Google's Strict Java Dependencies check first warned when a target relied on a
+JAR available only through another dependency. Clean targets promoted the
+warning to an error while cleanup continued elsewhere; tighter declared
+dependencies reduced JAR size and the tests invalidated by a change. Error
+Prone used the complementary sequence: attach a source rewrite, apply it across
+the repository, then enable the compiler error so the pattern could not
+return.[^google-tools]
 
 Installing a static rule is both verification and rollout work. Someone must
 own the rule, answer disputes, update it when the language changes, and keep its runtime

@@ -17,9 +17,8 @@ operation. The analysis then asks a graph question. Can untrusted data travel
 from a request to a shell? Can an open resource reach a function exit? Can a
 call to `updateAccount` be reached without an authorization fact?
 
-These questions are powerful because they follow consequences farther than a
-reviewer usually can. They are difficult because the graph is not the program.
-It is a model of executions the program might have.
+The graph follows consequences farther than a reviewer can, but remains a model
+of possible executions, not the program.
 
 ## Execute a cheaper program
 
@@ -38,18 +37,13 @@ need the integer. It can use the two-value domain `{uninitialized,
 initialized}`. A range checker might use intervals such as `[-infinity, 99]`
 and `[100, infinity]`. A taint checker might track `{trusted, untrusted}`.
 
-The analyzer executes the control-flow graph using these abstract values. At a
-join, it combines information from incoming paths. At a loop, it repeats until
-another trip produces no new abstract fact: a fixed point. Patrick and Radhia
-Cousot's theory of abstract interpretation gave a general mathematical account
-of this move—interpret the program over an abstract domain that safely
-approximates the concrete computations.[^cousot]
+The analyzer executes the control-flow graph over abstract values, joins facts
+where paths meet, and repeats loops until facts stop changing: a fixed point.
+Patrick and Radhia Cousot's abstract interpretation formalized this as an
+interpretation over a domain that safely approximates concrete computation.[^cousot]
 
-Abstraction loses distinctions on purpose. An interval represents many
-integers. A call graph edge may mean that a function *could* be called, not
-that it will be. If the approximation leaves out a real execution, a checker
-can miss a bug. If it includes impossible executions, it can report a bug that
-cannot happen. Analyses choose their compromises according to the claim.
+Abstraction deliberately loses distinctions. Omitting a real execution can
+miss a bug; admitting an impossible one can produce a false alarm.
 
 A compiler proving definite initialization should be conservative: if it is
 unsure, reject the read. A security scanner used for investigation may accept
@@ -66,9 +60,8 @@ does. Direct calls are easy. Interfaces, function values, callbacks,
 reflection, dependency injection, and dynamically loaded code make the call
 graph an approximation.
 
-The naive method repeatedly reanalyzes every callee in every calling context.
-It soon becomes unusable. Practical analyzers compute summaries: compact facts
-about a function's requirements and effects. A summary might say:
+Reanalyzing every callee at every call site is expensive. Practical analyzers
+compute summaries of a function's requirements and effects:
 
 ```text
 requires: argument 0 is non-null
@@ -76,22 +69,25 @@ ensures:  return is non-null if argument 1 is true
 effects:  may close the resource reachable from argument 2
 ```
 
-Callers can use the summary without reopening the function body. If the body
-does not change, the summary can be cached. Analysis becomes compositional and
-incremental, at the cost of whatever information the summary omits.
+Callers use the summary without reopening the body; unchanged summaries can be
+cached. The omitted information sets the analysis boundary.
 
-Infer is an ambitious production example. Its underlying work on separation
-logic and bi-abduction inferred memory requirements and effects from function
-bodies, enabling summaries that could be composed across calls. Facebook ran
-the analyzer incrementally during review on Android and iOS applications.
-The team reported interprocedural null and resource bugs in projects including
-DuckDuckGo and OpenSSL, and thousands of fixes in Facebook's own rapidly
-changing, million-line mobile code.[^infer]
+Infer made this approach concrete with separation logic and bi-abduction. For a
+DuckDuckGo Android method, a database lookup returned either null or a
+`FeedObject`; a later overload passed that result to a third method that called
+`feedObject.getUrl()`. Infer's 18-step trace crossed all three methods. Its
+summary of the lookup contained two postconditions—`return == null` or a valid
+object—while every summary of the final method required a non-null argument.
+The null branch could not satisfy that precondition, so Infer reported the
+dereference.[^infer]
 
-The result was not obtained by applying a theoretically pure whole-program
-algorithm after development finished. The analysis was redesigned around
-summaries, changed code, cached results, and a developer response loop. Scale
-changed the verification method.
+The summaries are computed from each procedure rather than separately at every
+call site, then cached and composed. That made inter-file analysis incremental.
+On 300,000-line OpenSSL 1.0h, a full one-core analysis took about 22 minutes;
+after a one-line null check, reactive analysis took 41 seconds. One accepted
+report followed 61 steps through eight procedures in six files before showing
+that `X509_gmtime_adj` could return null. Facebook integrated the same machinery
+into review and reported thousands of developer fixes.[^infer]
 
 ## Flow and taint
 
@@ -108,10 +104,9 @@ A useful taint rule names three things:
 - **sanitizers**, transformations that establish the condition required by a
   particular sink.
 
-This last qualification prevents a common mistake. HTML escaping does not make
-a string safe as an SQL identifier. Removing `..` does not prove that a path is
-relative. “Sanitized” is not a universal data state. It is a relationship
-between a transformation and a use.
+HTML escaping does not make a string safe as an SQL identifier, and removing
+`..` does not prove a path relative. A sanitizer establishes a property for a
+particular use; “sanitized” is not a universal data state.
 
 CodeQL expresses global flow in essentially these terms and distinguishes
 value-preserving flow from broader taint propagation. Its documentation is
@@ -174,27 +169,30 @@ makes replacement possible when the language, framework, or cost changes.
 A clever query run once can find a memorable bug. A verification mechanism
 must survive the next thousand changes.
 
-Google's Tricorder work treated static analysis as an ecosystem. A small
-platform team integrated many analyzers into the existing review workflow,
-collected developer feedback, supported contributors across the company, and
-provided common presentation and fix machinery. The 2015 report described
-about 93,000 analysis results per day.[^tricorder] Its unit of success was not
-the number of warnings emitted. It was whether developers acted on findings and
-whether analyzer writers could improve them.
+Google's Tricorder treated analysis as a service inside code review. A
+changelist snapshot triggered file-level analyzers; build dependency discovery
+then enabled dependency analyzers; compilation supplied typed trees to deeper
+ones. Replicated stateless workers for Java, C++, Python, Go, and linters
+returned one common protocol, rendered as ordinary review comments with
+ordered fixes.[^tricorder]
 
-The owner of a large analysis needs to maintain at least four products:
+In 2015, two or three engineers maintained the platform while teams across
+Google contributed about thirty analyzers. It emitted roughly 93,000 results a
+day. Developers averaged 716 “Please fix” clicks and 48 “Not useful” clicks;
+poorly received analyzers could be put on probation. The counters did not prove
+every unclicked result correct. They gave analyzer owners fast, in-workflow
+evidence about wording, precision, and adoption.[^tricorder]
+
+The owner of a large analysis maintains four products:
 
 - the extracted program model;
 - the rule and its library or framework summaries;
 - the incremental computation and cache invalidation scheme; and
 - the diagnostic, suppression, and feedback experience.
 
-Measure each one. Keep a corpus of known true findings, known false findings,
-and tricky non-findings. Test changes to summaries against it. Track acceptance
-or fix rates, but inspect the reasons: a high dismissal rate may indicate poor
-precision, an obsolete rule, or a team that has learned a suppression ritual.
-Budget analysis time separately for the edit loop, review gate, and exhaustive
-scheduled scan.
+Keep known true findings, false findings, and tricky non-findings. Test summary
+changes against them. Inspect why findings are dismissed, and budget analysis
+time separately for editing, review, and exhaustive scheduled scans.
 
 Rollout should use the same ratchet as local checks. Analyze the baseline.
 Repair safe categories in bulk. Gate clean components or new flows first.
