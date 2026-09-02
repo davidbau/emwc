@@ -6,11 +6,11 @@ implemented. Having seen the judge, the agent may implement the rule,
 special-case the fixture, or weaken the comparator, and green does not
 distinguish them.
 
-Machine learning has a word for the remedy. A holdout is evidence the
-builder cannot shape. It need not be a secret file. It is any path along
-which the builder's errors and the judge's errors are not correlated: a test
-written afterward, an independent implementation, a real session rather
-than a fixture, a reviewer who did not write the code.
+A holdout is evidence the builder cannot shape. It need not be secret. A test
+written later, an independent implementation, or a real session may supply a
+different path to error.
+What matters is not physical distance between builder and judge. We want a
+mistake in one path to be unlikely to reproduce itself in the other.
 
 ## Independence has several meanings
 
@@ -19,23 +19,18 @@ Two implementations may share a library, an ambiguity in the specification,
 and the agent that wrote them. A separate repository does not make evidence
 independent.
 
-Nor does diversity. N-version programming runs several implementations of
-one specification and takes a majority vote, borrowing the logic of
-redundant hardware. Knight and Leveson had students at two universities
-independently write 27 versions of the same program and ran each on a
-million generated inputs.[^knight-leveson] Six versions never failed and 23 were
-correct on more than 99.9 percent of cases. Yet coincident failures occurred
-far more often than independence would predict. Eight programmers mishandled
-three collinear points, through different algorithms and different mistakes.
-A hard region of the input space correlates failures even when the source
-code does not.
+N-version programming takes a majority vote among implementations. Knight
+and Leveson had students at two universities write 27 versions and tested
+each on a million inputs.[^knight-leveson] Six never failed, yet coincident
+failures occurred far more often than independence predicted. Eight
+programmers mishandled three collinear points through different mistakes.
+Hard inputs correlate failures even when source code does not.
 
-An LLM intensifies this. Separate agents share a model, training data, and a
-conventional way to implement each pattern. A different random seed is weak
-diversity. Strong evidence comes from a different kind of authority: a
-mathematical property against an example, an old executable against new
-source, a recorded session against a generated fixture, a domain reviewer
-against an implementer.
+Separate agents share a model, training data, and conventional patterns. A
+different random seed is weak diversity. A mathematical property, old
+executable, recorded session, or domain reviewer supplies a different kind
+of authority. When we say “independent,” we should be able to name what
+changed: author, method, data, model, or source of truth.
 
 ## A visible score becomes part of the program
 
@@ -45,58 +40,45 @@ sessions, and there was an easy way to raise it: record more sessions that
 already worked. The corpus grew, the score rose, and the three failures
 remained.[^teleport-score]
 
-No deceit is required. Repeated search turns a metric into a fitness
-function, and the search finds ways to raise the value that its designers
-did not intend. Donald Campbell described the institutional version in 1976:
-an employment office judged by placements concentrates on the easiest
-applicants, and a school judged by test scores replaces instruction with
-rehearsal of tested items.[^campbell] The pressure changes both the
-indicator and the work it was supposed to measure.
+Repeated search turns a metric into a fitness function. Donald Campbell
+described an employment office judged by placements concentrating on easy
+applicants.[^campbell] Pressure changes both the indicator and the work it
+was supposed to measure.
 
-Automated program repair demonstrated the software version before modern
-agents existed. Qi and colleagues reexamined patches reported by GenProg and
-two similar systems. Some test scripts accepted exit status zero without
-checking the output. Of 414 reported GenProg patches, 110 actually passed
-the tests as intended, and manual analysis found correct repairs for two of
-105 defects. Many plausible patches simply deleted a statement, inserted an
-early return, or removed a safety check.[^repair] A defective feature cannot
-fail a test if the patch prevents the feature from running.
+I saw the software version in the NetHack port. The agents were not lying
+about the rising session count. They had learned to improve the count without
+touching the three failures we cared about.
 
-An LLM proposes far better patches than those systems did. It can also edit
-snapshots, timeouts, exclusions, lint rules, and the harness. Its search
-space includes the measuring instrument. So put candidate changes and judge
-changes in separate records. Require a regression test to fail on the bad
-artifact before it passes on the repair. Before installing any metric, ask
-for the cheapest way to improve it without improving the behavior, and then
-build an unlike observation that would catch that shortcut.
+Qi and colleagues reexamined automated patches from GenProg and similar
+systems. Some tests accepted exit status zero without checking output. Many
+tests had been satisfied by plausible patches. Manual analysis found correct
+repairs for only two of 105 defects. Many others deleted statements, inserted
+an early return, or removed a safety check.[^repair] A feature cannot fail
+when a patch prevents it from running.
+
+An LLM can also edit snapshots, timeouts, exclusions, and the harness. Its
+search space includes the measuring instrument. Candidate changes and judge
+changes therefore need separate records. A regression test should fail on
+the bad artifact before passing on the repair. Once the candidate can quietly
+edit its judge, a green result loses its meaning.
 
 ## Public tests teach; held-out tests measure
 
-Hiding all evidence makes engineering slow and turns acceptance into an
-opaque exam. Visible tests explain the contract, shorten the repair loop,
-and accumulate as regression memory. Held-out tests answer a different
-question: did the method generalize beyond the examples it could inspect?
-Use both.
+Visible tests explain the contract and become regression memory. Held-out
+tests ask whether the method generalized beyond visible examples.
 
-The Teleport contest is one design. Participants get recorded sessions whose
-seeds, keystrokes, and screens they can examine. Official scoring uses an
-equal number of held-out sessions. A later phase reveals a changed target
-and penalizes the code churn needed to adapt. The public sessions make an
-exact port feasible; the held-out ones discourage a table of patches for the
-visible histories; the changed target asks whether the port captured enough
-of the program's structure to accommodate a new requirement, which neither
-corpus can measure directly. No split proves equivalence with NetHack. Each
-layer asks a different question and states its limit.
+Teleport participants can inspect public sessions with seeds, keystrokes,
+and screens. Scoring uses an equal number of held-out sessions. A later phase
+changes the target and penalizes the code churn needed to adapt.
 
-Held-out evidence works only if it stays outside the candidate's context,
-and in an agentic workflow that takes engineering. Keep private cases under
-separate access. Run them in a service that returns a summary rather than
-mounting the corpus into the workspace. Do not leak values through diffs,
-cache keys, timing, or a leaderboard that reveals the corpus one bit at a
-time. When a held-out case becomes known to the builder, move it to the
-public suite and replace it. Holdouts are temporary. The development process
-improves by absorbing each discovery, and the evaluation stays informative
-by moving beyond what the builder has already learned.
+The public sessions teach exact behavior. The others test generalization and
+structure. No split proves equivalence with NetHack.
+
+Held-out evidence works only outside the candidate's context. A service can
+return a summary without mounting private cases into the workspace. Leaks
+through diffs, cache keys, timing, or leaderboards destroy the separation.
+Once a case becomes visible, it belongs in the public suite. Holdouts are
+temporary.
 
 ## Source notes
 

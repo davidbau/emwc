@@ -1,76 +1,56 @@
 # Appendix: Starting a New Project
 
-The first day is when discipline is cheapest. There are no users to migrate
-and no accidental API to preserve. It is also when an agent can create the
-most confusion: ask for “a service that does X” and it will supply a
-framework, a database, and several thousand lines before the project has
-decided what a successful run means. Establish how the project identifies
-an artifact, runs an experiment, rejects a bad change, and assigns authority.
-Then generate.
+Discipline is cheapest on the first day, before users and accidental APIs.
+An agent can still generate thousands of lines before the project decides
+what success means. The project first needs a way to identify an artifact,
+run an experiment, reject a change, and assign authority. If you settle those
+questions early, the first generated code enters a
+process that can learn. If you postpone them, its volume becomes the reason
+they feel expensive.
 
-**Write a one-page brief** with discriminating statements, not a product
-vision. “Help instructors manage courses” says little. “An instructor can
-publish one of two prepared assignments to a test course; a student sees
-exactly the published version; every publication is attributable and
-reversible” gives the first implementation three properties to prove. Name
-who bears the failures, which actions are irreversible, and who may stop a
-release.
+**A one-page brief** needs discriminating claims. “Help instructors manage
+courses” says little. “A student sees exactly the published assignment, and
+each publication is attributable and reversible” gives an implementation
+properties to prove. The brief also names who bears failures and who may stop
+a release.
 
-**Establish three commands** that work from a fresh checkout. `setup`
-constructs or verifies the environment from pinned versions. `check` is the
-cheap gate for every change: formatting, types, unit tests, schema
-validation, a generated-file consistency check, and a secret scan, returning
-nonzero on failure. `test` runs the broader searches: integration, properties,
-replays, fuzzing budgets. Run `check` in a neutral CI environment on every
-change, and keep it fast, because a gate slower than the work it checks will
-acquire bypasses.
+**Three commands** work from a fresh checkout. `setup` verifies the pinned
+environment. `check` is the cheap gate for each change.
 
-**Build one narrow vertical slice** that crosses every real architectural
-boundary while doing almost nothing: an authenticated request, one validated
-record, one versioned write, one read through the other interface, one
-semantic event, one reversal. Specify its acceptance observation before
-asking the agent to build it. Pass a clock and a random source in. Require
-the slice to pass `check` before expanding it. A wide scaffold with no
-end-to-end oracle is a large proposal, not a start.
+`test` runs broader integration, property, replay, and fuzz searches. The
+cheap gate belongs in a neutral environment. You should be able to hand those
+names to a new person or agent without also handing over the state of your
+laptop.
 
-**Write the agent contract** as a short operating agreement, not a prompt
-meant to make the model sound conscientious. Run `check` before reporting a
-change complete. Put domain policy in `spec/`, not in handlers. Use the
-injected clock. Do not edit the protected acceptance tests, add a dependency
-without saying why, or weaken a check without approval. Stop when a request
-conflicts with a stated claim or crosses an unnamed authority boundary.
-Include only rules the repository actually supports; an instruction to use
-the injected clock is fiction until the architecture exposes one.
+**One narrow vertical slice** crosses the real architectural boundaries while
+doing little. It accepts a request, validates and stores one record, emits an
+event, and reverses the action. Its clock, randomness, and acceptance
+observation are explicit. A wide scaffold without an end-to-end oracle is a
+large proposal, not a start.
 
-**Separate production from acceptance.** Keep public tests beside the code.
-Create at least one acceptance surface the producing session cannot alter,
-whether a protected test directory, a replay corpus with restricted cases,
-or deployment criteria owned by someone else. Put a change contract in the
-pull-request template: the claim, the evidence, the boundaries changed, the
-uncertainty, and the containment.
+**The agent contract** is a short operating agreement backed by the
+repository. It names the completion check, protected tests, domain policy,
+dependency rules, and authority boundaries. An instruction to use an
+injected clock is fiction until the architecture exposes one. Write only
+rules the project can enforce or make visible.
 
-**Capture a run, not a screenshot.** From the first execution, a `capture`
-command should produce a bundle with a manifest of the source revision and
-toolchain, the inputs including seed and clock, the structured events, and
-the result with artifact hashes. On failure, print the one command that
-replays it. If replay is not yet possible because a dependency was not
-captured, say so; that missing input is the next task.
+**Production and acceptance** need separate authority. Public tests can live
+beside the code, while a protected test, restricted replay, or independent
+deployment criterion remains outside the producing session. A change record
+names the claim, evidence, uncertainty, and containment.
 
-**Make the first release identifiable.** Build once, record the digest,
-test that object, promote the same object with separately identified
-configuration, and record provenance. Before the first production action,
-require a named owner, a tested restoration path for durable state, a
-limited rollout boundary, and explicit thresholds for continue, roll back,
-and escalate.
+**A captured run** includes source, toolchain, inputs, structured events, and
+artifact hashes. A failure prints its replay command. An uncaptured dependency
+is then a named limit rather than a lost excuse. The first time replay fails,
+you have found a hidden input. Capturing it turns
+that discovery into part of the project.
 
-**When the project already exists**, do not halt it until it conforms.
-Choose one change path with recurring pain. Wrap its build in one command,
-capture one troublesome execution, add one semantic event, protect one claim
-with a check, and put one independent gate in front of its release. Then
-require every future change along that path to improve one of those
-mechanisms without weakening the others. The setup is complete enough when a
-fresh engineer or agent can make one bounded change and say what they
-intended, what artifact they produced, what experiment they ran, what
-accepted it, what remains uncertain, and who may proceed. Do not wait for
-the repository to become large. With a coding agent, large is what happens
-next.
+**The first release** has an artifact digest, separate configuration, and
+provenance. The tested object is the promoted object. An owner, restoration
+path, limited rollout, and stop threshold precede its first external effect.
+
+**An existing project** can begin with one painful change path. One build
+command, captured failure, semantic event, protected claim, and independent
+release gate create a foothold. The path is ready when a new engineer can
+make one bounded change and name its artifact, experiment, acceptance,
+uncertainty, and owner. With a coding agent, large is what happens next.

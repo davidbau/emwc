@@ -3,67 +3,49 @@
 An engineer specifies a system, an agent builds it, and every acceptance
 test passes. A user tries it and says, “This is not what I wanted.”
 
-We do not fully discover what we want before building. Building makes
-consequences concrete. It reveals a stakeholder we omitted, a distinction the
-data model erased, or a faithful implementation of a bad idea. The result
-talks back, and recognizing what it says is the feedback step that keeps
-engineering connected to its purpose.
+Building makes consequences concrete. It reveals an omitted stakeholder, an
+erased distinction, or a faithful implementation of a bad idea. Recognizing
+what the result says keeps engineering connected to its purpose.
+We learn what we want partly by seeing what our first specification actually
+produces. The obligation is to stay present for that answer.
 
 ## The requirement is in the world
 
-Michael Jackson separated the world from the machine.[^jackson] A
-requirement \(R\) describes a condition wanted in the world. A specification
-\(S\) constrains what the machine does at its boundary. Domain properties
-\(D\) state what we believe about the rest of the world. The requirements
-argument is that \(D\) and \(S\) together entail \(R\), and writing all
-three terms exposes claims about the world that no program can enforce.
+Michael Jackson separated the world from the machine.[^jackson] A requirement
+\(R\) describes a wanted condition in the world. A specification \(S\)
+constrains the machine. Domain properties \(D\) state our beliefs about the
+rest. The argument \(D, S \vdash R\) exposes claims no program can enforce.
 
-Take the requirement that no student lose a course place because two
-requests arrived at once. The specification may define transaction
-isolation, a uniqueness constraint, and a waiting-list transition, and a
-database test may establish that the mechanism serializes requests. To
-recognize the requirement, we must also observe what a place means, how
-overrides work, and what students are told when the outcome is uncertain.
-The queue may be serializable and still encode the wrong priority. The
-screen may say “submitted” and be read as “enrolled.” An assumption such as
-“one account represents one student” is a bridge between world and machine,
-neither a database invariant nor a fact of nature.
+Suppose no student should lose a place because two requests arrive at once.
+Transaction isolation can serialize the requests. It cannot decide priority,
+the meaning of a place, or what “submitted” tells a student. “One account
+represents one student” is a bridge between world and machine, not a fact of
+nature.
 
-Some requirements are crisp once named. A checksum must match; a transfer
-must conserve value. Do not dignify every task as an unknowable social
-problem. But for systems that intervene in education, medicine, or
-employment, deciding what counts as a solution is itself contested work,
-and “optimize enrollment” is not a requirement until an authorized owner
-decides which students, courses, delays, and exceptions count. Do enough
-investigation to make the next choice responsible, then build the smallest
-artifact that exposes its consequences, and ask people to predict what it
-will do before you show them. Predictions expose differing interpretations
-that a green demo would conceal.
+Some requirements are crisp: a checksum must match and a transfer must
+conserve value. In education, medicine, or employment, “optimize” remains
+empty until an authorized owner decides whose outcomes and exceptions count.
+A small artifact can expose consequences that a product vision hides. We
+should not make every requirement mysterious. We should also not hide a
+contested choice inside a metric and call the number objective.
 
-When the result is wrong, classify the surprise before fixing it. Did the
-machine violate the accepted specification? Was the case never decided?
-Could the language not express the distinction that matters? Or was the
-specified outcome implemented, seen in context, and rejected? Revise the
-highest appropriate layer. Change the requirement before regenerating code
-when the want changed. Add an invariant and a regression when the
-implementation was wrong. Add observation when the evidence was ambiguous.
-The Therac-25 from Chapter 2 was a failure of recognition before it was a
-failure of reproduction: injury reports arrived as contradictions to the
-accepted theory of the machine, through a display that named malfunctions
-by number and a manual that did not explain them, without an observation
-path strong enough to displace the belief that an overdose was impossible.
+A surprise may violate the specification, expose an undecided case, or
+invalidate the wanted outcome. Therac-25 injury reports contradicted the
+accepted theory of the machine. Numbered malfunctions and an opaque manual
+kept that evidence from displacing the belief that overdose was impossible.
+If we patch the lowest visible symptom every time, the wrong requirement can
+survive perfectly implemented. Classification tells us which layer must
+move.
 
 ## Sign the claim, not the diff
 
 An agent produces a change. The tests pass. A human clicks Approve. What
 did that click mean?
 
-The reviewer did not read every line, and is about to expose users, money,
-or equipment to the change. Responsibility is not a claim of complete
-knowledge. It is the duty to decide which claims must be true, obtain
-evidence proportionate to their consequences, state what remains uncertain,
-and keep the authority to delay or stop. “The agent wrote it” removes that
-duty no more than “the compiler translated it.”
+The reviewer did not read every line, yet will expose users, money, or
+equipment to the change. Responsibility does not require complete knowledge.
+It requires claims, proportionate evidence, named uncertainty, and authority
+to stop. “The agent wrote it” changes none of these.
 
 So approve a proposition rather than a diff:
 
@@ -73,88 +55,67 @@ So approve a proposition rather than a diff:
 > reversible, and the on-call owner can disable the path within five
 > minutes.
 
-That statement can be questioned. “Looks good to me” cannot. Safety
-engineering calls the elaborate version an assurance case, and its most
-useful habit is the search for defeaters, the facts that would defeat a
-claim or the relevance of its evidence, as a counterweight to merely
-collecting support.[^rushby] For most changes, six lines in a pull request
-suffice: the claim, its scope, the evidence and which of it was independent
-of the builder, the assumptions and gaps, the containment, and who accepts
-the residual risk.
+That statement can be questioned. “Looks good to me” cannot. An assurance
+case also searches for defeaters: facts that defeat a claim or its
+evidence.[^rushby] Even a short review can name the claim, scope, independent
+evidence, gaps, containment, and owner. This is a more honest signature than
+pretending we read everything. It says
+what we believe, why, and what could still prove us wrong.
 
-Evidence should match consequence. A reversible presentation change needs
-examples and a canary. Authentication, money, durable state, and
-irreversible external action need properties rather than examples,
-adversarial tests, separated approval, and tested containment. A hundred
-thousand passing unit tests are weak evidence about an authorization
-boundary if all were generated from the same mistaken policy description. A
-short independent query over every reachable endpoint may be much stronger.
-And evidence expires. A performance result depends on the workload, and a
-security argument on the dependency versions. Ownership includes naming the
-events that force reassessment.
+Evidence should match consequence. A reversible presentation change may need
+examples and a canary. Money, authorization, and irreversible action require
+stronger, independent evidence and tested containment. A hundred thousand
+tests derived from one mistaken policy are weak evidence about that policy.
+Evidence also expires when workloads or dependencies change.
+
+Our responsibility includes naming the events that reopen the argument. A
+security claim tied to one dependency graph does not silently survive its
+replacement.
 
 ## Do not build a moral crumple zone
 
-Madeleine Clare Elish uses the phrase *moral crumple zone* for a person who
-absorbs blame for an automated system they had little power to
-control.[^elish] The 2018 crash of an Uber test vehicle in Tempe is the
-reference case. The system detected the pedestrian 5.6 seconds before
-impact, repeatedly reclassified her, and never predicted her path. Uber had
-disabled the vehicle's own emergency braking, disabled the manufacturer's
-independent braking system, and provided no alert asking the operator to
-intervene. The safety board found that the operator, distracted by her
-phone, failed to monitor the road. It also found inadequate risk
-assessment, no mechanism for automation complacency, and a program that had
-reduced two safety operators to one.[^ntsb] The operator had a real duty.
-Assigning a human fallback still required a credible fallback: workload,
-interface, monitoring, and training all determined whether intervention was
-possible.
+Madeleine Clare Elish calls a powerless person blamed for an automated system
+a *moral crumple zone*.[^elish] In the 2018 Uber test-vehicle crash, the
+system detected a pedestrian 5.6 seconds before impact but never predicted
+her path. Uber had disabled both automated braking systems and gave the
+operator no alert. The safety board faulted the distracted operator and the
+program's risk assessment, monitoring, and reduction from two operators to
+one.[^ntsb] A human fallback needs a credible chance to intervene.
 
-The same pattern appears at lower stakes when a team lets an agent merge
-sweeping changes, keeps no intelligible record, and appoints a junior
-engineer to approve the result. The defect began in the allocation of
-authority and evidence. A generic “human in the loop” is a poor control
-unless that person receives information in a form they can judge, enough
-time to judge it, and an effective action to take. A reviewer given five
-minutes for a hundred-thousand-line diff has a button, not control.
-Managers own these conditions. A deadline that excludes adequate testing is
-a change to the assurance argument.
+The same pattern appears when an agent merges sweeping changes and a junior
+engineer approves them without an intelligible record. A generic “human in
+the loop” has no control without usable information, time, and an effective
+action. A reviewer given five minutes for a hundred-thousand-line diff has a
+button. We should locate authority where it actually exists. Otherwise the last
+person in the chain receives responsibility without the means to exercise it.
 
 ## Sometimes the answer is no
 
 In 1985 David Parnas resigned from a panel advising the Strategic Defense
-Initiative on battle-management software.[^parnas-sdi] The panel was paid to
-identify research that might make the system feasible. Parnas separated
-useful research from the promised system: unprecedented size, changing and
-partly unknown components, an intelligent adversary, and no realistic test
-of the whole under the conditions of first use meant that no adequate
-trustworthiness claim could be made. He examined the promised remedies,
-including artificial intelligence, automatic programming, and program
-verification, and argued that none closed the gap. A proof that a program
-meets its specification cannot establish that the specification captures an
-incompletely known world.
+Initiative.[^parnas-sdi] Its unprecedented size, changing components,
+intelligent adversary, and untestable first-use conditions defeated an
+adequate trustworthiness claim. Artificial intelligence, automatic
+programming, and verification did not close the gap. A proof cannot show
+that a specification captures an incompletely known world.
 
-An LLM makes an unaffordable implementation affordable. “We can produce the
-program” and “we can establish that it is fit for this use” remain different
-statements. Refusing to certify an unsupported claim is engineering work,
-and so is narrowing the claim: limit the operating domain, remove the
-irreversible action, gather evidence in shadow mode, or admit that the
-system is experimental.
+An LLM can make an unaffordable implementation affordable. Production and
+fitness for use remain different claims. Engineering may narrow the operating
+domain, remove irreversible action, or refuse to certify the system.
 
-After a release, observe the claims that justified it, and when they fail,
-contain the harm and disclose it. Then ask which claim was false, which
-assumption was never stated, why the evidence supported the wrong belief,
-and who had the information and authority to intervene. Do not blame the
-AI; the phrase hides the people who chose the model, the permissions, and
-the deployment boundary. Do not blame the last human in the loop merely
-because that person has a name. Locate control as it actually existed.
+Sometimes “no” is the only accurate result of the analysis. That refusal is
+not a failure to build. It is a judgment that the available evidence cannot
+carry the proposed consequence.
 
-Machine-written code changes authorship. It does not change where
-professional responsibility lands. Our name belongs on a release when we can
-say what we are claiming, show why the evidence warrants it, expose what we
-do not know, and stop when the claim is too weak. The work of the engineer
-is no longer measured by the code under the signature. It is measured by
-the quality of the judgment the signature represents.
+After release, failed claims require containment and disclosure. “The AI did
+it” hides the people who chose the model, permissions, and deployment
+boundary. Blaming the last named human can hide the same allocation of
+control.
+
+Machine-written code changes authorship, not professional responsibility. A
+signature represents the claim, its evidence, its unknowns, and the decision
+to stop when those are too weak. This is where our work lands. We may type
+less of the program, but we remain
+answerable for the quality of the judgment that lets it act in the world.
 
 ## Source notes
 

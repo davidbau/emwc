@@ -1,17 +1,15 @@
 # Chapter 7: State Machines and Protocols
 
 A payment request times out, so the service marks it `Failed` and retries.
-The first request had committed; only its reply was lost. Every record
+The first request had committed. Only its reply was lost. Every record
 satisfies its schema, and the customer is charged twice. A timeout was
 mistaken for a business result.
 
-Schemas name things. State machines name situations, and the events that may
-move one situation into another. Protocols describe what happens when
-several state machines exchange messages through a world that delays,
-duplicates, reorders, and loses them. An agent can scatter a protocol across
-retries, workers, cancellation handlers, and webhooks in an afternoon. The
-permitted histories should be written down before the implementation becomes
-their only description.
+Schemas name things. State machines name situations and their transitions.
+Protocols join several machines through messages that may be delayed,
+duplicated, reordered, or lost. An agent can scatter such a protocol across
+workers, retries, and webhooks in an afternoon. That compression is exactly
+what the table resists.
 
 ## A state is a summary of history
 
@@ -26,105 +24,78 @@ authorizing      deadline expired    outcome_unknown  schedule inquiry
 outcome_unknown  provider approved   authorized       record auth id
 ```
 
-The state does not store every event that led here. It is a summary
-sufficient to decide what may happen next. `outcome_unknown` is a real state
-because it leads to different actions from `declined`, and naming it is what
-prevents the absence of an observation from being read as a negative result.
+The state summarizes enough history to decide what may happen next.
+`outcome_unknown` leads to different actions from `declined`. Naming it
+prevents the absence of a reply from becoming a negative result.
 
-A diagram shows the arrows that should be taken. The implementation must
-also decide what happens to every other event in every state: reject it,
-ignore it, defer it, or record it as a duplicate. Silently ignoring a stale
-notification may be right. Silently ignoring an unauthorized cancellation is
-not. A complete table is often more revealing than a beautiful diagram
-because its empty cells demand a policy, and an agent left to fill them by
-habit will fill them wrong.
+This distinction feels pedantic until we lose a reply. Then we need to know
+whether to retry the effect or ask what happened. `Failed` has already made
+that choice, while `OutcomeUnknown` leaves it open.
 
-Temporal requirements come in two kinds. A safety property forbids a finite
-history: no duplicate payment posts. Once it is violated, further execution
-cannot repair it, and an invariant or a guard is the natural tool. A liveness
-property requires that something eventually happen: every accepted job
-eventually completes or fails. It cannot be refuted by any finite prefix,
-and it depends on assumptions about the scheduler and the environment that
-belong next to the claim.[^liveness] State both. A queue that never loses a
-job and never processes one is safe and useless. A retry loop that always
-makes progress by charging again is live and wrong.
+A complete table also exposes every missing transition. A stale notification
+might be ignored. An unauthorized cancellation should not be. Empty cells
+demand a policy instead of letting an implementation invent one. When we
+draw only the happy arrows, an agent fills the other cells from local habit.
+
+A safety property forbids a finite history: no duplicate payment posts. A
+liveness property requires that something eventually happen: every accepted
+job completes or fails.[^liveness] The latter depends on assumptions about the
+scheduler and environment. A queue that never loses or processes a job is
+safe and useless. A retry loop that makes progress by charging again is live
+and wrong.
 
 ## The strange states have a reason
 
-TCP names ten connection states, and most of them concern closing.[^tcp]
-After one end sends `FIN` it enters `FIN-WAIT-1`; when the peer acknowledges,
-`FIN-WAIT-2`, while the peer may sit in `CLOSE-WAIT` and keep sending in the
-still-open direction. If both send `FIN` before either is acknowledged, both
-enter `CLOSING`. The end that closes actively must then wait in `TIME-WAIT`
-for twice the maximum segment lifetime, so that a retransmitted `FIN` can be
-acknowledged and delayed segments from this connection cannot contaminate
-the next one on the same ports.
+Most of TCP's ten connection states concern closing.[^tcp] After one end sends
+`FIN`, each side still tracks what it has sent and acknowledged. The active
+closer then remains in `TIME-WAIT` for twice the maximum segment lifetime.
+This lets it acknowledge a retransmitted `FIN` and keeps delayed segments
+from contaminating a new connection on the same ports.
 
-These awkward states encode adversarial time. An agent asked to design a
-simpler connection protocol will erase `TIME-WAIT`, because in the happy
-path it looks redundant. Before removing a state, ask which history it
-distinguishes, and which old message could still arrive.
+These awkward states encode adversarial time. On the happy path,
+`TIME-WAIT` looks redundant. A delayed old message reveals its purpose. If we
+remove the state, we have not simplified time. We have stopped
+representing a history the network can still produce.
 
-A distributed protocol is not one state machine copied onto several boxes.
-Its state includes each participant's local state and the messages in
-transit, and the global state space is roughly their product. For each
-channel, decide whether a message can be lost, duplicated, reordered, or
-delayed without bound, and whether either side can restart. A sequence
-diagram shows one history well. It is an example, not the protocol. Draw the
-happy path, then the duplicated request, the delayed reply, the simultaneous
-close, the restart after commit, and the cancellation that crosses the
-completion it meant to prevent.
+A distributed protocol includes every participant's local state and the
+messages in transit. Its global state space is roughly their product. A
+sequence diagram shows one history, not the protocol. The duplicated request
+and restart after commit occupy other histories.
 
 ## Model the design before multiplying it
 
-Starting in 2011, engineers at Amazon Web Services used TLA+ to model
-replication, failure, and recovery in S3, DynamoDB, and other
-services.[^aws] They wanted a level between ambiguous prose and code
-overwhelmed by detail: a few hundred precise lines. For DynamoDB, the
-engineer had already written informal proofs, run long stress tests, and
-injected network loss and reordering. He then wrote a 939-line model and ran
-the checker on ten machines. It found three bugs in replication and group
-membership. One could lose data only when failures and recovery interleaved
-with normal traffic, and its shortest counterexample was 35 steps long.
-Another model reproduced in seconds a bug that months of testing had
-exposed, then showed that the first proposed fix still failed along a
-different trace.
+AWS engineers used TLA+ to model replication, failure, and recovery in S3,
+DynamoDB, and other services.[^aws] A DynamoDB engineer had already written
+informal proofs, run stress tests, and injected network faults. A model
+checker still found three bugs in replication and group membership. One
+required a 35-step interleaving of failure, recovery, and normal traffic.
+Another model showed that the first fix for a known bug also failed.
 
-The models did not prove that the production code refined them. The AWS
-account says so plainly. What they did was find errors in intended designs
-before the designs were spread across much larger code, and give teams a
-short, explorable account to share. An LLM agent can faithfully multiply a
-bad protocol through clients, services, recovery jobs, and tests. A checker
-can reject the protocol before that consistent implementation spreads.
+The models did not prove that production code refined them. They found errors
+in the intended designs before those designs spread through much larger
+programs. A checker can reject a bad protocol before an agent multiplies it.
+That is the level we need between prose and a thousand implementations: a
+small account precise enough to run, yet abstract enough for us to inspect.
 
 ## Specifications that run
 
-A state diagram says `Authorized` may become `Captured`. The implementation
-sets a database field to `captured` before calling the provider. The words
-match and the causal order does not. Across dozens of generated services, a
-maintained connection between the specification and the artifact is needed,
-and there are a few ways to build one: interpret the specification directly,
-generate the implementation from it, test conformance against it, or prove
-that the implementation refines it. Each is a claim with a mechanism and a
-boundary.
+A state diagram says `Authorized` may become `Captured`. An implementation
+sets the field to `captured` before calling the provider. The words match and
+the causal order does not. Interpretation, generation, conformance tests, or
+proof can connect a specification to an artifact. Each has a boundary.
 
-The web shows conformance at institutional scale. No single browser is the
-reference. Test262 turns individual clauses of the ECMAScript specification
-into small programs, and at a recent revision held 53,869 of them; Web
-Platform Tests do the same for the rest of the platform, with public
-cross-browser results.[^test262] Prose, tests, implementations, and
-governance correct one another. An agent can write another parser. It cannot
-create interoperability by claiming to have followed the standard.
+No browser is the reference for the web. Test262 turns ECMAScript clauses
+into small programs and at one revision held 53,869 of them.[^test262] Prose,
+tests, implementations, and governance correct one another. Here the tests
+do not merely check one browser. They are a public language in
+which implementers can discover that they understood the prose differently.
 
-The seL4 microkernel shows how far refinement can go. A machine-checked proof
-connects an abstract specification through an executable design to 8,700
-lines of C, and later work extended it to the compiled binary for stated
-compiler versions.[^sel4] The proof took about twenty person-years. Its
-value here is the published boundary: it assumes the hardware, the boot code,
-and the assembly routines, and it says so. Do not summarize a verification
-claim as “proved correct.” Ask which property, which layer, and which
-assumptions. An executable specification removes one source of ambiguity. It
-does not establish that we chose the right text.
+For the seL4 microkernel, a machine-checked proof connects an abstract
+specification through an executable design to 8,700 lines of C. Later work
+reached the compiled binary for stated compiler versions.[^sel4] The boundary
+is published: hardware, boot code, and assembly remain assumptions. When we
+read a verification claim, those boundaries are part of the result. They tell
+us what remains ours to establish.
 
 ## Source notes
 

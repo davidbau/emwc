@@ -1,10 +1,9 @@
 # Chapter 14: Small Steps and Hard Gates
 
 A coding agent can replace an interface, update four hundred callers,
-migrate a schema, rewrite the tests, and revise the documentation before
-lunch. That is an impressive amount of work and a poor unit of evidence. The
-result cannot say which edit caused a failure, which old behavior vanished,
-or whether any part can be deployed and reversed on its own.
+migrate a schema, rewrite tests, and revise documentation before lunch. That
+is an impressive amount of work and a poor unit of evidence. A failure no
+longer identifies the responsible edit.
 
 The right size of a change is the amount that the available evidence can
 localize and production can safely expose. Ten lock-free lines may be
@@ -12,113 +11,85 @@ enormous. Ten thousand generated table rows may be one checked step.
 
 ## Choose the check before the change
 
-Begin a step by naming the observation that will distinguish success from
-failure, and then make the smallest coherent change that can produce it.
-“Convert the subsystem to async” is not yet a step. A sequence of steps
-might be: add a static rule that finds an un-awaited call to the target
-operation; make one boundary able to return a promise while the old adapter
-keeps working; convert one call chain and show the rule passes there; repeat
-by ownership area; remove the adapter when the old form has no callers. Each
-state can live in the repository. A half-converted chain that neither builds
-nor runs is not a smaller step. It is a fragment of a large step hidden in
-several commits.
+A step needs an observation that distinguishes success from failure.
+“Convert the subsystem to async” has neither. One coherent step might add a
+static rule for un-awaited calls. Later steps can convert one boundary and
+one call chain while an adapter preserves the old form. Each intermediate
+state must build and run.
 
-This is what continuous integration meant originally: everyone integrates to
-the mainline at least daily, and every integration triggers a self-testing
-build, so that a failure is confined to recent work.[^ci] `git bisect`
-exploits the same structure in reverse, halving the history to find the
-first bad change, but only if the intermediate revisions build. A commit is
-an experiment another engineer can rerun. It has one principal claim, the
-implementation for that claim, and its evidence, and it can be reverted
-without guessing what unrelated work must be kept.
+When we call a broken intermediate state a small step, we have only hidden a
+large change across several commits. A useful step can live in the repository
+long enough for someone else to test and understand it. That history would
+otherwise be lost.
 
-Many consequential changes cannot be atomic. Producers and consumers deploy
-at different times, old data outlives old code, and a mobile client stays in
-the field for months. The pattern is expand, migrate, contract.[^parallel]
-Add the new column while the old one still works. Dual-write, backfill,
-compare reads, switch consumers, stop the old writes, and only then remove
-the old column. Every deployment is compatible with its neighbors. The
-temporary duplication has a cost, and it turns a cliff into a path. Feature
-flags and adapters serve the same purpose, and every one of them needs an
-expiration, or the compatibility path becomes permanent architecture.
+Continuous integration originally meant joining the mainline daily and
+running a self-testing build.[^ci] A failure was confined to recent work.
+`git bisect` uses the same structure backward, but only when intermediate
+revisions build. A commit with one principal claim is an experiment another
+engineer can rerun and reverse.
+
+Some changes cannot be atomic because producers and consumers deploy at
+different times. Expand, migrate, contract turns the cliff into a
+path.[^parallel] A new column can coexist with the old while writers and
+readers move. Temporary duplication buys compatibility but can become
+permanent architecture. The path lets us compare old and new reads before
+authority moves, while rollback can still choose the old path.
 
 ## A gate preserves accumulated evidence
 
-A hard gate is a condition that stops promotion. Put the cheapest
-discriminating checks first, so that a formatter fails before a forty-minute
-simulator. A gate that is routinely waived is not hard; it is theater. If a
-flaky check cannot support a decision, repair or demote it rather than
-training everyone to ignore red.
+A hard gate stops promotion. Routine waivers turn it into theater. A flaky
+check cannot support that decision.
 
-Dinarte's performance gate, from the introduction, had every property a
-hard gate needs. It measured one artifact on clean machines under a standard
-workload, so a regression was a fact rather than an argument. It was
-automatic, so nobody could merge past it by caring deeply. And its rule was
-about the system rather than the change: a feature that was inherently slow
-still had to pay for itself somewhere else. A gate like that does more than
-reject bad commits. It makes the accumulated performance of the product a
-thing that cannot be spent by accident.
+The cheapest discriminating check belongs first. We should learn about a
+format or type error before waiting forty minutes for a simulator. The order
+changes time to feedback without changing what the gate accepts.
 
-The gate must judge the artifact that will run. Build once, record the
-digest, test that object, and promote the same object. Rebuilding from a
-moving dependency set after approval breaks the chain. And passing the gate
-does not establish production behavior. A canary is a partial, time-limited
-deployment compared with a control, and it must be observed separately: a
-release failing twenty percent of requests on a five-percent canary raises
-the service-wide error rate by one point and disappears in an aggregate
-graph.[^canary] Rollback is a capability to test, not a sentence in a
-release plan. The old binary may be unable to read data the new one wrote.
+The gate must judge the artifact that will run. Build once and promote that
+object. A canary compares a partial deployment with a control. A release
+failing twenty percent of a five-percent canary raises the aggregate error
+rate by one point and may disappear in a service-wide graph.[^canary] Rollback
+also needs testing because old code may not read new data.
 
-Knight Capital, from Chapter 4, is what it looks like to cross every
-boundary at once. The new code reused a flag that had once selected a
-feature abandoned in 2003. A technician deployed to seven of eight servers
-by hand. No check compared the eight. The 97 error emails had no owner.
-When customer orders reached the old server, a filled-quantity limit that
-had been moved elsewhere in 2005 no longer worked, and there was no
-automatic halt.[^knight-deploy] A small source diff would not have made this safe.
-The relevant change was to the running fleet, and no gate established that
-all eight servers held the intended artifact before the flag acquired
-meaning. Release engineering belongs inside software engineering because the
-unit of change runs from source through artifact, configuration, fleet,
-data, and external effect.
+This is why a canary needs its own comparison. If we average it into the
+fleet, the healthy control can hide the very failure the canary was meant to
+expose.
+
+Knight Capital crossed every boundary at once. New code reused a flag from a
+feature abandoned in 2003. A technician deployed to seven of eight servers,
+and no check compared them.
+
+The 97 emails had no owner. On the old server a filled-quantity limit no
+longer worked, and nothing halted trading.[^knight-deploy] The relevant change
+was to the fleet, not merely the source diff. If we ask only whether the patch
+was small, we miss the eighth server. The unit that needed a gate included
+artifact, configuration, fleet, and external orders.
 
 ## Structure for checkability
 
-Sometimes the next step cannot be made independently checkable, and that is
-information about the design. Can this operation write data after the
-transaction has committed? In one system the answer is in one module with an
-explicit state type. In another, the operation reaches a global client
-through callbacks, an event bus, and a helper that reads ambient transaction
-state. The behavior may be the same. The cost of establishing it is not.
+When a step cannot be checked independently, the design may be hiding the
+reason. One system puts post-commit writes in a module with an explicit state
+type. Another reaches a global client through callbacks and ambient state.
+The behavior may match. The cost of establishing it does not.
 
-Parnas made the criterion concrete in 1972 with a keyword-in-context index.
-The conventional decomposition assigned a module to each processing step, so
-a change in how shifted lines were stored crossed several modules. His
-alternative gave one module ownership of line storage and hid the
-representation behind access operations, and the change stayed
-inside.[^parnas] A module hides a decision. Five services interpreting the
-same status field are less modular than one process with one status
-abstraction, whatever the deployment diagram says.
+Parnas used a keyword-in-context index to compare decompositions. Modules by
+processing step spread a storage change across the system. Giving one module
+ownership of line storage kept the change inside.[^parnas] A module hides a
+decision. Five services interpreting one status field do not.
 
-Reasoning is easiest when most of the code is a function of explicit inputs
-and the irreproducible world enters through a few named ports. SQLite's
-virtual file system is a concrete case. Every file operation, lock, clock
-read, and random byte passes through one interface, and test shims register
-under the same interface to trace operations, check the ordering of journal
-writes and syncs that make crash recovery possible, and inject disk-full
-conditions at chosen operations.[^vfs] The database receives a plausible
-filesystem failure without damaging a real disk. The same boundary serves
-portability, testing, and debugging, because all three require substituting
-the environment without rewriting the engine.
+This criterion is useful because we can see its consequence. Change the
+hidden decision, then count how far the edit and its evidence must travel.
 
-Measure a refactoring by a new experiment it lets you perform: freeze time,
-deny a permission, fill the disk, replay a transaction. Every abstraction
-charges rent in indirection and vocabulary. Pay it where it localizes an
-important claim. In a machine-written system there is one more boundary
-worth drawing: the surfaces a human owns, such as schemas, protocols,
-invariants, oracles, and migration stages, should be small enough to read,
-and a change to one of them is a change of authority rather than a
-refactoring.
+SQLite's virtual file system puts file operations, locks, clocks, and random
+bytes behind one interface. Test shims trace journal writes and inject a full
+disk at chosen operations.[^vfs] The database sees a plausible failure
+without damage to a real disk. The same boundary serves portability, testing,
+and debugging.
+
+The abstraction earns its keep by making a new experiment possible. We can
+ask what happens when this exact write fills the disk and replay the answer.
+Its indirection pays for a claim that became local and checkable. Human-owned
+schemas, protocols, and oracles must remain small enough to read. A change to
+one of them changes the authority of the system, not merely its arrangement.
 
 ## Source notes
 

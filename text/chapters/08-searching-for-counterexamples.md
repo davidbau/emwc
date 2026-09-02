@@ -5,90 +5,75 @@ file parser. The magic number is wrong, so the parser rejects the file.
 Repeat a billion times and we have tested one shallow path with unusual
 confidence.
 
-A specification and an oracle tell us what a test can reject. Testing asks a
-different question: which executions should we try? At the scale of
-machine-written code this search is the center of the process. People cannot
-enumerate the cases, and agents should not grade their own patches. The
-project must generate situations capable of contradicting the current
-artifact, keep every contradiction it finds, and turn each into the next,
-sharper test.
+A specification and oracle say what a test can reject. Testing asks which
+executions to try. With machine-written code, people cannot enumerate the
+cases. The test generator must search for contradictions. We are not trying
+to make the computer busy. Shallow activity can look like broad evidence.
 
 ## Generate from the domain
 
-QuickCheck made a simple arrangement influential.[^quickcheck] The
-programmer writes a property as an executable claim, such as
-`reverse(reverse(xs)) == xs`, and the tool supplies generated arguments. The
-apparent work is the property. The lasting work is the generator. A uniform
-integer generator almost never produces zero, negative one, the largest
-representable value, or two values whose sum overflows. A good generator
-mixes ordinary values, exact boundaries and their neighbors, empty and
-maximal structures, and recursive structures under a size budget. And it
-measures its own output, because randomness does not guarantee variety. A
-property that claims to cover balanced trees may have generated only leaves.
+In QuickCheck, a programmer writes an executable property such as
+`reverse(reverse(xs)) == xs`, and the tool generates arguments.[^quickcheck]
+A uniform integer generator almost never produces zero, negative one, or two
+values whose sum overflows. Useful generators mix ordinary values with
+boundaries, empty structures, and recursive forms. A tree generator can claim
+thousands of trials while producing only leaves.
+When we measure the generated population, the generator itself becomes a
+testable part of the specification.
 
-When a generated case fails, it is usually too large to understand.
-QuickCheck therefore *shrinks*: it tries simpler candidates, shorter lists
-and smaller integers, and keeps only those that still fail. Shrinking is a
-heuristic search, not a proof of minimality, and it must preserve enough
-validity to keep the failure meaningful. But it changes the economics of
-debugging. A 40,000-byte crashing file is a security report. A 17-byte file
-with one malformed length is an explanation, and an agent can often repair
-the latter without loading the fuzzer, the corpus, and the parser into one
-context.
+QuickCheck also *shrinks* a failure by trying shorter lists and smaller
+integers. Shrinking is heuristic and must preserve validity. A 40,000-byte
+crashing file is a report. A 17-byte file with one malformed length is an
+explanation. We can see the rule
+in the small case without carrying the whole fuzzer and corpus into the
+investigation.
 
 ## Let execution guide mutation
 
-A coverage-guided fuzzer starts from a corpus of seeds, mutates them by
-flipping bits and splicing blocks, and runs the target under lightweight
-instrumentation. If a mutant reaches a control-flow edge no earlier input
-reached, it joins the corpus. American Fuzzy Lop made this loop fast enough
-for routine use: compile-time instrumentation hashed each edge into a shared
-bitmap, and a fork server paused the target after initialization so that each
-trial did not pay for startup.[^afl] AFL knew nothing about any file format.
-The seeds gave it valid footholds, and the edges told it when a mutation had
-found something new.
+A coverage-guided fuzzer mutates a seed corpus and keeps inputs that reach new
+control-flow edges. American Fuzzy Lop hashed edges into a shared bitmap and
+used a fork server to avoid repeated startup.[^afl] AFL knew nothing about
+file formats. The feedback loop remembers every input that teaches it a new
+route. That is
+why a crude bit flip can accumulate into a structured test rather than
+starting again at the parser's first rejection.
 
-Coverage is only a proxy. Two inputs can reach the same edge with radically
-different values, a checksum can block every mutation from the next stage,
-and a stateful protocol may need ten valid messages before one interesting
-transition. When the risk justifies it, improve the signal: parser states,
-allocation sizes, protocol transitions, application invariants. Symbolic
-execution attacks the stubborn branches directly, by treating an input as a
-symbol, collecting the conditions along a path, and asking a solver for a
-concrete value that takes the other side. KLEE applied this to all 89 GNU
-Coreutils programs and found three defects that had survived for more than
-fifteen years.[^klee] Paths multiply exponentially and solvers strain on
-floating point and system calls, so the technique is a scalpel rather than a
-replacement for the fuzzer.
+Edges are still a crude signal. Two inputs can reach one edge with very
+different values. A checksum can block every mutation from the code behind
+it, and a protocol may require a long valid exchange. When the bitmap stops
+helping, we can observe parser states, protocol transitions, or invariants
+instead.
+
+Coverage is only a proxy. A checksum may block mutation, and a protocol may
+need ten valid messages before one interesting transition. Symbolic execution
+can solve directly for inputs that cross stubborn branches. KLEE applied it
+to 89 GNU Coreutils programs and found three old defects.[^klee] Exponential
+paths keep it a scalpel rather than a replacement for fuzzing. No one search
+signal sees the whole behavior.
 
 ## Validity is the achievement
 
-Compilers are ideal for differential testing: many implementations accept
-the same language. But random C easily invokes undefined behavior, and then
-disagreement is permitted and the oracle collapses.
+Compilers are ideal for differential testing because many implementations
+accept the same language. But random C easily invokes undefined behavior, so
+disagreement may be legal. Csmith generated terminating programs while
+avoiding 191 kinds of undefined behavior cataloged by C99.[^csmith]
 
-Csmith generated complex, terminating C programs while avoiding the 191
-kinds of undefined behavior cataloged by C99.[^csmith] During generation it
-tracked pointer validity, initialized objects, and integer ranges, and it
-wrapped arithmetic so that division by zero and signed overflow could not
-occur. Each program checksummed its global state, so the compilers judged
-each other. Over three years the authors reported more than 325 previously
-unknown bugs, and every compiler they tested both crashed and silently
-miscompiled some valid input.
+It tracked valid pointers, initialized objects, and integer ranges. Each
+program checksummed its global state so compilers could judge one another.
+The authors reported more than 325 unknown bugs. Every compiler tested both
+crashed and silently miscompiled some valid input.
 
-The random choices were easy. What made them evidence was a faithful
-executable model of what a valid C program is. The generator was a
-specification artifact, and the same is true of a generator for API
-sequences, database workloads, or agent tool calls. It has to know which
-operations are available, which preconditions make them meaningful, and
-which transitions keep future actions possible. Otherwise it tests
-validation wrappers forever.
+The random choices were easy. The achievement was an executable model of a
+valid C program. A generator for APIs or database workloads has the same
+burden. Without preconditions and transitions, it tests validation wrappers
+forever. Volume does not equal search.
 
-That is the right place to put an agent. Ask an LLM that has read the types,
-the schema, and the old failures to state a generator's distribution, its
-boundaries, its preconditions, and its shrinking rules, and then measure the
-population it produces. Do not let volume stand in for search. A billion
-cases behind the same parser rejection are one experiment.
+Csmith could ask compilers to judge one another because it had first removed
+undefined behavior from the dispute. The oracle depended on that domain
+work. Without it, every disagreement had an easy explanation and proved
+nothing.
+
+A billion cases behind the same parser rejection are one experiment.
 
 ## Source notes
 

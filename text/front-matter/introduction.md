@@ -1,18 +1,18 @@
 # Introduction: The Second Scaling Problem
 
-A programmer can now hand an agent a goal and a repository and watch it
-search the code, edit files, run tests, diagnose failures, and try again. Run
-a dozen agents at once and the programmer starts to look like the lead of a
-large implementation team. The agents do not sleep. They write code faster
-than the person directing them can read it.
+A programmer can hand an agent a goal and a repository and watch it search,
+edit, test, and try again. Run a dozen at once and the programmer resembles
+the lead of a large implementation team. The agents write code faster than
+their director can read it.
 
 The questions this raises are old ones. When I arrived at Microsoft in 1993,
 the first book I was handed was Fred Brooks's *The Mythical Man-Month*.
 Brooks had managed IBM's OS/360. His law was that adding people to a late
-project makes it later, and his remedy was the surgical team: one chief
-programmer responsible for the design, supported by a few
-specialists.[^brooks] The lesson I took away was that software teams should
-be small.
+project makes it later.
+
+His remedy was a surgical team led by one programmer responsible for the
+design.[^brooks] I concluded that software teams should be small. Then I
+joined a team that seemed determined to prove us both wrong.
 
 Then I joined the Trident team, which was building a new engine for Internet
 Explorer 4. I was about the seventh engineer. We wanted the web page to be
@@ -30,8 +30,10 @@ then IE5, then IE6.
 What made it work was not that six hundred people understood the browser.
 Near a release, every proposed change went before the war team. A team got
 about sixty seconds to explain the bug, justify fixing it now, and account
-for the risk. The answer was yes or no. Approval was only the start. A change
-then entered a queue in the test lab, where rows of physical machines
+for the risk. The answer was yes or no.
+
+Approval was only the start. A change then entered a queue in the test lab,
+where rows of physical machines
 represented the configurations our customers actually used. When my change
 reached the front, I had to be there. If a machine failed, I had to find out
 why, minute by minute, or the change was bounced and the queue moved on.
@@ -41,21 +43,18 @@ turned much of the coordination among people into components with owners,
 interfaces, a controlled queue, and test results that settled arguments
 seniority could not.
 
-Some of that machinery was invented by individual engineers. My friend
-Dinarte Morais was troubled by two problems that a six-hundred-person team
-could never fix by exhortation: memory leaks and performance degradation.
-For memory, he replaced the system allocator in development builds with one
-designed not for speed but for debuggability. A memory bug that once hid for
-weeks now failed immediately and reproducibly, with enough evidence attached
-that it was obvious what work would fix it. That made it hard for a bug to
-hide, and just as important, it made it hard for an engineer to avoid fixing
-one. For performance, he built a standard benchmark that ran on a clean set
-of machines with a standard workload, and he attached a rule: any commit that
-regressed the benchmark was rejected until the author recovered the
-performance. Junior engineers complained that their feature was inherently
-slow, that the customer requirement itself cost cycles. Dinarte would agree,
-and then explain that they still had to get the performance back, even if
-they had to steal it by making some unrelated part of the system faster.
+My friend Dinarte Morais attacked two problems that exhortation could not
+fix: memory leaks and performance degradation. He replaced the development
+allocator with one built for debugging. Bugs that hid for weeks now failed
+immediately and reproducibly, with evidence attached. He also built a
+standard performance benchmark on clean machines. Any commit that regressed
+it was rejected until its author recovered the performance, even elsewhere
+in the system.
+
+Junior engineers complained that a requested feature was inherently slow.
+Dinarte would agree. Then he would explain that they still had to get the
+performance back, even if they stole it from an unrelated part of the
+system. His machinery made the property everybody's problem.
 
 Reproducibility, observability, verification, and incentives. Those were the
 levers that kept a six-hundred-person effort improving over time instead of
@@ -64,10 +63,9 @@ change to search ranking was not argued about but measured: raters compared
 old and new results side by side, and a live experiment exposed the change
 to a sliver of traffic before anyone approved a launch.[^search]
 
-The old large projects came with an organization. There were component
-owners, test teams, release managers, and executives who could accept or
-reject a risk. A programmer working with coding agents acquires the
-code-production capacity of that organization without any of its structure.
+Old large projects came with component owners, test teams, release managers,
+and executives who accepted risk. A programmer with coding agents acquires
+that code-production capacity without its structure.
 This is the second scaling problem. The first was coordinating hundreds of
 programmers. The second is controlling more machine-written code than the
 responsible engineers can read.
@@ -76,7 +74,6 @@ The techniques for this problem already exist. Build gates, ownership
 boundaries, simulators, type systems, and independent tests were invented
 for systems nobody could read in full, and one engineer can now need them on
 the first day of a project.
-
 The thesis of this book is that when machines write more code than people
 can read, software engineering is the discipline that keeps the resulting
 complexity under intentional human control: understand the system, say what
@@ -92,9 +89,11 @@ retains such discoveries instead of rediscovering them one patch at a time.
 In the test lab, I sat beside the queue because one change could occupy a
 roomful of machines before it was allowed into the product. Coding agents can
 fill that queue at a rate we could not have imagined. Our job is not to stand
-behind them and read every line. It is to build the process through which
-all that code becomes one system we still understand. In the era of LLMs, we
-are all running a six-hundred-person engineering effort. We are all Dinarte.
+behind them and read every line.
+
+It is to build the process through which all that code becomes one system we
+still understand. In the era of LLMs, we are all running a six-hundred-person
+engineering effort. We are all Dinarte.
 
 ## Source notes
 

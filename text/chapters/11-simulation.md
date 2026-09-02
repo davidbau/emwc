@@ -20,111 +20,91 @@ while events remain:
     check_invariants()
 ```
 
-This permits accelerated time, exact boundary tests, and deliberate
-orderings of simultaneous events. It also exposes a design flaw whenever a
-library quietly reads the operating-system clock, because every escape from
-virtual time is an unrecorded input.
+Time can now accelerate, stop at a boundary, or order simultaneous events.
+A library that reads the operating-system clock exposes an unrecorded input.
+A virtual network delays, duplicates, reorders, and drops. A virtual disk
+distinguishes a returned write from a durable one and can restart from the
+durable prefix. Workload actors inhabit this world, while invariants check
+the result after each event.
 
-The same move applies to the rest of the environment. A virtual network
-delivers, delays, duplicates, reorders, and drops. A virtual disk
-distinguishes a returned write from a durable one, and can restart from the
-durable prefix. Process control pauses, kills, and replaces nodes. Every
-fault needs a named injection point at an effect boundary that the
-production implementation already crosses, never a scattering of `if
-random_failure()` through business logic. A world without inhabitants tests
-nothing, so workload actors create accounts, rotate leaders, and play the
-game, and invariants are checked after every event: acknowledged data is
-never lost, committed transactions have a legal serialization, at most one
-owner holds a lease.
+Once we make these effects explicit, failure stops being a surprise we hope
+to encounter. It becomes another input we can choose, save, and replay. The
+production and simulated worlds can then meet at the same effect boundaries.
 
 ## Schedules are an input space
 
-Shared-memory concurrency has the same input space inside one process.
-Stress testing waits for the operating system to pick an unlucky
-interleaving. Microsoft's CHESS interposed on the synchronization APIs, ran
-one enabled thread at a time, and replayed execution prefixes while
-systematically changing the next choice, searching schedules with few forced
-preemptions first.[^chess]
+Concurrency has the same input space inside one process. Microsoft's CHESS
+interposed on synchronization APIs, ran one enabled thread at a time, and
+replayed prefixes while changing the next choice.[^chess]
 
-One concurrency-runtime test had hung once in months of nightly stress runs.
-CHESS found the deadlock after 6,737 schedules and about twenty seconds: one
-worker registered to receive a task and was preempted; a second began
-cancellation and was preempted before recording it; the first then consumed
-work the cancellation protocol assumed would remain. The saved schedule
-reproduced the failure immediately. Across the reported applications CHESS
-found 25 new bugs, 21 of which months of stress testing had never shown.
-“All schedules up to two preemptions” is a reproducible claim. “We stressed
-it overnight” is only a duration.
+A test had hung once in months of nightly stress. CHESS found its deadlock
+after 6,737 schedules and twenty seconds. One worker registered for a task,
+another began cancellation, and the first consumed work that cancellation
+assumed would remain.
+
+The saved schedule replayed the failure immediately. “All schedules up to
+two preemptions” is a claim. “We stressed it overnight” is a duration.
+
+CHESS found 25 new bugs in the reported applications. Months of ordinary
+stress testing had missed 21 of them. The difference was control of the
+schedule, not simply more execution.
 
 ## Design for the test world
 
-FoundationDB built its simulator before it built its database.[^fdb] The
-Flow runtime runs an entire cluster, using the production database logic, as
-actors in one single-threaded process. Network, disk, time, and process
-failure are virtual, and every random choice comes from a seed, so the same
-run reconstructs the same event order. The workloads are small executable
-specifications: one stores keys in a ring, repeatedly changes a key and its
-successor, and checks the invariant around the whole ring. A fault called
-swizzle-clog disables a subset of network links one at a time and restores
-them in another random order. The project reports on the order of a trillion
-CPU-hours of accumulated simulated testing, possible because virtual time
-skips the waiting and failures happen far more often than in a data center.
+FoundationDB built its simulator before its database.[^fdb] The Flow runtime
+runs an entire cluster with production database logic in one thread. Network,
+disk, time, and process failure are virtual. Every choice comes from a seed.
+
+One workload stores keys in a ring, changes a key and its successor, and
+checks the invariant around the ring. One fault, called swizzle-clog,
+disables selected network links and restores them in another order. These
+small programs produce histories a quiet cluster will almost never show us.
+Virtual time and frequent failures have made roughly a trillion CPU-hours of
+simulated testing possible.
 
 Simulation constrained the architecture. Blocking calls, uncontrolled
 threads, hidden randomness, and direct operating-system effects would break
-replay, so the code does not contain them. The same constraint bought a
-second benefit: when fault injection exposed two independent defects in
-ZooKeeper, the team replaced it with their own Paxos implementation and
-tested the replacement against the same randomized histories, and no
-production defect in the replacement had been reported a decade later.
+replay. When faults exposed two ZooKeeper defects, the team replaced it with
+their own Paxos implementation and tested it against the same histories.
 
-The single-threaded world cannot test real parallelism, third-party
-components, or physical devices. A simulator can hide a defect by omitting
-its cause, so version the world with the system, run the same conformance
-tests against the simulated and real adapters, and test outside the model
-too. Jepsen runs clients against a real cluster while a separate process
-cuts links and pauses nodes, records every operation, and asks whether the
-resulting history is allowed by the stated consistency model.[^jepsen]
-Findings from the real world should become simulator cases whenever the
-abstraction can represent them.
+The single-threaded world cannot test physical parallelism or omitted
+causes. Jepsen instead runs clients against a real cluster while another
+process cuts links and pauses nodes.[^jepsen] It records each operation and
+checks the history against the stated consistency model. Real failures can
+then improve the simulator.
 
 ## Import a world by recording it
 
-Engineers invent orderly scenarios. Users open old documents, lose
-connectivity mid-operation, and encounter data written by earlier versions.
-A replay corpus keeps those histories as test worlds, and shadow execution
-imports current production inputs without giving the candidate authority
-over the result.
+Replay corpora preserve disorderly user histories. Shadow execution imports
+current production inputs without giving the candidate authority over the
+result.
 
-GitHub used this while replacing its merge implementation. Its Scientist
-library ran the old code and the new candidate on each request, returned only
-the old result, and recorded whether they agreed and how long each took. The
-team started with one percent of merges. Four days of comparison found two
-serious defects in the old implementation and three performance problems in
-the new one. After tens of millions of trials, every request ran through
-both paths for a day without a mismatch before the switch.[^scientist]
-Discarding a return value does not make effects harmless. A shadow must not
-charge a card or acquire a lease, so effects are redirected and the extra
-load is bounded.
+GitHub used its Scientist library while replacing merge code. It ran old and
+new paths, returned only the old result, and compared outcomes and timing.
+Four days found two serious defects in the old code and three performance
+problems in the new. Tens of millions of trials preceded the switch.[^scientist]
+A shadow still needs redirected effects so it cannot charge a card or acquire
+a lease.
+
+This arrangement lets us learn from production inputs without letting the
+candidate decide production outcomes. The old path remains authoritative
+until the evidence supports a change. Shadowing separates exploration from
+authority.
 
 ## Put an explorer inside the world
 
-A generator chooses a case before execution. A testing agent chooses the
-next action after seeing the state, which makes it useful for games,
-consoles, and long workflows whose interesting states require many valid
-steps. Reaching a late dungeon in NetHack takes navigation, inventory
-management, combat, and recovery from earlier mistakes.
+A generator chooses before execution. A testing agent can act after seeing
+state, which helps when an interesting state takes many valid steps. Reaching
+a late NetHack dungeon requires navigation, inventory, and combat.
 
-Separate the explorer from the oracle. The agent receives a semantic
-observation and a set of permitted actions; the world supplies consequences;
-independently maintained invariants and comparators decide whether the
-history is acceptable. If the agent both acts and declares success,
-eloquent play-by-play replaces testing. And preserve the journey rather than
-the agent's memory of it: the initial state, the actions, the seed, and the
-failing observation, minimized until it is an ordinary replay that no longer
-needs the explorer that found it.
+The explorer and oracle have different jobs. An agent chooses actions from a
+semantic observation. Independent invariants and comparators judge the
+history. A failure survives as its initial state, actions, seed, and failing
+observation, reduced to an ordinary replay.
 
-Every result of a simulation is conditional on the world model and the
+In NetHack, an explorer may take many sensible turns to reach the interesting
+room. Once it finds a failure, we should no longer need that explorer to see
+it again. Every result of a simulation is conditional on the world model and the
 oracle. That is a limit and also the point. The environment stops being an
 excuse and becomes an experimental object.
 
