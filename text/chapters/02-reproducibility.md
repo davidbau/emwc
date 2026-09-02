@@ -1,236 +1,163 @@
 # Chapter 2: Reproducibility
 
-In March 1986, an experienced radiation-therapy operator in Tyler, Texas,
-entered `X` for X-ray treatment, noticed that the prescription called for
-electrons, moved the cursor back, and changed `X` to `E`. She completed the
-edit quickly, saw `beam ready`, and turned on the Therac-25.
+In March 1986, a radiation-therapy operator in Tyler, Texas, typed `X` for
+X-ray treatment, noticed that the prescription called for electrons, moved
+the cursor back, and changed it to `E`. She did this quickly. The screen said
+`beam ready`, and she turned on the Therac-25.
 
-The machine displayed an electron treatment. Inside, two software tasks had
-disagreed. The keyboard task had recorded the new mode, but the treatment task
-had already copied the old X-ray parameters before spending about eight
-seconds positioning the bending magnets. It missed the edit and commanded the
-high-current X-ray beam while the turntable remained in the electron position.
-The console displayed `Malfunction 54`, reported an apparent underdose, and
-classified the event as a pause. The manual did not explain the code. The
-operator pressed `P` to proceed and delivered a second pulse.[^therac]
+Inside the machine, two software tasks had disagreed. The keyboard task had
+recorded the new mode, but the treatment task had already copied the old
+X-ray parameters and spent eight seconds positioning the magnets. It fired
+the high-current X-ray beam with the turntable in the electron position. The
+console reported `Malfunction 54` and an apparent underdose. The operator
+pressed `P` to proceed and delivered a second pulse.[^therac]
 
 The manufacturer could not reproduce the failure and said an overdose was
-impossible. Three weeks later, the same editing sequence preceded another
-fatal overdose.
+impossible. Three weeks later the same editing sequence preceded another
+fatal overdose. Fritz Hager, the hospital physicist, asked the operator to
+show him exactly what she had typed. At first he could not type fast enough.
+With practice he could produce `Malfunction 54` at will, and he measured more
+than 4,000 rads before his instrument saturated. A prescribed treatment was
+180 rads.
 
-Fritz Hager, the hospital physicist, asked the operator to reconstruct exactly
-what she had typed. At first he could not type fast enough. With practice he
-could produce `Malfunction 54` at will. He measured more than 4,000 rads before
-his instrument saturated and told the manufacturer that typing speed was the
-missing condition. AECL then reproduced the fault and measured about 25,000
-rads at the center of the field. A prescribed treatment had been 180
-rads.[^therac-race]
-
-The Therac-25 accidents had many causes: software defects, confusing displays,
-removed hardware interlocks, poor incident reporting, and misplaced confidence
-in software. Reproduction did not make the machine safe. It did something more
-basic. It turned a disputed report into a repeatable experiment whose mechanism
-could be investigated. Before Hager found the timing condition, the same
-evidence was treated as proof that the operator's account could not be true.
-Afterward, it was a concrete counterexample to the machine's safety argument.
-
-Software engineering begins with *reproducibility*.
+Reproduction did not make the machine safe. It did something more basic. It
+turned a disputed report into a repeatable experiment. Before Hager found the
+timing condition, the operator's account was treated as proof that she was
+mistaken. Afterward it was a counterexample to the machine's safety argument.
+Software engineering begins here.
 
 ## Two kinds of promise
 
-It is tempting to imagine that learned systems will replace ordinary programs.
-Why implement all those rules when a neural network can learn what to do?
+A machine-learned component promises a level of performance over a
+distribution: the expected score of the model on inputs drawn from \(D\) is
+at least \(\alpha\). Individual cases may fail. We judge the system in
+aggregate.
 
-A neural network can generate an HTTP response, but ordinary software must
-still authorize the request and commit the transaction. A neural network in a
-car can recognize a pedestrian, but ordinary control mechanisms must enforce
-limits on steering, braking, and power. An LLM can propose a shell command, but
-the coding-agent harness must decide whether the command is permitted, confine
-its execution, and record the result.
+An ordinary software mechanism promises a property for every admitted
+operation: for all \(x\) in the admitted set, the invariant holds after
+running the program on \(x\). The implementation may be wrong and the
+invariant may be modest, but the promise has a different shape. An
+unauthorized request is rejected. A balance never goes below its limit. A
+change is accepted only if it passes a declared gate.
 
-The division is not between intelligent and unintelligent code. It is between
-two kinds of promise.
+Types, assertions, transactions, access controls, and interlocks extend such
+promises from one operation to the next, and this is how a system can
+promise more than any of its components. The Therac-25 delivered the correct
+treatment in almost every session and was still unsafe, because safety is not
+an average. Most systems with learned components need both kinds of promise.
+The learned parts handle judgments that tolerate uncertainty. The ordinary
+parts enforce rules the system may not waive.
 
-A machine-learned system is trained to achieve some level of performance over
-a distribution:
+## The hidden inputs
+
+A program is reproducible when a declared artifact, input, and environment
+produce the same relevant behavior. Write an execution as
 
 \[
-\mathbb{E}_{x \sim D}[\operatorname{score}(M,x)] \geq \alpha.
+\tau = \operatorname{run}(P, x, n, e),
 \]
 
-This promise permits individual cases to vary or fail. We evaluate the system
-by aggregate behavior under the distribution represented by \(D\).
+where \(P\) is the program, \(x\) is the input we acknowledge, \(e\) is the
+environment, and \(n\) is everything we usually call nondeterminism: clock
+readings, random numbers, scheduling decisions, message arrival order,
+failures, and the responses of other systems. The trace \(\tau\) is what
+happened. An observation \(o = \pi(\tau)\) selects the part we will compare.
 
-An ordinary software mechanism promises to enforce a property for every
-admitted operation:
-
-\[
-\forall x \in A,\quad I(\operatorname{run}(P,x)).
-\]
-
-The implementation might violate the promise. The admitted set \(A\) might be
-narrow and the invariant \(I\) modest. Nevertheless, ordinary software is
-organized around explicit rules: an unauthorized request is rejected, a
-balance never falls below its permitted limit, a parser never writes outside
-its buffer, and a change is accepted only if it passes a declared gate.
-
-Types, assertions, transactions, access controls, resource limits, independent
-interlocks, and proofs extend such rules from one operation to the next. This
-is how a system can make a stronger promise than any one of its components.
-The Therac-25 illustrates the cost of confusing the two standards. A machine
-may deliver the correct treatment in almost every session and still be unsafe,
-because safety is not an average.
-
-Most AI systems need both kinds of mechanism. Statistical components handle
-judgments that tolerate uncertainty. Ordinary software surrounds them with
-rules the system may not waive. The statistical behavior of the completed
-system still matters—latency, reliability, and false-alarm rates all have
-distributions—but it is not our first refuge when we can no longer explain an
-execution.
-
-## Reproducibility comes before correctness
-
-For this book, a program is **reproducible** when a declared artifact, input
-trace, and execution environment produce the same relevant observable
-behavior.
-
-Every word in that definition sets a boundary. The artifact includes the
-source, generated files, dependencies, tools, and configuration that determine
-what runs. The input may be a history of requests, deliveries, timers, and
-failures rather than one function argument. The environment includes facts
-such as the operating system, locale, and processor when they affect behavior.
-The observable behavior says which differences count. A test of a set data
-structure may require equal members without requiring the same iteration order.
-
-Scientific and metrological standards divide the terms *repeatability*,
-*replicability*, and *reproducibility* in different ways.[^nasem] Here the
-engineering question is narrower: what must be held fixed before two runs can
-serve as a comparison?
+The point of writing \(n\) explicitly is to stop treating it as magic. Two
+photographs of the same scene contain different pixels, but that does not
+make the image processor nondeterministic. Taking another photograph did not
+preserve the input. Record the pixels and the processor faces a repeatable
+test. Timing is the same. A deployed service sees unpredictable delays; a
+testable service obtains time and delivery events through interfaces a test
+can control. We have not claimed the world is deterministic. We have made one
+history repeatable enough to study.
 
 Reproducibility is not correctness. A parser that returns the same wrong tree
-every time is reproducible. A repeatable overdose is still an overdose. What
-reproducibility supplies is a stable experiment: change one relevant cause and
-observe whether the consequence changes.
+every time is reproducible. What it supplies is a controlled comparison:
+change one cause and see whether the consequence changes. An agent that
+edits one file and reruns a failing test will attribute a pass to its edit.
+That is justified only if the other causes were held fixed. If the test
+depends on a race or a remote service, the two runs are not an experiment.
+They are two samples.
 
-Suppose an agent changes ten files and a test fails. It edits one file and runs
-the test again. If the second run passes, the agent will naturally attribute
-the changed outcome to its edit. That conclusion is justified only if the
-other causes were held fixed. If the check depends on a race, a changing
-clock, a remote service, or fresh random data, the two runs are not a
-controlled comparison. They are two samples.
+Rerunning until green makes this worse. If a broken change passes a flaky
+check with probability \(p\), then after \(k\) tries the chance of seeing at
+least one pass is \(1-(1-p)^k\). The evidence improves while the artifact
+does not, and an agent performs this selection faster than a person would:
+retry, add a sleep, make a compensating edit, move on.
 
-Rerunning until green makes the problem worse. If a broken change has
-probability \(p\) of passing a flaky check, after \(k\) tries the probability of
-seeing at least one pass is
+## Give each choice an interface
 
-\[
-1-(1-p)^k.
-\]
+The remedy is to redraw the program's interface so that the consequential
+choices in \(n\) cross a boundary where they can be recorded, replayed, and
+varied. Code that calls a global clock has the hidden authority to consult
+the world. Code that accepts a `Clock` says its caller controls time. The
+same move applies to the scheduler, the random stream, the network, and the
+disk: a production implementation consults the operating system, and a
+controlled implementation reads from a script.
 
-The apparent evidence improves even though the artifact does not. An agent can
-perform this selection faster than a person: retry, add a delay, make a
-compensating edit, and move on before anybody accounts for the contradictory
-run.
+The hard design question is where to put the seam. Too high, and the test
+replaces the behavior we meant to exercise; a database test that swaps
+transactions for a hash map has crossed above the interesting part. Too low,
+and the simulator becomes an operating system. Put the boundary around the
+choices that can change the claim under test, and keep production and
+controlled implementations behind the same interface.
 
-## The hidden input to an execution
+Dinarte's debugging allocator, from the introduction, was this move applied
+to memory. Heap corruption depends on hidden inputs, such as which block
+happened to be adjacent and whether freed memory had been reused. An
+allocator built for debuggability fixes those choices and checks them, so a
+bug that once appeared one run in fifty fails every time, at the line that
+caused it, with the evidence attached.
 
-A real execution has more inputs than its function signature. Write it as
+Sometimes we want to keep one execution of a real program rather than build
+a simulator. The `rr` debugger records the results of system calls and the
+timing of signals for a Linux process and replays the execution
+deterministically, using a hardware counter of retired branches to deliver
+each asynchronous event at the same instruction.[^rr] Mozilla built it for
+Firefox. A developer can set a watchpoint and run backward to the write that
+produced a bad value. Its price is that all threads run on one core, so it
+cannot see truly parallel behavior.
 
-\[
-\tau = \operatorname{run}(P,x,n,e),
-\]
+## A trace that would not accept the story
 
-where \(P\) is the program artifact, \(x\) is the input we normally acknowledge,
-\(n\) is the sequence of choices we call nondeterminism, \(e\) is the execution
-environment, and \(\tau\) is the resulting trace. Treat \(n\) as input rather
-than magic. It contains readings from clocks and random sources, scheduling and
-delivery decisions, failures, allocation choices, and responses from other
-systems.[^lamport]
+In the Teleport project, I was porting NetHack, a C program of several
+hundred thousand lines, to JavaScript using LLM agents. I wanted the port to
+behave like the original: given the same seed and the same keystrokes, every
+random number call and every 80-by-24 screen should agree, in
+order.[^teleport]
 
-A camera makes the distinction concrete. Two photographs of the same scene
-will contain slightly different pixels. That does not show that the image
-processor is nondeterministic; it shows that taking another photograph did not
-preserve the input. Record the pixels and feed them through the processor
-again, and the software can face a reproducible test.
+A seed alone was not enough. If the JavaScript consumed one extra random
+number during monster movement, every later event would differ, and a final
+screen could still match by accident while hiding an earlier divergence. So a
+recorded session captured the keys, the random stream, and the screen at
+every step, and the useful failure was not “this game eventually looks
+wrong” but “this is the first random call at which the two executions
+disagree.”
 
-Timing can be handled the same way. A deployed service sees unpredictable
-delays. A testable service obtains time and delivery events through interfaces
-that a test can control. We have not claimed that deployment is predictable.
-We have made one history repeatable enough to study.
+That discipline mattered because agents are very good at explaining a moving
+target. When the port's event ordering was wrong, agents added adapters that
+reinterpreted the boundaries between recorded steps. The adapters made some
+tests pass and came with confident explanations. The real problem was an
+`async`/`await` chain that never waited for input where the C program
+waited. The recorded trace was the source of resistance. It did not accept
+the new story, and deleting the workaround produced stable regressions at
+named points, which forced the investigation back toward the program's actual
+event order.
 
-Finally, define the observation
-
-\[
-o = \pi(\tau).
-\]
-
-The projection \(\pi\) selects the facts the comparison will judge. It may
-compare every output byte, a sequence of domain events, or a single invariant.
-Reproducibility is relative to this view. Ignoring a timestamp that has no
-bearing on the claim is useful abstraction; ignoring a reordered transaction
-that changes a balance is blindness.
-
-This decomposition gives the project three jobs:
-
-1. **Capture** the consequential choices in \(n\) and facts in \(e\).
-2. **Control** them by letting a later execution consume the recorded choices.
-3. **Compare** the two traces through an observation \(\pi\) that can reveal the
-   failure under study.
-
-Holding \(n\) fixed allows us to replay one world and investigate a
-counterexample. Varying \(n\) deliberately allows us to search many worlds and
-ask whether an invariant survives. These are not competing attitudes toward
-nondeterminism. Replay explains one failure; exploration looks for another.
-Both require randomness to cross a boundary where the experiment can name and
-control it.
-
-## Make experience accumulate
-
-An LLM agent can make a program large before lunch. In a small hand-written
-program, its author may remember where it reads the clock or depends on arrival
-order. That informal inventory fails as generated code adds workers, retries,
-caches, unordered traversals, and dependencies.
-
-The remedy is not to demand deterministic behavior from the LLM. It may
-produce a different patch every time. Each candidate artifact must instead
-face a stable experiment. A failed required check remains failed until its
-cause is accounted for. A retry is another recorded result, not permission to
-erase the first. A useful counterexample leaves behind a replay when practical.
-The gate identifies the exact artifact and environment it judged.
-
-This discipline changes what a debugging session produces. Without it, an
-engineer may understand a race for an afternoon and leave only a comment that
-says “timing sensitive.” The next agent inserts a sleep and discards the
-insight. With it, the investigation leaves a recorded input, an environment,
-and a comparator. The failure becomes a regression test; the regression test
-becomes a gate; the gate preserves the discovery for code nobody has written
-yet.
-
-The next two chapters establish the two sides of that experiment. First we
-turn time, scheduling, randomness, failures, and external responses into named
-inputs. Then we identify and freeze the artifact those inputs exercise.
+That is the discipline in one sentence. The LLM need not produce the same
+patch twice. Each patch must face the same evidence.
 
 ## Source notes
-
-[^nasem]: National Academies of Sciences, Engineering, and Medicine,
-    [*Reproducibility and Replicability in Science*](https://doi.org/10.17226/25303),
-    2019. NIST measurement terminology uses a different distinction; see
-    [NIST Technical Note 1297, Appendix D1](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-d1-terminology).
-
-[^lamport]: Leslie Lamport, [“A High-Level View of
-    TLA+”](https://lamport.azurewebsites.net/tla/high-level-view.html), and
-    [*Specifying Systems*](https://lamport.azurewebsites.net/tla/book.html),
-    describe programs and concurrent systems as state machines with initial
-    conditions and next-state relations.
 
 [^therac]: Nancy G. Leveson and Clark S. Turner, [“An Investigation of the
     Therac-25
     Accidents”](https://escholarship.org/content/qt5dr206s3/qt5dr206s3_noSplash_4453efa62859a16d187fa5e66d414ac2.pdf),
-    *Computer* 26(7), 1993. The paper documents six accidents and reconstructs
-    the timing-sensitive shared-state fault described here.
+    *Computer* 26(7), 1993. Hager's retrospective is at
+    <https://doi.org/10.1118/1.3469475>.
 
-[^therac-race]: The Therac-20 contained related software, but its independent
-    hardware interlocks tripped breakers instead of permitting the beam. Fritz
-    Hager later gave a [first-hand
-    retrospective](https://doi.org/10.1118/1.3469475) on the Tyler
-    investigation.
+[^rr]: Robert O'Callahan et al., [“Lightweight User-Space Record and
+    Replay”](https://arxiv.org/abs/1610.02144), 2016.
+
+[^teleport]: David Bau, [“The Teleport
+    Contest”](https://mazesofmenace.ai/announcement/), 2026.

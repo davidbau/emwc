@@ -8,57 +8,48 @@
 ## Part I: Reproducibility — Making Experience Accumulate
 
 - [Chapter 2: Reproducibility](chapters/02-reproducibility.md)
-- [Chapter 3: Turning the World into Input](chapters/03-turning-the-world-into-input.md)
-- [Chapter 4: Freezing the Artifact](chapters/04-freezing-the-artifact.md)
+- [Chapter 3: Which Program Ran?](chapters/03-which-program-ran.md)
 
 ## Part II: Observability — Making Mismatches Visible
 
-- [Chapter 5: The Screen Is Not the State](chapters/05-the-screen-is-not-the-state.md)
-- [Chapter 6: Events with Meaning](chapters/06-events-with-meaning.md)
-- [Chapter 7: Causality and Consistent Stories](chapters/07-causality-and-consistent-stories.md)
-- [Chapter 8: Comparators and Oracles](chapters/08-comparators-and-oracles.md)
-- [Chapter 9: Watching Without Changing](chapters/09-watching-without-changing.md)
+- [Chapter 4: The Screen Is Not the State](chapters/04-the-screen-is-not-the-state.md)
+- [Chapter 5: Events, Causes, and Comparators](chapters/05-events-causes-and-comparators.md)
 
 ## Part III: Specification — Giving Intent Durable Form
 
-- [Chapter 10: Programming as Theory Building](chapters/10-programming-as-theory-building.md)
-- [Chapter 11: Languages for What Matters](chapters/11-languages-for-what-matters.md)
-- [Chapter 12: State Machines and Protocols](chapters/12-state-machines-and-protocols.md)
-- [Chapter 13: Specifications That Run](chapters/13-specifications-that-run.md)
+- [Chapter 6: Programming as Theory Building](chapters/06-programming-as-theory-building.md)
+- [Chapter 7: State Machines and Protocols](chapters/07-state-machines-and-protocols.md)
 
 ## Part IV: Testing — Generating Cases
 
-- [Chapter 14: Testing](chapters/14-testing.md)
+- [Chapter 8: Searching for Counterexamples](chapters/08-searching-for-counterexamples.md)
 
 ## Part V: Holdouts — Evidence the Builder Cannot Shape
 
-- [Chapter 15: Holdouts](chapters/15-holdouts.md)
+- [Chapter 9: Holdouts](chapters/09-holdouts.md)
 
 ## Part VI: Coverage — Mapping the Blind Spots
 
-- [Chapter 16: Coverage and Profiles](chapters/16-coverage-and-profiles.md)
+- [Chapter 10: Coverage and Profiles](chapters/10-coverage-and-profiles.md)
 
 ## Part VII: Simulation — Constructing Test Worlds
 
-- [Chapter 17: Simulation](chapters/17-simulation.md)
+- [Chapter 11: Simulation](chapters/11-simulation.md)
 
 ## Part VIII: Verification — Making Specifications Enforceable
 
-- [Chapter 18: Static Rules and Types](chapters/18-static-checking.md)
-- [Chapter 19: Rules That Cross the Codebase](chapters/19-rules-that-cross-the-codebase.md)
-- [Chapter 20: Contracts, Models, and Proof](chapters/20-contracts-models-and-proof.md)
+- [Chapter 12: Rules the Repository Enforces](chapters/12-rules-the-repository-enforces.md)
+- [Chapter 13: Contracts, Models, and Proof](chapters/13-contracts-models-and-proof.md)
 
 ## Part IX: Change — Making Improvement Cumulative
 
-- [Chapter 21: Small Steps and Hard Gates](chapters/21-small-steps-and-hard-gates.md)
-- [Chapter 22: Structure for Checkability](chapters/22-structure-for-checkability.md)
-- [Chapter 23: Changing the Theory](chapters/23-changing-the-theory.md)
+- [Chapter 14: Small Steps and Hard Gates](chapters/14-small-steps-and-hard-gates.md)
+- [Chapter 15: Changing the Theory](chapters/15-changing-the-theory.md)
 
 ## Part X: Agency — Directing the Improvement Process
 
-- [Chapter 24: Understanding Without Reading Everything](chapters/24-understanding-without-reading-everything.md)
-- [Chapter 25: Recognizing What You Built](chapters/25-recognizing-what-you-built.md)
-- [Chapter 26: Responsibility](chapters/26-responsibility.md)
+- [Chapter 16: Understanding Without Reading Everything](chapters/16-understanding-without-reading-everything.md)
+- [Chapter 17: Responsibility](chapters/17-responsibility.md)
 
 ## Back matter
 

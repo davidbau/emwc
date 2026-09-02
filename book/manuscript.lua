@@ -2,15 +2,15 @@ local stringify = pandoc.utils.stringify
 
 local parts = {
   [2] = { "Reproducibility", "Making Experience Accumulate" },
-  [5] = { "Observability", "Making Mismatches Visible" },
-  [10] = { "Specification", "Giving Intent Durable Form" },
-  [14] = { "Testing", "Generating Cases" },
-  [15] = { "Holdouts", "Evidence the Builder Cannot Shape" },
-  [16] = { "Coverage", "Mapping the Blind Spots" },
-  [17] = { "Simulation", "Constructing Test Worlds" },
-  [18] = { "Verification", "Making Specifications Enforceable" },
-  [21] = { "Change", "Making Improvement Cumulative" },
-  [24] = { "Agency", "Directing the Improvement Process" },
+  [4] = { "Observability", "Making Mismatches Visible" },
+  [6] = { "Specification", "Giving Intent Durable Form" },
+  [8] = { "Testing", "Generating Cases" },
+  [9] = { "Holdouts", "Evidence the Builder Cannot Shape" },
+  [10] = { "Coverage", "Mapping the Blind Spots" },
+  [11] = { "Simulation", "Constructing Test Worlds" },
+  [12] = { "Verification", "Making Specifications Enforceable" },
+  [14] = { "Change", "Making Improvement Cumulative" },
+  [16] = { "Agency", "Directing the Improvement Process" },
 }
 
 local function latex(s)
