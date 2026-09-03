@@ -1,12 +1,17 @@
 # Introduction: The Second Scaling Problem
 
-The most beautiful parts of large-scale software engineering emerge
-from the most horrific problems.
+The secret for scaling up a massive software engineering project has
+always been to recruit a Dinarte onto your team.
 
-Consider the curse of the *memory leak*.
+Who is Dinarte?
 
 When working on the historic Internet Explorer project, that assembled a
-team of 600 people to create a million-line codebase in a year, legendary
+team of 600 people to create a million-line codebase in a year.  The team
+did their best to subdivide the problem into subteams, but a scriptable
+web browser is a highly-integrated product, with tight interactions between
+nearly every part of the system running in the same highly-visible process,
+the code up being a monolithic mess in at least two ways.
+
 Microsoft coder Dinarte Morais attacked two problems that exhortation could not
 fix: memory leaks and performance degradation. He replaced the development
 allocator with one built for debugging. Bugs that hid for weeks now failed
