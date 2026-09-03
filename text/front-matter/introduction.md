@@ -1,49 +1,13 @@
 # Introduction: The Second Scaling Problem
 
-A programmer can hand an agent a goal and a repository and watch it search,
-edit, test, and try again. Run a dozen at once and the programmer resembles
-the lead of a large implementation team. The agents write code faster than
-their director can read it.
+The most beautiful parts of large-scale software engineering emerge
+from the most horrific problems.
 
-The questions this raises are old ones. When I arrived at Microsoft in 1993,
-the first book I was handed was Fred Brooks's *The Mythical Man-Month*.
-Brooks had managed IBM's OS/360. His law was that adding people to a late
-project makes it later.
+Consider the curse of the *memory leak*.
 
-His remedy was a surgical team led by one programmer responsible for the
-design.[^brooks] I concluded that software teams should be small. Then I
-joined a team that seemed determined to prove us both wrong.
-
-Then I joined the Trident team, which was building a new engine for Internet
-Explorer 4. I was about the seventh engineer. We wanted the web page to be
-alive: its structure exposed to scripts, its content and style changeable
-after loading. The result shipped in 1997 as Dynamic HTML, and with the
-later `XMLHTTP` object it became the basis of what was eventually called
-Ajax.[^trident] Microsoft had decided that the web might make the operating
-system irrelevant, and the Internet Explorer effort around our small team
-grew to more than six hundred people.
-
-By Brooks's account this should have failed. It was an ambitious second
-system, and we were adding people at extraordinary speed. Yet we shipped IE4,
-then IE5, then IE6.
-
-What made it work was not that six hundred people understood the browser.
-Near a release, every proposed change went before the war team. A team got
-about sixty seconds to explain the bug, justify fixing it now, and account
-for the risk. The answer was yes or no.
-
-Approval was only the start. A change then entered a queue in the test lab,
-where rows of physical machines
-represented the configurations our customers actually used. When my change
-reached the front, I had to be there. If a machine failed, I had to find out
-why, minute by minute, or the change was bounced and the queue moved on.
-
-Microsoft had not made Brooks's communication problem disappear. It had
-turned much of the coordination among people into components with owners,
-interfaces, a controlled queue, and test results that settled arguments
-seniority could not.
-
-My friend Dinarte Morais attacked two problems that exhortation could not
+When working on the historic Internet Explorer project, that assembled a
+team of 600 people to create a million-line codebase in a year, legendary
+Microsoft coder Dinarte Morais attacked two problems that exhortation could not
 fix: memory leaks and performance degradation. He replaced the development
 allocator with one built for debugging. Bugs that hid for weeks now failed
 immediately and reproducibly, with evidence attached. He also built a
