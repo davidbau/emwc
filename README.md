@@ -5,6 +5,8 @@ about building large, dependable systems with LLM coding agents.
 
 ## Repository layout
 
+- [`course/outline.md`](course/outline.md) — the course's principles,
+  challenges and session plan
 - [`text/`](text/) — the book manuscript; see the
   [reading-order table of contents](text/README.md)
 - [`figures/`](figures/) — editable diagram sources
