@@ -89,13 +89,6 @@ open, and making the agent honor that in both directions.
 
 Students build these maps for their own work and present from them.
 
-### 7. Sign the claim, not the diff
-
-When an agent writes thousands of lines, nobody can honestly say they
-reviewed the diff. What an engineer can put their name to is a claim, such as
-"this port matches the C on these held-out sessions," with the evidence
-attached. Every earlier principle is a way of earning such a claim.
-
 ### Throughout: invest in human insight
 
 Oversight is not enough by itself. The strongest contest entries came from
@@ -152,7 +145,7 @@ talks.
 | 16 | Map your whole process |
 | 17 | Guest lecture |
 | 18 | History |
-| 19 | Sign the claim, not the diff |
+| 19 | Open |
 | 20 | Final player showcase |
 
 Guest lectures are from senior engineers. History sessions pair a principle
